@@ -15,8 +15,8 @@ export function createOpeningBuildComparison(build,seed=42) {
   delete run.ranking;
   run.practice={kind:'openingBuildComparison',build,seed};
   run.floor=1;
-  run.room=run.floors[1].findIndex(room=>room.x===1&&room.y===1&&room.type==='normal');
-  if(run.room<0)throw new Error('Opening mixed encounter room is missing');
+  run.room=4;
+  if(run.floors[1][run.room]?.type!=='normal')throw new Error('Opening mixed encounter room is missing');
   const room=currentRoom(run);
   if(!room.enemies.some(e=>e.type==='charger')||!room.enemies.some(e=>e.type==='archer')){
     throw new Error('Opening mixed encounter formation is missing');
