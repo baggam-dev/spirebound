@@ -23,7 +23,7 @@ export function advanceCombatImpacts(run,room,dt,results=[],effects=[]){
   const heavy=!!h.critical,x=h.x,y=h.y-18;
   const angle=h.hitDirection===-1?Math.PI:h.hitDirection===1?0:Math.atan2(h.y-(run.player?.y??h.y),h.x-(run.player?.x??h.x));
   // Existing arrow/element/utility/critical contacts remain the main sparks.
-  const accented=effects.some(f=>(f.arrowImpact||f.criticalBurst||f.precisionBurst||f.utilityContact||f.hitElement)&&Math.hypot(f.x-x,f.y-y)<40);
+  const accented=effects.some(f=>(f.arrowImpact||f.criticalBurst||f.precisionBurst||f.utilityContact||f.hitElement||f.iaidoKind==='hit')&&Math.hypot(f.x-x,f.y-y)<40);
   v.contacts.push({id:h.enemyId,x,y,age:0,duration:heavy?.24:.16,heavy,angle,sparks:!accented});
   if(v.contacts.length>LIMIT){const light=v.contacts.findIndex(f=>!f.heavy);v.contacts.splice(light<0?0:light,1);}
   if(heavy&&v.time-v.shakeAt>=SHAKE_GAP){v.shakeAt=v.time;v.shake={at:v.time};}

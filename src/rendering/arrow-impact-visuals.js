@@ -45,8 +45,10 @@ export function drawGroundContact(c,{x,y,age,reduced=false,finishing=false}){
 export function drawArrowImpact(c,f,reduced=false){
  if(!f.arrowImpact)return false;
  if(!(f.t>0))return true;
- if(!reduced&&drawReferenceEffect(c,'impact',(f.duration-f.t)/f.duration,f.x,f.y,{angle:f.angle,scale:f.precision?1.3:1}))return true;
- drawImpactAccent(c,{x:f.x,y:f.y,age:f.duration-f.t,duration:f.duration,angle:f.angle,strength:f.precision?1:0,reduced});return true;
+ const age=f.duration-f.t;
+ if(f.precision&&!reduced&&drawReferenceEffect(c,'impact',age/f.duration,f.x,f.y,{angle:f.angle,scale:1.1}))return true;
+ drawImpactAccent(c,{x:f.x,y:f.y,age,duration:f.precision?.18:.12,angle:f.angle,strength:f.precision?1:0,reduced,color:f.precision?'#fff0c5':'#e9c58c'});
+ return true;
 }
 
 // Attached to the existing precision burst label, never a new damage roll.

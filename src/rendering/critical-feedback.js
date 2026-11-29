@@ -22,5 +22,5 @@ export function limitCriticalFeedback(effects,max=12){
 export function drawCriticalBurst(c,f,reduced=false){
  if(f.hunterSeal){drawImpactAccent(c,{x:f.x,y:f.y+28,age:.3-f.t,duration:.3,strength:0,reduced,color:'#d6bf8f'});return;}
  if(!f.criticalBurst)return;
- drawImpactAccent(c,{x:f.x,y:f.y+28,age:.65-f.t,angle:f.hitAngle??-.5,strength:2,reduced,color:'#fff0bc'});
+ drawImpactAccent(c,{x:f.x,y:f.y+28,age:.65-f.t,duration:.16,angle:f.hitAngle??-.5,strength:2,reduced,color:'#fff0bc'});
 }

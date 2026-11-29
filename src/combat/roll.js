@@ -15,7 +15,7 @@ export function syncRollCharges(s){const rank=slashRank(s.player);if(!rank){dele
 export function rollAction(p){const branch=evolutions.rollMastery.find(e=>e.id===p.evolutions?.rollMastery);return {name:branch?.name||'구르기',icon:branch?'rollMastery:'+branch.id:'roll',description:branch?.id==='slash'?`0.08초 발도 · 평타 300% · ${slashRank(p)}회 충전`:branch?.description||'짧은 무적 회피'};}
 export const basicShotPower=p=>p.damage*(1+.12*(p.power||0)+relicStat(p,'damage'))*hexFactor(p,'damage')*(p.fairyKing?1.15:1);
 const airborne=e=>['air','splitJump'].includes(e.phase)||e.attackPhase==='leap';
-function deal(s,e,damage,origin,player=s.player){const hp=Math.max(0,e.hp);applyBoundDamage(e,damage*enemyDamageFactor(e,origin),{player,source:'roll',defended:true});if(s.metrics)s.metrics.damageDealt+=hp-Math.max(0,e.hp);}
+function deal(s,e,damage,origin,player=s.player){const hp=Math.max(0,e.hp);applyBoundDamage(e,damage*enemyDamageFactor(e,origin),{player,source:'roll',defended:true});const lost=hp-Math.max(0,e.hp);if(s.metrics)s.metrics.damageDealt+=lost;return lost>0;}
 export function rollProfile(p){const kind=p.evolutions?.rollMastery;return {kind,distance:blinkDistance(p)*(kind==='mines'?1.2:1),duration:kind==='slash'?.08:kind==='swift'?.224:.28,invulnerability:Math.min(.35,.25+Math.min(.05,relicStat(p,'blinkInvulnerability'))),cooldown:Math.max(2.5,dodgeCooldown(p)-(kind==='swift'?.5:0))};}
 export function castRoll(s,direction={x:0,y:0}){
  if(wardenArriving(s))return false;
@@ -29,7 +29,7 @@ export function tickRoll(s,r,dt,effects){
  const step=q.distance/q.duration*active;moveBody(p,q.x*step,q.y*step,r.obstacles,14,roomRollBounds(r));q.elapsed+=active;
  if(q.kind==='slash')for(const e of r.enemies)if(e.hp>0&&!airborne(e)&&!q.hit.includes(e.id)){
   const vx=p.x-before.x,vy=p.y-before.y,t=Math.max(0,Math.min(1,((e.x-before.x)*vx+(e.y-before.y)*vy)/(vx*vx+vy*vy||1))),near={x:before.x+t*vx,y:before.y+t*vy};
-  if(Math.hypot(e.x-near.x,e.y-near.y)<=32&&!segmentBlocked(near,e,r.obstacles,2)){deal(s,e,q.damage*3,near,q.criticalProfile??p);q.hit.push(e.id);if((q.impactCount||0)<4){effects.push({iaido:true,slash:true,iaidoKind:'hit',x:e.x,y:e.y,angle:Math.atan2(q.y,q.x),t:.14,duration:.14});q.impactCount=(q.impactCount||0)+1;}}
+  if(Math.hypot(e.x-near.x,e.y-near.y)<=32&&!segmentBlocked(near,e,r.obstacles,2)){const landed=deal(s,e,q.damage*3,near,q.criticalProfile??p);q.hit.push(e.id);if(landed&&(q.impactCount||0)<4){effects.push({iaido:true,slash:true,iaidoKind:'hit',x:e.x,y:e.y,angle:Math.atan2(q.y,q.x),t:.14,duration:.14});q.impactCount=(q.impactCount||0)+1;}}
  }
  if(q.kind==='mines')while(q.mines<3&&q.elapsed+1e-9>=q.mines*q.duration/3){const point=q.mines===0?{...q.origin}:{x:p.x,y:p.y};(r.rollMines??=[]).push({...point,time:1,criticalProfile:q.criticalProfile??createCriticalProfile(p),damage:q.damage*1.5});q.mines++;}
  effects.push({blinkTrail:true,fromX:before.x,fromY:before.y,x:p.x,y:p.y,t:.18,duration:.18});

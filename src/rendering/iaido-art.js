@@ -31,7 +31,7 @@ export function drawIaidoEffect(c,f,{reduced=false}={}){
  if(!f.iaido)return false;const age=Math.max(0,f.duration-f.t),fade=Math.max(0,f.t/f.duration),scale=characterSizes.hero/64;
  c.save();c.translate(f.x,f.y);c.rotate(f.angle||0);
  if(f.iaidoKind==='hit'){
-  if(!effect(c,4,0,-10,reduced?28:100*scale,reduced?28:100*scale,fade*(reduced?.45:1))){c.strokeStyle='#f5dda0';c.globalAlpha*=fade;c.beginPath();c.moveTo(-10,0);c.lineTo(10,-10);c.stroke();}
+  if(!effect(c,4,0,-10,reduced?26:62*scale,reduced?26:54*scale,fade*(reduced?.45:.9))){c.strokeStyle='#f5dda0';c.globalAlpha*=fade;c.beginPath();c.moveTo(-10,0);c.lineTo(10,-10);c.stroke();}
  }else{
   const cut=f.cutIndex%2?3:2;
   const ok=effect(c,cut,14,-18,(reduced?102:160)*scale,(reduced?86:136)*scale,fade*(reduced?.45:1));
