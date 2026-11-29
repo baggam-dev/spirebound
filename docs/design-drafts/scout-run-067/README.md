@@ -11,3 +11,5 @@ run-poses.png은 기존 reference-hero-move-frames-v1.png를 참조한 ImageGen 
 제품 512×208 RGBA SHA256 42820479102d82d9ed6b1d0e27ccca7c293b40264bd70a5dfaf9dd47ea874ce8. 알파160 기준 정리, 원화 행별 바닥 기준376/377px, 최근접 패킹.
 
 [달리기·사격 비교 GIF](run-shot-comparison.gif)는 적용 스프라이트를 사용한 오프라인 연출 시연이다. 이동 주기 0.42초·20fps는 시연 값이며 게임 실행 녹화가 아니다.
+
+2026-11-30 0.68 배포와 공개 테스트 완료. [검증 결과](../../qa-scout-run-068/public/results.json).

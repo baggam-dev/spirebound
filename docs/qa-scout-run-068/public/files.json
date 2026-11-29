@@ -1,0 +1,14 @@
+{
+  "base": "https://168.107.21.43",
+  "release": "9a02cc3",
+  "files": [
+    "assets/images/reference-hero-run-frames-v1.png",
+    "index.html",
+    "src/game/version.js",
+    "src/rendering/presentation-assets.js",
+    "src/rendering/reference-frame-art.js"
+  ],
+  "health": {
+    "ok": true
+  }
+}

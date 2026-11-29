@@ -1,0 +1,42 @@
+{
+  "base": "https://168.107.21.43",
+  "results": [
+    {
+      "width": 1280,
+      "reduced": false,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "movingShot": true
+    },
+    {
+      "width": 844,
+      "reduced": false,
+      "frames": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "movingShot": true
+    },
+    {
+      "width": 844,
+      "reduced": true,
+      "frames": [
+        0,
+        4
+      ],
+      "movingShot": true
+    }
+  ],
+  "errors": []
+}
