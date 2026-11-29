@@ -63,7 +63,7 @@ function actor(key,x,y,height,crop) {
 }
 function grunt(key,x,y) {
   const im=art[key];
-  actor(key,x,y,64,[0,0,im.naturalWidth/4,im.naturalHeight/2]);
+  actor(key,x,y,64,[0,0,im.naturalWidth/2,im.naturalHeight]);
 }
 function room() {
   rect(0,0,960,540,'#101722');
