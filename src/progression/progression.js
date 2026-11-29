@@ -82,6 +82,26 @@ export function rerollSkills(s){
  s.choices=levelChoices(s,()=>runRandom(s),true).map(k=>k.id);s.rerolls=(s.rerolls??1)-1;return true;
 }
 
+const openingSupport=[
+ ['pierce'],
+ ['rollMastery'],
+ ['sunFairy','snowFairy','stormFairy']
+];
+
+function reserveOpeningSupport(s,level,choices,linked){
+ if(s.openingDraftVersion!==1||s.practice||s.key)return;
+ const ids=openingSupport[level-3];
+ if(!ids||choices.some(k=>ids.includes(k.id)))return;
+ // Early candidates rotate by seed without advancing the saved random stream.
+ const pool=ids.map(id=>skills.find(k=>k.id===id))
+  .filter(k=>allowedSkill(s.player,k.id)&&!(s.player[k.id]>0));
+ if(!pool.length)return;
+ const candidate=pool[(s.seed>>>0)%pool.length];
+ if(choices.length<3){choices.push(candidate);return;}
+ const i=choices.findLastIndex(k=>!linked(k)&&k.id!=='fairyKing');
+ if(i>=0)choices[i]=candidate;
+}
+
 export function levelChoices(s,random=()=>runRandom(s),reroll=false){
  const restoring=!reroll&&!!s.choices?.length;
  if(restoring){const saved=s.choices.map(levelReward).filter(k=>k&&(k.growth?growthAvailable(s.player,k):allowedSkill(s.player,k.id)&&(s.player[k.id]||0)<k.max));if(saved.length){if(fairyTrio(s.player)&&!s.player.fairyKing&&!saved.some(k=>k.id==='fairyKing')){if(saved.length===3)saved.pop();saved.push(skills.find(k=>k.id==='fairyKing'));}s.choices=saved.map(k=>k.id);return saved;}}
@@ -94,6 +114,7 @@ export function levelChoices(s,random=()=>runRandom(s),reroll=false){
  if(!choices.some(linked)){const pool=skills.filter(k=>linked(k)&&allowedSkill(s.player,k.id)&&(s.player[k.id]||0)<k.max);if(pool.length)choices[0]=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];}
  const linkedIndex=choices.findIndex(linked);if(linkedIndex>0){const [reserved]=choices.splice(linkedIndex,1);choices.unshift(reserved);}
  if(fairyTrio(s.player)&&!s.player.fairyKing&&!choices.some(k=>k.id==='fairyKing')){if(choices.length===3)choices.pop();choices.push(skills.find(k=>k.id==='fairyKing'));}
+ reserveOpeningSupport(s,level,choices,linked);
  if(!choices.length)choices.push(...growthRewards.filter(k=>growthAvailable(s.player,k)));
  s.choices=choices.map(k=>k.id);return choices;
 }

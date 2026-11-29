@@ -55,6 +55,7 @@ export function validateRun(s){
  check(s&&s.version===1&&s.status==='playing');check(s.healthVersion===undefined||s.healthVersion===1);if(s.generationVersion!==undefined)check([12,13,16,17,19,20,23,25,26,27,28,29,30,31,32,33,34,35].includes(s.generationVersion));if(expanded)check([26,27,28,29,30,31,32,33,34,35].includes(s.generationVersion));if(s.skillSystemVersion!==undefined)check([13,14].includes(s.skillSystemVersion));if(s.volleySide!==undefined)check(s.volleySide===1||s.volleySide===-1);if(s.rerolls!==undefined)check(Number.isInteger(s.rerolls)&&s.rerolls>=0&&s.rerolls<=1);if(s.roomLayoutVersion!==undefined)check(s.roomLayoutVersion===1);if(s.doorLayoutVersion!==undefined)check(s.doorLayoutVersion===1);if(s.roomGeometryVersion!==undefined)check(s.roomGeometryVersion===1);finiteTree(s);
  if(s.bossLayoutVersion!==undefined)check(s.bossLayoutVersion===1&&s.generationVersion>=35);check(validBossDialogueSeen(s.bossDialogueSeen));
  if(s.skillDraftVersion!==undefined)check(s.skillDraftVersion===1);
+ if(s.openingDraftVersion!==undefined)check(expanded&&s.openingDraftVersion===1);
  if(s.mainChoices!==undefined)check(Array.isArray(s.mainChoices)&&s.mainChoices.length===3&&new Set(s.mainChoices).size===3&&s.mainChoices.every(id=>mainSkills.includes(id))&&!s.player.mainSkill);
  if(s.spectralBladeVersion!==undefined)check(s.spectralBladeVersion===1);
 
