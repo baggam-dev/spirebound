@@ -81,7 +81,19 @@ export function drawBossClear(c,run,room,{reduced=false,combatActive=false}={}){
  if(!combatActive&&t>=.55){
   c.save();const a=clamp((t-.55)/.15)*fade;c.globalAlpha*=a;c.textAlign='center';c.font='bold 24px Galmuri, monospace';c.lineWidth=4;c.strokeStyle='#16191f';c.fillStyle=light;
   const title=v.king?'타락한 왕 격파':v.warden?'수문장 격파':'보스 격파';c.strokeText(title,480,110);c.fillText(title,480,110);
-  c.globalAlpha*=.65;c.fillStyle=color;c.fillRect(405,124,150,2);c.restore();
+  c.globalAlpha*=.65;c.fillStyle=color;c.fillRect(405,124,150,2);
+  if(v.warden&&t>=.75&&!run.practice&&!run.key&&room.used){
+   const hasRelic=room.relicOffers?.length&&!room.relicClaimed;
+   const hasStairs=room.type==='boss'&&run.floor+1<run.floors?.length;
+   const hint=hasRelic
+    ?(hasStairs?'유물함에서 보상을 고른 뒤 위층으로':'유물함에서 보상을 선택하세요.')
+    :(hasStairs?(run.floor+2)+'층 계단이 열렸습니다.':'');
+   if(hint){
+    c.globalAlpha=a;c.font='15px Galmuri, monospace';
+    c.strokeText(hint,480,146);c.fillText(hint,480,146);
+   }
+  }
+  c.restore();
  }
  return true;
 }
