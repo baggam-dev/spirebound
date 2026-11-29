@@ -30,9 +30,15 @@ function generateFinalFloor(){return [
  {x:1,y:0,type:'boss',seen:false,used:false,enemies:[],obstacles:[],demonPending:true}
 ];}
 // Room indices follow the early-floor spine below. Preserve room services, connectivity and encounter sizes.
-const openingFormations = [
+const curatedAscentFormations = [
  {1:['chaser','archer','chaser'],3:['archer','chaser','archer'],4:['charger','chaser','chaser']},
- {1:['chaser','archer','chaser'],4:['charger','archer','chaser','chaser']}
+ {1:['chaser','archer','chaser'],4:['charger','archer','chaser','chaser']},
+ // Archive: introduce a direct firing lane, then a ricochet around cover.
+ {1:['laser','chaser','archer','chaser','archer','chaser'],
+  6:['ricochet','charger','chaser','archer','chaser','archer']},
+ // Prism hall: teach reflection first, then combine it with a straight threat.
+ {1:['ricochet','chaser','archer','chaser','archer','chaser','archer'],
+  4:['ricochet','laser','charger','chaser','archer','chaser','archer']}
 ];
 export function generateFloor(floor,random=Math.random,{openingCombat=false}={}){
  if(floor===9)return generateFinalFloor();
@@ -51,7 +57,7 @@ export function generateFloor(floor,random=Math.random,{openingCombat=false}={})
   if(r.type==='fountain'&&!r.hasChest){r.enemies=random()<.3?[]:encounter(floor,random,r.obstacles).slice(0,1+Math.floor(random()*3));return;}
   if(r.type==='boss'){const max=floor===5?1350:floor===3?2100:1155;r.enemies=[{id:0,x:480,y:210,hp:max,max,type:'boss',variant:floor===5?'slime':floor===3?'prism':undefined,stage:0,tier:floor,cd:2,balanceVersion:1,bossHealthVersion:1,bossPowerVersion:18}];}
   else {
-   const formation=openingCombat?openingFormations[floor]?.[i]:null;
+   const formation=openingCombat?curatedAscentFormations[floor]?.[i]:null;
    r.enemies=encounter(floor,random,r.obstacles,0,false,formation);
   }
   if(r.type==='shrine'){r.enemies=r.enemies.slice(0,3);r.enemies.forEach((e,i)=>promoteElite(e,['explosive','guardian','volley'][i]));r.shrineState='sealed';}
