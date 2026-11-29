@@ -18,7 +18,7 @@ function crop(image, box, colorKey = true) {
     const data = c.getImageData(0,0,width,height);
     for (let i=0;i<data.data.length;i+=4) {
       const [r,g,b] = data.data.subarray(i,i+3);
-      if (r-g>40 && b-g>25 && b/r>.53) data.data[i+3]=0;
+      if (r-g>34 && b-g>9 && b/r>.43) data.data[i+3]=0;
     }
     c.putImageData(data,0,0);
   }
@@ -36,8 +36,35 @@ async function start() {
     [186,563,185,383],[709,589,121,281],[1134,685,262,151]
   ].map((box,i)=>crop(room,box,i!==0));
   const poses = Array.from({length:8},(_,i)=>crop(scout,[i%4*384+48,i<4?116:585,288,305],false));
+  const walkLean = {1:-.035,2:.035};
   let action=actions.walk, playing=false, started=performance.now();
-  function select(next) { action=next; started=performance.now(); status.textContent=next.name; }
+  let audio=null, audible=false, previous=0;
+  const sound=document.querySelector('#sound');
+  sound.onclick=async()=>{
+    audible=!audible;
+    if(audible){
+      try{ audio??=new AudioContext(); await audio.resume(); }
+      catch{ audible=false; }
+    }
+    previous=0;
+    sound.textContent=audible?'소리 끄기':'소리 켜기';
+    sound.setAttribute('aria-pressed',String(audible));
+  };
+  // Match the note timing of the existing shot and hurt cues.
+  function cue(notes){
+    if(!audible || audio?.state!=='running')return;
+    const now=audio.currentTime;
+    for(const [delay,frequency,duration,type,volume] of notes){
+      const osc=audio.createOscillator(), gain=audio.createGain(), at=now+delay;
+      osc.type=type;osc.frequency.value=frequency;
+      gain.gain.setValueAtTime(.0001,at);
+      gain.gain.exponentialRampToValueAtTime(volume,at+.005);
+      gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+      osc.connect(gain);gain.connect(audio.destination);
+      osc.start(at);osc.stop(at+duration);
+    }
+  }
+  function select(next) { action=next; previous=0; started=performance.now(); status.textContent=next.name; }
   document.querySelector('#walk').onclick=()=>select(actions.walk);
   document.querySelector('#shot').onclick=()=>select(actions.shot);
   document.querySelector('#hurt').onclick=()=>select(actions.hurt);
@@ -53,14 +80,21 @@ async function start() {
   function paint(now){
     const t=playing?((now-started)/1000)%action.duration:0;
     const pose=action.poses[action.times.findLastIndex(at=>at<=t)];
+    if(playing){
+      if(action===actions.shot && previous<.3 && t>=.3 && t<.48)
+        cue([[0,360,.055,'triangle',.011],[.025,240,.055,'triangle',.008]]);
+      if(action===actions.hurt && t<previous && t<.12)
+        cue([[0,190,.16,'sawtooth',.025]]);
+    }
+    previous=t;
     ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0a1018';ctx.fillRect(0,0,canvas.width,canvas.height);
     const s=Math.min(canvas.width/960,canvas.height/540);
     ctx.setTransform(s,0,0,s,(canvas.width-960*s)/2,(canvas.height-540*s)/2);
     ctx.imageSmoothingEnabled=false;
     ctx.save();ctx.beginPath();ctx.rect(0,0,960,540);ctx.clip();
-    for(let y=96;y<540;y+=128) for(let x=0;x<960;x+=130) {
-      ctx.save();ctx.translate(x+(x%260?130:0),y+(y%256===96?0:128));
-      ctx.scale(x%260?-1:1,y%256===96?1:-1);ctx.drawImage(floor,0,0,130,128);ctx.restore();
+    for(let row=0;row<4;row++){
+      const y=96+row*128, offset=[0,39,78,19][row];
+      for(let x=-offset;x<960;x+=130)ctx.drawImage(floor,x,y,130,128);
     }
     for (const x of [0,205,550,755]) ctx.drawImage(wall,x,0,205,115);
     ctx.drawImage(door,402,0,156,151);
@@ -75,7 +109,11 @@ async function start() {
     }
     const x=Math.round(372+(action===actions.walk?t*35:0)),y=361;
     ctx.fillStyle='#080c1390';ctx.beginPath();ctx.ellipse(x,y,17,4,0,0,Math.PI*2);ctx.fill();
-    ctx.drawImage(poses[pose],x-31,y-63,62,63);
+    ctx.save();
+    ctx.translate(x,y);
+    if(action===actions.walk)ctx.rotate(walkLean[pose]||0);
+    ctx.drawImage(poses[pose],-31,-63,62,63);
+    ctx.restore();
     if(action===actions.shot&&t>=.3&&t<.55){
       const ax=x+24+(t-.3)*840;ctx.fillStyle='#f0c990';ctx.fillRect(Math.round(ax),y-35,20,2);
     }
