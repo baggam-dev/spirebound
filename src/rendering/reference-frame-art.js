@@ -42,7 +42,9 @@ export function drawReferenceHero(c,p,options={}){
  if(p.moving){
   const frame=referenceHeroMoveFrame(p,options);
   if(frame===null)return false;
-  if(frame<8&&art.draw(c,'heroRun',frame,0,22))return true;
+  // Reduced motion holds alternating grounded poses instead of the airborne keys.
+  const runFrame=options.reduced?(frame<4?0:4):frame;
+  if(frame<8&&art.draw(c,'heroRun',runFrame,0,22))return true;
   return art.draw(c,'heroMove',frame,0,22);
  }
  const frame=referenceHeroFrame(p,options);if(frame===null||!art.has('hero'))return false;
