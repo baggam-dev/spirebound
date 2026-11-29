@@ -2,6 +2,7 @@ import {DeferredImage} from './asset-requests.js';
 const specs={
  hero:{file:'reference-hero-frames-v1.png',w:128,h:104,cols:3,count:6,pivot:[64,90]},
  heroMove:{file:'reference-hero-move-frames-v1.png',w:128,h:104,cols:4,count:16,pivot:[64,90]},
+ heroRun:{file:'reference-hero-run-frames-v1.png',w:128,h:104,cols:4,count:8,pivot:[64,90]},
  heroLanding:{file:'reference-hero-landing-frames-v1.png',w:128,h:104,cols:3,count:6,pivot:[64,90]},
  mordo:{file:'reference-mordo-frames-v1.png',w:192,h:152,cols:3,count:6,pivot:[96,132]},
  mordo2:{file:'reference-mordo-phase2-frames-v1.png',w:192,h:152,cols:3,count:6,pivot:[96,132]},
@@ -38,7 +39,12 @@ export function referenceHeroFrame(p,{preparing=false,hit=false,reduced=false}={
  if(preparing)return 1;return 0;
 }
 export function drawReferenceHero(c,p,options={}){
- if(p.moving){const frame=referenceHeroMoveFrame(p,options);return frame!==null&&art.draw(c,'heroMove',frame,0,22);}
+ if(p.moving){
+  const frame=referenceHeroMoveFrame(p,options);
+  if(frame===null)return false;
+  if(frame<8&&art.draw(c,'heroRun',frame,0,22))return true;
+  return art.draw(c,'heroMove',frame,0,22);
+ }
  const frame=referenceHeroFrame(p,options);if(frame===null||!art.has('hero'))return false;
  return art.draw(c,'hero',frame,0,22);
 }

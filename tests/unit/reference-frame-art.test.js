@@ -33,7 +33,7 @@ test('landing art uses shared feet and refuses missing or incorrectly sized opti
 });
 test('optional atlas validates dimensions and gracefully declines unloaded, corrupt or failed images',()=>{
  const images=[];class FakeImage{constructor(){images.push(this);}}
- const store=createReferenceFrameStore(FakeImage),c=context();assert.equal(images.length,8);assert.equal(store.draw(c,'hero',0,0,22),false);
+ const store=createReferenceFrameStore(FakeImage),c=context();assert.equal(images.length,9);assert.equal(store.draw(c,'hero',0,0,22),false);
  const image=images.find(im=>im.src.includes('reference-hero-'));
  image.naturalWidth=1;image.naturalHeight=1;image.onload();assert.equal(store.has('hero'),false);
  image.naturalWidth=384;image.naturalHeight=208;image.onload();assert.equal(store.draw(c,'hero',5,0,22),true);
@@ -53,10 +53,10 @@ test('new king attack silhouettes apply only to skeletal melee without overridin
  assert.equal(referenceMordoAttackFrame(e,{stage:'windup'},{reduced:true}),null);assert.equal(referenceMordoAttackFrame(e,{stage:'windup'},{staticPose:true}),null);assert.equal(JSON.stringify(e),before);
 });
 test('optional atlas requests match live king rooms and never mutate saved run fields',()=>{
- const s={player:{},floor:0,room:0,floors:[[{enemies:[]}]]};assert.equal(referencePresentationFiles(s).length,4);
- s.floors[0][0].enemies=[{variant:'king',hp:100}];const before=JSON.stringify(s),files=referencePresentationFiles(s);assert.equal(files.length,8);
+ const s={player:{},floor:0,room:0,floors:[[{enemies:[]}]]};assert.equal(referencePresentationFiles(s).length,5);
+ s.floors[0][0].enemies=[{variant:'king',hp:100}];const before=JSON.stringify(s),files=referencePresentationFiles(s);assert.equal(files.length,9);
  for(const f of files)assert.ok(existsSync('assets/images/'+f));assert.equal(JSON.stringify(s),before);
- s.floors[0][0].enemies[0].shadowBoss=1;assert.equal(referencePresentationFiles(s).length,4);
+ s.floors[0][0].enemies[0].shadowBoss=1;assert.equal(referencePresentationFiles(s).length,5);
  assert.deepEqual(referencePresentationFiles(null),[]);
 });
 
