@@ -64,7 +64,7 @@ test('moving aim and release preserve the actual distance-driven gait phase acro
  for(let step=0;step<8;step++){
   const p={moving:true,walk:(step+.1)/8*Math.PI*2,recoil:0},before=JSON.stringify(p);
   assert.equal(referenceHeroMoveFrame(p),step);assert.equal(referenceHeroMoveFrame(p,{preparing:true}),8+step%4);
-  assert.equal(referenceHeroMoveFrame({...p,recoil:.8}),12+step%4);assert.equal(referenceHeroMoveFrame({...p,recoil:.1}),12+step%4);
+  assert.equal(referenceHeroMoveFrame({...p,recoil:.8}),12+step%4);assert.equal(referenceHeroMoveFrame({...p,recoil:.1}),step);
   assert.equal(JSON.stringify(p),before);
  }
 });

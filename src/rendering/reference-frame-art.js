@@ -48,7 +48,8 @@ export function referenceHeroMoveFrame(p,{preparing=false,reduced=false}={}){
  let step=Math.min(7,Math.floor(phase/tau*8));if(reduced)step=Math.floor(step/2)*2;
  // Static lower-leg comparison matches both four-pose shot rows to step % 4.
  // Recoil/preparation only selects the row, never resets the walking phase.
- if(p.recoil>0)return 12+step%4;
+ // Let the gait return before the facing/recoil envelope has fully settled.
+ if(p.recoil>.35)return 12+step%4;
  if(preparing)return 8+step%4;
  return step;
 }
