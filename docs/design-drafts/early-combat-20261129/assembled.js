@@ -25,18 +25,22 @@ function crop(image, box, colorKey = true) {
   return surface;
 }
 const actions = {
-  walk:{poses:[1,0,2,0], times:[0,.15,.3,.45], duration:.6, name:'보행'},
+  walk:{poses:[0,1,2,3], times:[0,.15,.3,.45], duration:.6, name:'보행'},
   shot:{poses:[3,4,5,6,0], times:[0,.14,.30,.39,.59], duration:1.1, name:'사격'},
   hurt:{poses:[7,6,0], times:[0,.18,.38], duration:.9, name:'피격'}
 };
 async function start() {
-  const [room, scout] = await Promise.all([load('room-elements-v1.png'),load('scout-walk-study.png')]);
+  const [room, scout, walkSheet] = await Promise.all([load('room-elements-v1.png'),load('scout-walk-study.png'),load('scout-walk-cycle.png')]);
   const [floor,wall,door,pillar,torch,rubble] = [
     [68,65,410,404],[553,146,431,242],[1087,91,350,334],
     [186,563,185,383],[709,589,121,281],[1134,685,262,151]
   ].map((box,i)=>crop(room,box,i!==0));
   const poses = Array.from({length:8},(_,i)=>crop(scout,[i%4*384+48,i<4?116:585,288,305],false));
-  const walkLean = {1:-.035,2:.035};
+  const walkFrames = Array.from({length:4},(_,i)=>{
+    const cell=walkSheet.naturalWidth/4;
+    const scale=walkSheet.naturalHeight/724;
+    return crop(walkSheet,[Math.round(i*cell),Math.round(104*scale),Math.floor(cell),Math.round(550*scale)]);
+  });
   let action=actions.walk, playing=false, started=performance.now();
   let audio=null, audible=false, previous=0;
   const sound=document.querySelector('#sound');
@@ -111,8 +115,10 @@ async function start() {
     ctx.fillStyle='#080c1390';ctx.beginPath();ctx.ellipse(x,y,17,4,0,0,Math.PI*2);ctx.fill();
     ctx.save();
     ctx.translate(x,y);
-    if(action===actions.walk)ctx.rotate(walkLean[pose]||0);
-    ctx.drawImage(poses[pose],-31,-63,62,63);
+    if(action===actions.walk){
+      const frame=walkFrames[pose], height=58, width=height*frame.width/frame.height;
+      ctx.drawImage(frame,-width/2,-height,width,height);
+    }else ctx.drawImage(poses[pose],-31,-63,62,63);
     ctx.restore();
     if(action===actions.shot&&t>=.3&&t<.55){
       const ax=x+24+(t-.3)*840;ctx.fillStyle='#f0c990';ctx.fillRect(Math.round(ax),y-35,20,2);
