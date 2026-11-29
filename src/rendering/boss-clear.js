@@ -7,7 +7,7 @@ export const BOSS_CLEAR_DURATION=1.8;
 export function startBossClear(run,room,origin){
  if(!run||!room||states.get(run)?.room===room||origin?.shadowBoss===1||origin?.split)return false;
  const rewardIds=(room.xpDrops||[]).filter(d=>d.burst==='boss'&&d.born>=(run.elapsed??0)-.1).slice(0,16).map(d=>d.id);
- states.set(run,{room,age:0,x:point(origin?.x,480,25,935),y:point(origin?.y,220,45,500),king:!!origin?.king,mordo:!!referenceMordoDeathPose(origin),rewardIds,cues:new Set()});return true;
+ states.set(run,{room,age:0,x:point(origin?.x,480,25,935),y:point(origin?.y,220,45,500),king:!!origin?.king,warden:origin?.warden===true,mordo:!!referenceMordoDeathPose(origin),rewardIds,cues:new Set()});return true;
 }
 export const resetBossClear=run=>{if(run)states.delete(run);};
 export function advanceBossClear(run,room,dt,active=true){
@@ -55,6 +55,18 @@ export function drawBossClear(c,run,room,{reduced=false,combatActive=false}={}){
    c.fillStyle=i%4?color:light;c.fillRect(Math.round(x),Math.round(y),2+i%3,2+i%4);
   }
  }
+ // Warden's heavy armor lands before the existing reward release.
+ if(v.warden&&t>=.18&&t<.66){
+  const q=(t-.18)/.48;
+  c.globalAlpha=alpha*(1-q)*(reduced?.24:.6);
+  c.fillStyle='#b7a38c';
+  for(let i=0;i<(reduced?4:12);i++){
+   const side=i%2===0?-1:1;
+   const x=v.x+side*(10+q*(20+i*3));
+   const y=v.y+7-(i%3)*q*5;
+   c.fillRect(Math.round(x),Math.round(y),2+i%3,2);
+  }
+ }
  // Shafts only mark actual, still-present newly dropped boss XP. Existing XP
  // drawing/attraction handles flight and pickup; no fake items or counters.
  if(t>.55){
@@ -68,7 +80,7 @@ export function drawBossClear(c,run,room,{reduced=false,combatActive=false}={}){
  // Active enemies/projectiles keep their visual space; only a local burst then.
  if(!combatActive&&t>=.55){
   c.save();const a=clamp((t-.55)/.15)*fade;c.globalAlpha*=a;c.textAlign='center';c.font='bold 24px Galmuri, monospace';c.lineWidth=4;c.strokeStyle='#16191f';c.fillStyle=light;
-  const title=v.king?'타락한 왕 격파':'보스 격파';c.strokeText(title,480,110);c.fillText(title,480,110);
+  const title=v.king?'타락한 왕 격파':v.warden?'수문장 격파':'보스 격파';c.strokeText(title,480,110);c.fillText(title,480,110);
   c.globalAlpha*=.65;c.fillStyle=color;c.fillRect(405,124,150,2);c.restore();
  }
  return true;
