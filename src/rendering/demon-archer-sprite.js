@@ -37,7 +37,7 @@ export function drawDemonArcherSprite(c,e,time=0,reduced=false,staticPose=false)
 export function drawDemonArcherWarning(c,e){
  if(e.type!=='demonArcher'||e.attackPhase!=='warning'||!Number.isFinite(e.aim))return;
  // Direction cues only; 230px is not an attack range or a wall intersection.
- c.save();c.translate(e.x,e.y);c.strokeStyle='#dbbca2';c.lineWidth=1;c.globalAlpha=.55;c.setLineDash([5,5]);
+ c.save();c.translate(e.x,e.y);c.strokeStyle='#dbbca2';c.lineWidth=.8;c.globalAlpha=.55;c.setLineDash([5,5]);
  for(const offset of [-.14,.14]){const a=e.aim+offset;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*230,Math.sin(a)*230);c.stroke();}
  c.restore();
 }

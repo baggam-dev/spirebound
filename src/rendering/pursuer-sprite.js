@@ -40,7 +40,7 @@ export function drawPursuerDeath(c,f,{reduced=false}={}){
  frame(c,reduced||age>.45?11:10,f.x,f.y,f.face||1,Math.min(1,Math.max(0,1-age)*2));return true;
 }
 export function drawPursuerWarning(c,e,reduced=false){
- if(e.type!=='pursuer'||e.hp<=0)return;c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.lineWidth=2;c.strokeStyle='#edb4b5';c.fillStyle='#ce74751f';c.setLineDash([]);
+ if(e.type!=='pursuer'||e.hp<=0)return;c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.lineWidth=1.6;c.strokeStyle='#edb4b5';c.fillStyle='#ce74751f';c.setLineDash([]);
  if(e.attackPhase==='warning'||e.attackPhase==='dash'){
   const x=e.x,y=e.y,a=e.aim,r=PURSUER.radius,length=PURSUER.distance*(e.attackPhase==='dash'?e.attackTime/PURSUER.dash:1),toX=x+Math.cos(a)*length,toY=y+Math.sin(a)*length;c.beginPath();for(const sign of [-1,1]){c.moveTo(x-Math.sin(a)*r*sign,y+Math.cos(a)*r*sign);c.lineTo(toX-Math.sin(a)*r*sign,toY+Math.cos(a)*r*sign);}c.stroke();
   c.beginPath();c.moveTo(toX-Math.sin(a)*r,toY+Math.cos(a)*r);c.lineTo(toX+Math.sin(a)*r,toY-Math.cos(a)*r);c.stroke();

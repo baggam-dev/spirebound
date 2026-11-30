@@ -39,7 +39,7 @@ export function drawDemonSoldierAttack(c,e,reduced=false){
  if(e.type!=='demonSoldier'||!Number.isFinite(e.aim))return;
  const warning=e.attackPhase==='warning',strike=e.attackPhase==='recover'&&e.attackTime>.5;
  if(!warning&&!strike)return;
- c.save();c.translate(e.x,e.y);c.rotate(e.aim);c.strokeStyle=warning?'#d0a3b4':'#e1c5d1';c.lineWidth=warning?1:2;c.globalAlpha=warning?.5:reduced?.35:Math.max(0,(e.attackTime-.5)/.15)*.65;
+ c.save();c.translate(e.x,e.y);c.rotate(e.aim);c.strokeStyle=warning?'#d0a3b4':'#e1c5d1';c.lineWidth=warning?.8:2;c.globalAlpha=warning?.5:reduced?.35:Math.max(0,(e.attackTime-.5)/.15)*.65;
  c.beginPath();c.arc(0,0,72,-1.05,1.05);c.stroke();
  if(warning){for(const side of [-1,1]){c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(1.05)*72,side*Math.sin(1.05)*72);c.stroke();}}
  c.restore();

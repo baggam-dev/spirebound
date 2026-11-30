@@ -23,9 +23,9 @@ export function drawSkeletonWarnings(c,r,time=0,reduced=false){
  for(const e of r.enemies){
   if(e.variant==='king'&&e.hp>0)for(const p of e.skeletonPortals||[]){if(!effect(c,e.skeletonPortalTime>.4?0:1,p.x,p.y+7,94,reduced?.55:.9)){c.strokeStyle='#b29bd1';c.beginPath();c.ellipse(p.x,p.y,30,12,0,0,Math.PI*2);c.stroke();}}
   const a=e.skeletonAttack;if(!isSkeleton(e)||e.hp<=0||a?.stage!=='windup')continue;
-  c.strokeStyle=a.kind==='dash'?'#e3a17b':a.kind==='ricochet'?'#d2b0ef':'#e2c9a2';c.lineWidth=2;
+  c.strokeStyle=a.kind==='dash'?'#e3a17b':a.kind==='ricochet'?'#d2b0ef':'#e2c9a2';c.lineWidth=1.6;
   if(a.kind==='dash'){const reach=SKELETON.dashSpeed*SKELETON.dashDuration,rad=SKELETON.dashRadius;c.save();c.translate(e.x,e.y);c.rotate(a.aim);c.fillStyle='#e3a17b22';c.fillRect(-rad,-rad,reach+2*rad,2*rad);c.strokeRect(-rad,-rad,reach+2*rad,2*rad);c.restore();}
-  if(a.kind==='slash'){c.save();c.fillStyle='#e2c9a222';c.strokeStyle='#e2c9a244';c.lineWidth=28;c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,SKELETON.slashRange,a.aim-SKELETON.slashHalfAngle,a.aim+SKELETON.slashHalfAngle);c.closePath();c.fill();c.stroke();c.restore();}
+  if(a.kind==='slash'){c.save();c.fillStyle='#e2c9a222';c.strokeStyle='#e2c9a244';c.lineWidth=22.4;c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,SKELETON.slashRange,a.aim-SKELETON.slashHalfAngle,a.aim+SKELETON.slashHalfAngle);c.closePath();c.fill();c.stroke();c.restore();}
   for(const offset of a.kind==='fan'?[-.3,0,.3]:[0]){const aim=a.aim+offset,length=a.kind==='dash'?145:a.kind==='slash'?68:260;c.beginPath();c.moveTo(e.x,e.y);c.lineTo(e.x+Math.cos(aim)*length,e.y+Math.sin(aim)*length);c.stroke();}
   c.font='10px Galmuri,monospace';c.textAlign='center';c.fillStyle='#e8d1aa';c.fillText(({dash:'대시 베기',slash:'베기',fan:'부채꼴',ricochet:'반사탄',burst:'3연사'})[a.kind],e.x,e.y-72);
  }

@@ -55,7 +55,7 @@ export function updatePattern(e,p,obstacles,dt,bullets,enraged=false){
 export function drawPattern(ctx,e,time=0,reduced=false){
  if(!e.attackPhase||!e.pattern)return;
  if(enhancedWarden(e)&&['cleave','charge'].includes(e.pattern)){
-  ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.patternAim);ctx.lineWidth=2;ctx.strokeStyle='#e9b883';ctx.fillStyle='#b96d3933';
+  ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.patternAim);ctx.lineWidth=1.6;ctx.strokeStyle='#e9b883';ctx.fillStyle='#b96d3933';
   if(e.pattern==='cleave'&&['warning','firing'].includes(e.attackPhase)){
    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,WARDEN_ATTACKS.slashRadius,-WARDEN_ATTACKS.halfAngle,WARDEN_ATTACKS.halfAngle);ctx.closePath();ctx.fill();ctx.stroke();
    if(e.attackPhase==='firing'){ctx.strokeStyle='#f0d2a5';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,60,-WARDEN_ATTACKS.halfAngle,WARDEN_ATTACKS.halfAngle);ctx.stroke();}
@@ -65,7 +65,7 @@ export function drawPattern(ctx,e,time=0,reduced=false){
   }
   ctx.restore();ctx.save();ctx.font='11px Galmuri, monospace';ctx.textAlign='center';ctx.fillStyle='#e4c39c';ctx.fillText(e.attackPhase==='recover'?'빈틈!':e.pattern==='cleave'?'전방 베기':'돌진',e.x,e.y-wardenLabelOffset());ctx.restore();return;
  }
- ctx.save();ctx.lineWidth=1;ctx.globalAlpha=e.attackTime<.25?.75:.5;
+ ctx.save();ctx.lineWidth=.8;ctx.globalAlpha=e.attackTime<.25?.75:.5;
  if(e.pattern==='slam')drawEnemyLanding(ctx,e,time,{air:e.attackPhase==='leap',recover:e.attackPhase==='recover',radius:85,reduced});
  if(e.pattern==='slam'&&['warning','leap'].includes(e.attackPhase)){drawEnemyField(ctx,e.targetX,e.targetY,85,{time,reduced,progress:1-Math.min(1,e.attackTime)});}
  else if(e.attackPhase==='warning'){ctx.strokeStyle=e.type==='boss'?'#f1b76c':'#dcaa84';ctx.setLineDash([6,5]);const count=e.pattern==='spiral'?4:e.pattern==='ring'?12:1;for(let i=0;i<count;i++){const a=e.patternAim+i*Math.PI*2/count;ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.x+Math.cos(a)*100,e.y+Math.sin(a)*100);ctx.stroke();}}

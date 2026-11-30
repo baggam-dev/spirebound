@@ -6,7 +6,7 @@ export function drawRemnantHuntGround(c,s,r,reduced=false){
  const d=r.remnantBattle;if(!d)return;
  c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.setLineDash([]);
  for(const a of [...d.flashes,...d.attacks]){
-  const flash=d.flashes.includes(a);c.globalAlpha=flash?.7:.75;c.strokeStyle=flash?'#f3d391':'#dbafe8';c.lineWidth=flash?3:1;
+  const flash=d.flashes.includes(a);c.globalAlpha=flash?.7:.75;c.strokeStyle=flash?'#f3d391':'#dbafe8';c.lineWidth=flash?3:.8;
   if(a.kind==='cleave')drawEnemySector(c,a.x,a.y,160,a.aim,1.05,{warning:!flash,reduced,accent:'#dab0e7'});
   if(a.kind==='stomp'){drawSoftField(c,a.tx,a.ty,90,'#d9a4cd',flash?.7:.3);c.beginPath();c.arc(a.tx,a.ty,90,0,Math.PI*2);c.stroke();}
   if(a.kind==='rush'){const dx=a.tx-a.x,dy=a.ty-a.y,len=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);c.save();c.translate(a.x,a.y);c.rotate(angle);c.strokeRect(0,-44,len,88);c.restore();}

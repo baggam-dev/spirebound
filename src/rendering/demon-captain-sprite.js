@@ -40,7 +40,7 @@ export function drawDemonCaptainEffects(c,e,reduced=false){
  c.save();c.translate(e.x,e.y);c.rotate(e.aim);
  if(e.attackPhase==='warning'){
   // Preserve the old 160px direction cue; this is not the exact dash distance.
-  c.strokeStyle='#edaa9c';c.lineWidth=1;c.globalAlpha=.55;c.setLineDash([5,5]);c.beginPath();c.moveTo(0,0);c.lineTo(160,0);c.stroke();c.setLineDash([]);
+  c.strokeStyle='#edaa9c';c.lineWidth=.8;c.globalAlpha=.55;c.setLineDash([5,5]);c.beginPath();c.moveTo(0,0);c.lineTo(160,0);c.stroke();c.setLineDash([]);
   c.beginPath();c.moveTo(150,-6);c.lineTo(160,0);c.lineTo(150,6);c.stroke();
  }else if(!reduced&&!(e.frozen>0)){
   const fade=Math.max(0,Math.min(1,e.attackTime/.42));c.strokeStyle='#bb8eaa';c.lineWidth=2;c.globalAlpha=.3*fade;

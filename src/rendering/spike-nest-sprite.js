@@ -29,7 +29,7 @@ export function drawSpikeNestAttack(c,e,reduced=false){
  if(e.type!=='spikeNest'||!Number.isFinite(e.targetX)||!Number.isFinite(e.targetY))return;
  if(e.attackPhase!=='warning'&&e.attackPhase!=='recover')return;
  const warning=e.attackPhase==='warning',progress=warning?Math.max(0,Math.min(1,1-e.attackTime/.9)):Math.max(0,Math.min(1,1-e.attackTime/.55));
- c.save();c.translate(e.targetX,e.targetY);c.strokeStyle='#d994b5';c.lineWidth=1.5;
+ c.save();c.translate(e.targetX,e.targetY);c.strokeStyle='#d994b5';c.lineWidth=1.2;
  if(warning){
   c.globalAlpha=.4;c.beginPath();c.arc(0,0,36,0,Math.PI*2);c.stroke();
   c.globalAlpha=.7;c.beginPath();c.arc(0,0,36,-Math.PI/2,-Math.PI/2+Math.PI*2*progress);c.stroke();

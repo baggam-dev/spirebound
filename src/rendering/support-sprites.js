@@ -33,7 +33,7 @@ export function drawSupportDeath(c,f,{reduced=false}={}){
  if(!supportActorTypes.includes(f.bodyType))return false;const age=1-f.t/f.duration,minion=f.bodyType==='ossuaryMinion';frame(c,f.bodyType,reduced||age>.4?(minion?7:8):(minion?6:7),f.x,f.y,f.face||1,Math.min(1,Math.max(0,1-age)*2));return true;
 }
 export function drawSupportEffects(c,e,room,reduced=false){
- if(!supportActorTypes.includes(e.type)||e.hp<=0)return;c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.lineWidth=1.5;c.setLineDash([]);
+ if(!supportActorTypes.includes(e.type)||e.hp<=0)return;c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.lineWidth=1.2;c.setLineDash([]);
  const glyph=(x,y,color)=>{c.strokeStyle=color;c.beginPath();c.ellipse(x,y,18,8,0,0,Math.PI*2);c.moveTo(x-5,y);c.lineTo(x,y-5);c.lineTo(x+5,y);c.lineTo(x,y+5);c.closePath();c.stroke();};
  if(e.attackPhase==='supportCast'){
   if(e.type==='ossuarySummoner'&&e.supportSpawn){glyph(e.supportSpawn.x,e.supportSpawn.y,'#c3a8dc');c.strokeStyle='#bca2cf';c.setLineDash([3,5]);c.beginPath();c.moveTo(e.x,e.y-24);c.lineTo(e.supportSpawn.x,e.supportSpawn.y);c.stroke();}
