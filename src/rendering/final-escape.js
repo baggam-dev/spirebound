@@ -9,6 +9,14 @@ const shadowNames=['수호자','프리즘','슬라임','벨카르','모르도'];
 function drawOpenExit(c,room,time,reduced){
  const {x,y}=objectPoint(room);
  const pulse=reduced?0:Math.round((1+Math.sin(time*4))*2);
+ const light=c.createLinearGradient(x,y-6,x,y+87);
+ light.addColorStop(0,'#ecffdbaa');
+ light.addColorStop(.38,'#abc88b60');
+ light.addColorStop(1,'#abc88b00');
+ c.fillStyle=light;c.beginPath();
+ c.moveTo(x-20,y-6);c.lineTo(x+20,y-6);
+ c.lineTo(x+51,y+87);c.lineTo(x-51,y+87);c.closePath();c.fill();
+ c.fillStyle='#eaffcc';c.fillRect(x-20,y-7,40,2);
  c.fillStyle='#171e1c';
  c.fillRect(x-45,y-47,90,23);
  c.strokeStyle='#b7d69c';
@@ -26,6 +34,23 @@ function drawOpenExit(c,room,time,reduced){
  c.fill();
 }
 
+function drawShadowArrival(c,e,reduced){
+ const boss=!!e.shadowBoss,radius=boss?42:26,color=boss?'#d5a4ed':'#dfa96d';
+ const life=Math.min(1,e.spawnGrace/1.2),progress=reduced?.35:1-life;
+ drawSoftField(c,e.x,e.y,radius,color,reduced?.55:life);
+ c.save();
+ c.translate(e.x,e.y);
+ c.globalAlpha*=reduced?.46:life*.68;
+ c.fillStyle=color;
+ for(let i=0;i<(boss?12:7);i++){
+  const angle=i*2.39996,range=radius*(.5+(i%3)*.16)*(1-progress*.38);
+  const x=Math.round(Math.cos(angle)*range),y=Math.round(Math.sin(angle)*range*.48);
+  c.fillRect(x,y,i%3===0?3:2,2);
+  if(!reduced&&i%3===0)c.fillRect(x,y-Math.round(4+progress*23),2,3);
+ }
+ c.restore();
+}
+
 export function drawFinalEscape(c,room,time=0,reduced=false){
  const state=room.finalEscape;if(!state)return;
  if(state.shadowVersion===1){
@@ -35,8 +60,7 @@ export function drawFinalEscape(c,room,time=0,reduced=false){
   if(state.ready){drawOpenExit(c,room,time,reduced);c.restore();return;}
   for(const e of room.enemies??[]){
    if(e.hp<=0||!(e.spawnGrace>0)||!(e.shadowBoss||e.shadowEscort))continue;
-   const alpha=reduced?.55:Math.min(1,e.spawnGrace/1.2);
-   drawSoftField(c,e.x,e.y,e.shadowBoss?42:26,e.shadowBoss?'#d5a4ed':'#dfa96d',alpha);
+   drawShadowArrival(c,e,reduced);
   }
   const waveCount=SHADOW_WAVE_TIMES.length;
   const next=SHADOW_WAVE_TIMES[state.wave];
