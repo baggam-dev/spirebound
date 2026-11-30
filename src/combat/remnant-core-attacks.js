@@ -40,6 +40,7 @@ export function updateWholeRemnant(s,r,e,p,dt,hurt,events){
  const elapsed=dt*frostAttackRate(e),state=battle.coreChain;
  if(state?.stage==='recover'){
   state.time=Math.max(0,state.time-dt);
+  if(state.chain==='fists')e.opening=state.time;
   if(state.time===0){battle.lastCoreChain=state.chain;battle.partClocks[e.id]=.38;delete battle.coreChain;}
   return;
  }

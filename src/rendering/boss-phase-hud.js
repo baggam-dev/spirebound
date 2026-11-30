@@ -13,6 +13,10 @@ export function drawLateBossPhase(c,boss,room){
   title=fragment?remnantBattleTitle(room):'봉인의 잔해';
   if(!fragment)phaseLabel=stage==='whole'?'1/2 · 완전체':'2/2 · 분리전';
   color='#ecc3e9';
+  if(stage==='whole'&&room.remnantBattle?.coreChain?.stage==='recover'&&room.remnantBattle.coreChain.chain==='fists'&&boss.opening>0){
+   phaseLabel+=' · 인장 노출 '+boss.opening.toFixed(1)+'초 · 받는 피해 +25%';
+   color='#ffdea7';
+  }
  }else if(boss.variant==='commander'){
   const phase=commanderPhase(boss);
   title='서리군단장 벨카르';

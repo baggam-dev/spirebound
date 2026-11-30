@@ -139,7 +139,11 @@ export function stepRun(s,dt,input={x:0,y:0}){
   const upper=e.variant==='king'||upperTypes.includes(e.type);const transitioning=upper&&tickUpperState(e,p,r,s.entryGrace>0?0:dt,s.projectiles,()=>runRandom(s));if(e.hp<=0||e.frozen>0||transitioning||r.enemies.some(n=>n.variant==='king'&&n.kingTransition>0)){if(transitioning||r.enemies.some(n=>n.kingTransition>0))cancelHighAttack(e);continue;}
   if(e.cd>0)e.cd+=dt*(1-frostAttackRate(e));if(e.jumpCooldown>0)e.jumpCooldown+=dt*(1-frostAttackRate(e));
   if(e.variant==='prism'&&s.entryGrace<=0)updatePrismSummons(e,p,r,dt,()=>runRandom(s));
-  if(e.opening>0){e.opening=Math.max(0,e.opening-dt);continue;}if(!coordinateAttack(e,r)){if(s.entryGrace<=0)moveWaitingEnemy(e,p,r,dt);continue;}
+  if(e.opening>0){
+   if(!(e.remnantWhole&&r.remnantBattle?.coreChain?.chain==='fists'&&r.remnantBattle.coreChain.stage==='recover'))e.opening=Math.max(0,e.opening-dt);
+   continue;
+  }
+  if(!coordinateAttack(e,r)){if(s.entryGrace<=0)moveWaitingEnemy(e,p,r,dt);continue;}
   if(s.entryGrace>0)continue;
   if(e.variant==='demon')continue;
   if(updateSkeleton(e,p,r,dt,s.projectiles,(raw,source,kind,origin)=>hurt(raw,source,kind,origin),()=>runRandom(s)))continue;

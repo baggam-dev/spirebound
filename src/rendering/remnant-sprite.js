@@ -3,6 +3,7 @@ import {bossAtlas} from './boss-atlas.js';
 import {remnantMotion} from './boss-motion.js';
 import {remnantSplitProgress} from './remnant-split-reveal.js';
 import {remnantOwnsAttack} from '../world/remnant-hunt.js';
+import {drawSoftField} from './ground-visuals.js';
 const atlas=bossAtlas('sealed-remnant-parts-v1.png',[[110,84],[100,84],[120,76],[110,72],[120,76],[290,185]]);
 const wholeAtlas=bossAtlas('sealed-remnant-whole-v2.png',[[145,146],[145,144],[145,148],[145,145],[145,148],[145,116]]);
 const fragmentAtlas=bossAtlas('sealed-remnant-fragments-v2.png',[[108,84],[99,84],[105,76],[92,73],[111,76],[99,83]]);
@@ -22,6 +23,12 @@ function drawWholeRemnant(c,e,room,reduced,staticPose){
  c.fillStyle='#100d1988';c.beginPath();c.ellipse(0,17,42,11,0,0,Math.PI*2);c.fill();
  if(!reduced&&!staticPose&&attack?.kind==='coreFistRight'&&!exposed)c.scale(-1,1);
  c.imageSmoothingEnabled=false;c.drawImage(frame,-Math.round(frame.width/2),22-frame.height);
+ if(!staticPose&&exposed&&e.opening>0){
+  const chest=22-frame.height*.61;
+  drawSoftField(c,0,chest,22,'#f1b5ec',.8);
+  c.fillStyle='#ffdbab';
+  c.fillRect(-2,Math.round(chest)-2,4,4);
+ }
  c.restore();
  return true;
 }

@@ -9,8 +9,22 @@ import {configureBossLayout} from '../../src/game/boss-layout.js';
 import {encodeSave,parseSave} from '../../src/persistence/storage.js';
 import {startRemnantAttack} from '../../src/combat/remnant-hunt.js';
 import {createPractice,practiceCleared} from '../../src/game/boss-practice.js';
+import {enemyDamageFactor} from '../../src/combat/enemy-defense.js';
 
 const make=campaign=>newRun(77,{campaign,bossLayoutVersion:1});
+test('the exposed core keeps its damage bonus until the fist recovery ends',()=>{
+ const s=createPractice('demon','fire',42,'whole'),r=currentRoom(s);
+ const core=r.enemies.find(e=>e.part==='core');
+ s.attack=99;s.entryGrace=0;
+ r.remnantBattle.coreChain={chain:'fists',step:1,stage:'recover',time:.3};
+ core.opening=.3;
+ stepRun(s,.1);
+ assert.equal(core.opening,r.remnantBattle.coreChain.time);
+ assert.equal(enemyDamageFactor(core),1.25);
+ stepRun(s,.1);stepRun(s,.1);stepRun(s,.01);
+ assert.equal(core.opening,0);
+ assert.equal(enemyDamageFactor(core),1);
+});
 test('a lethal hit at a doorway settles the fragment before leaving the room',()=>{
  const s=make('expanded');s.floor=7;s.room=remnantSeal(s).rooms[0];const r=currentRoom(s);r.seen=true;
  const direction=[0,1,2,3].find(d=>neighbor(s,d)>=0&&s.floors[7][neighbor(s,d)].type!=='boss');assert.notEqual(direction,undefined);
