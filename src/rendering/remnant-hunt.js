@@ -14,13 +14,22 @@ export function remnantObjective(s,r){
  return '봉인조각 수집 · '+seal.defeated.length+'/5';
 }
 
-function drawFragmentCandle(c,x,y,lit,lean){
+function drawFragmentCandle(c,x,y,lit,time,reduced){
  if(lit){
-  c.fillStyle='#ef99331e';c.fillRect(x-6,y-11,13,12);
-  c.fillStyle='#f7ac4640';c.fillRect(x-4,y-8,9,9);
-  c.fillStyle='#e19b4e';c.fillRect(x-2,y-5,5,4);
-  c.fillStyle='#ffcb72';c.fillRect(x+lean,y-8,2,6);
-  c.fillStyle='#fff1b6';c.fillRect(x,y-4,2,2);
+  const sway=Math.sin(time*5.4)*.75+Math.sin(time*9.1)*.25;
+  const lean=Math.round(sway*1.6),height=8+Math.round(Math.sin(time*7)*1.4);
+  const glow=c.createRadialGradient(x+lean*.5,y-4,0,x+lean*.5,y-4,9+Math.sin(time*6));
+  glow.addColorStop(0,'#ffaa5160');glow.addColorStop(.48,'#eb82342e');glow.addColorStop(1,'#eb823400');
+  c.fillStyle=glow;c.fillRect(x-11,y-13,22,19);
+  c.fillStyle='#b86b43';c.fillRect(x-2,y-5,5,4);
+  c.fillStyle='#f4a34b';c.fillRect(x-1+lean,y-height,3,height-2);
+  c.fillStyle='#ffd480';c.fillRect(x+lean,y-height+2,2,height-4);
+  c.fillStyle='#fff2bc';c.fillRect(x,y-4,2,3);
+  const ember=time%1.4;
+  if(!reduced&&ember<.34){
+   c.fillStyle=ember<.17?'#ffba6eac':'#f69e5861';
+   c.fillRect(x+lean+Math.round(ember*4),y-height-1-Math.round(ember*8),1,1);
+  }
  }else{
   c.fillStyle='#83718d';c.fillRect(x,y-3,1,2);
  }
@@ -40,8 +49,8 @@ export function drawRemnantProgress(c,s,r,reduced=false){
  c.fillStyle='#f0d8e6';c.fillText(objective,480,68);
  if(!battle){
   for(let i=0;i<REMNANT_PARTS.length;i++){
-   const lean=reduced?0:Math.round(Math.sin((s.elapsed??0)*5+i*1.8));
-   drawFragmentCandle(c,480+(i-2)*22,80,i<seal.defeated.length,lean);
+   const time=reduced?.16:(s.elapsed??0)+i*.41;
+   drawFragmentCandle(c,480+(i-2)*22,80,i<seal.defeated.length,time,reduced);
   }
  }
  c.restore();
