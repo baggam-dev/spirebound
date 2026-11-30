@@ -1,4 +1,4 @@
-import {remnantAltar,remnantFragments,remnantSeal,remnantSpawnPoints,REMNANT_NAMES,REMNANT_PARTS,REMNANT_SUMMON_TIME} from '../world/remnant-hunt.js';
+import {remnantAltar,remnantFragments,remnantPartCount,remnantSeal,remnantSpawnPoints,REMNANT_NAMES,REMNANT_PARTS,REMNANT_SUMMON_TIME} from '../world/remnant-hunt.js';
 import {drawEnemySector} from './enemy-attack-vfx.js';
 import {drawSoftField} from './ground-visuals.js';
 import {drawRemnantPartAttack,drawRemnantPartFields} from './remnant-part-effects.js';
@@ -61,27 +61,52 @@ export function drawRemnantProgress(c,s,r,reduced=false){
  c.restore();
 }
 
-export function drawRemnantHuntGround(c,s,r,reduced=false){
- const d=r.remnantBattle;if(!d)return;
- if(d.stage==='sealed'||d.stage==='summoning'){
-  const {x,y}=remnantAltar;
-  const active=d.stage==='summoning',progress=active?1-d.summonTime/REMNANT_SUMMON_TIME:0;
-  c.save();
-  drawSoftField(c,x,y,37,'#bc76df',.55);
-  c.fillStyle='#24212d';c.fillRect(x-14,y-8,28,16);
-  c.fillStyle='#55485c';c.fillRect(x-12,y-10,24,15);
-  c.fillStyle='#aa8b64';c.fillRect(x-9,y-10,18,2);
-  c.fillStyle=active?'#f5c8f6':'#a372b6';c.fillRect(x-4,y-6,8,6);
-  if(active){
-   c.fillStyle='#2c2034';c.fillRect(x,y-8,2,10);c.fillRect(x-5,y-4,7,2);
-   for(const [sx,sy] of remnantSpawnPoints(r.remnantPart)){
-    const r=22+(reduced?0:progress*14);
-    drawSoftField(c,sx,sy,r,'#d5a1f4',.6+progress*.4);
-    c.fillStyle='#ecc3f2';c.fillRect(sx-1,sy-7,2,6);c.fillRect(sx-1,sy+2,2,2);
-   }
+function drawRemnantAltar(c,s,r,reduced){
+ const {x,y}=remnantAltar,d=r.remnantBattle,active=d.stage==='summoning';
+ const progress=active?1-d.summonTime/REMNANT_SUMMON_TIME:0,time=reduced?0:s.elapsed??0;
+ c.save();
+ drawSoftField(c,x,y,46,'#bc76df',active?.63:.38+Math.sin(time*3)*.07);
+ c.fillStyle='#15121e';c.beginPath();c.ellipse(x,y+13,35,12,0,0,Math.PI*2);c.fill();
+ c.translate(x,y);
+ c.fillStyle='#2a232e';c.fillRect(-25,7,50,10);c.fillRect(-20,17,40,4);
+ c.fillStyle='#483b4f';c.fillRect(-22,4,44,8);
+ c.fillStyle='#756073';c.fillRect(-19,-8,38,14);c.fillRect(-14,-13,28,6);
+ c.fillStyle='#504051';c.fillRect(-17,-6,34,13);
+ c.fillStyle='#9e8056';c.fillRect(-19,1,38,2);c.fillRect(-9,-10,18,2);
+ for(const sign of [-1,1]){
+  c.fillStyle='#292330';c.fillRect(sign*13-2,-6,5,13);
+  c.fillStyle='#c3a275';c.fillRect(sign*13-2,-7,4,2);
+ }
+ c.fillStyle=active?'#f6bdfb':'#bd82cf';
+ c.beginPath();c.moveTo(0,-10);c.lineTo(9,-3);c.lineTo(0,4);c.lineTo(-9,-3);c.closePath();c.fill();
+ c.fillStyle=active?'#854797':'#3a273d';c.fillRect(-1,-7,2,8);c.fillRect(-4,-4,8,2);
+ if(active){
+  c.strokeStyle='#201823';c.lineWidth=2;c.beginPath();c.moveTo(-12,-12);c.lineTo(-4,-6);c.lineTo(-7,1);c.lineTo(-1,7);c.stroke();
+  c.strokeStyle='#e5abf0';c.lineWidth=1;c.beginPath();c.moveTo(9,-10);c.lineTo(3,-4);c.lineTo(6,3);c.lineTo(12,8);c.stroke();
+ }
+ c.restore();
+ if(!active)return;
+ for(const [i,[sx,sy]] of remnantSpawnPoints(r.remnantPart).entries()){
+  const radius=24+(reduced?0:progress*17),color=i>=remnantPartCount(r.remnantPart)?'#c7a172':'#d5a1f4';
+  drawSoftField(c,sx,sy,radius,color,.5+progress*.36);
+  c.save();c.globalAlpha*=.36+progress*.42;c.strokeStyle=color;c.lineWidth=1.5;
+  for(let n=0;n<4;n++){
+   const a=n*Math.PI/2+(reduced?0:progress*.45);
+   c.beginPath();c.ellipse(sx,sy,radius*.72,radius*.39,0,a,a+.63);c.stroke();
+  }
+  c.fillStyle='#f3d8ee';
+  c.fillRect(sx-1,sy-8,2,6);c.fillRect(sx-1,sy+1,2,2);
+  if(!reduced)for(let n=0;n<4;n++){
+   const a=n*2.4+i,py=sy-Math.round((progress+n*.17)%1*24);
+   c.fillRect(Math.round(sx+Math.cos(a)*radius*.35),py,2,2);
   }
   c.restore();
  }
+}
+
+export function drawRemnantHuntGround(c,s,r,reduced=false){
+ const d=r.remnantBattle;if(!d)return;
+ if(d.stage==='sealed'||d.stage==='summoning'){drawRemnantAltar(c,s,r,reduced);return;}
  c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.setLineDash([]);
  drawRemnantPartFields(c,r,s.elapsed??0,reduced);
  drawRemnantCoreEffects(c,r,reduced);
