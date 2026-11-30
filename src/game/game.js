@@ -28,7 +28,7 @@ import {drawHighFloorGround} from '../rendering/high-floor-vfx.js';
 import {drawEnemyMeleeGround,applyEnemyMeleePose,drawMeleeThreatContours} from '../rendering/enemy-melee-art.js';
 import {drawMonsterStatusEffects} from '../rendering/monster-status-effects.js';
 import {createEscapeState,ESCAPE_CUES} from '../ui/escape-state.js';
-import {prepareEscapeArt,escapeMarkup,createEscapeRenderer} from '../ui/escape-scene.js';
+import {prepareEscapeArt,escapeMarkup,escapeResultArtMarkup,createEscapeRenderer} from '../ui/escape-scene.js';
 import {createEntranceState,ENTRANCE_CUES} from '../ui/entrance-state.js';
 import {createJourneyState,DESCENT_DARK_AT,DESCENT_REVEAL_AT,DESCENT_SECONDS} from '../ui/journey-state.js';
 import {clearEncounterTransitions,encounterMoment,drawEncounterGround,drawReturnKey} from '../rendering/encounter-transitions.js';
@@ -117,7 +117,7 @@ import {mobilePortrait} from '../ui/mobile-ui.js';
 import {createPractice,practiceBosses,practiceCleared,practicePresetMarkup,remnantPracticePhaseMarkup} from './boss-practice.js';
 import {drawThunder} from '../combat/lightning.js';
 import {applyLevelReward} from '../progression/progression.js';
-import {drawFloorMood,drawRoomStory,escapeStoryMarkup,floorName} from '../rendering/atmosphere.js';
+import {drawFloorMood,drawRoomStory,floorName} from '../rendering/atmosphere.js';
 import {createSoundSystem} from '../ui/sound.js';
 import {createCombatAudio} from '../ui/combat-audio.js';
 import {drawUpper,drawUpperGround,drawUpperLinks,upperTypes,kingPhase} from '../combat/upper-floors.js';
@@ -276,7 +276,7 @@ async function showEscape(){
  if(s!==run||mode!=='escape-loading'||!escapeScene.queued(run))return;
  if(!art||document.hidden||mobilePortrait()||performance.now()-escapeArmed>=800){finishEscape();return;}
  if(!escapeScene.start(run)){finishEscape();return;}
- stop('escape');panel(escapeMarkup());bindEscapeSkip();escapeArmed=performance.now();last=escapeArmed;
+ stop('escape');panel(escapeMarkup(timeString(run.elapsed)));bindEscapeSkip();escapeArmed=performance.now();last=escapeArmed;
  try{renderEscape=createEscapeRenderer($('overlay').querySelector('.escape-scene'),art,{reduced:sound.settings.reducedEffects});renderEscape(0);sound.play('gateOpen');}catch{finishEscape();}
 }
 document.addEventListener('keydown',event=>{if(!mode.startsWith('escape')||!['Escape',' '].includes(event.key))return;event.preventDefault();event.stopImmediatePropagation();if(!event.repeat&&performance.now()-escapeArmed>=150)finishEscape();},true);
@@ -471,7 +471,7 @@ function finish(won){if(s.practice){s.status=won?'won':'dead';practiceResult();r
 function resultPanel(){
  if(s?.practice){practiceResult();return;}
  const won=s.status==='won',rankDraft=rankClient.draft(s);stop('result');
- panel(`<div class="result-screen ${won?'result-win':'result-loss'}">${resultOverviewMarkup(s,won?escapeStoryMarkup():'')}${resultFatalHitMarkup(s)}${resultRetryMarkup(s)}${rankingMarkup(s)}${rankDraft?'<button class="primary result-rank" id="rankRegister">'+(rankDraft.receipt?'등록 결과 보기':'이름 남기기 · 랭킹 등록')+'</button>':''}${won?'':deathSummaryMarkup(s)}<p class="result-save">${endResult.ok?'개인 기록을 저장했습니다.':escapeHtml(endResult.error)}</p><div class="result-actions"><button id="again">입구로 돌아가기</button><button id="journal">원정 기록 · 도감</button><button id="export">진단 기록 받기</button></div>${resultBuildMarkup(s)}</div>`);
+ panel(`<div class="result-screen ${won?'result-win':'result-loss'}">${resultOverviewMarkup(s,won?escapeResultArtMarkup():'')}${resultFatalHitMarkup(s)}${resultRetryMarkup(s)}${rankingMarkup(s)}${rankDraft?'<button class="primary result-rank" id="rankRegister">'+(rankDraft.receipt?'등록 결과 보기':'이름 남기기 · 랭킹 등록')+'</button>':''}${won?'':deathSummaryMarkup(s)}<p class="result-save">${endResult.ok?'개인 기록을 저장했습니다.':escapeHtml(endResult.error)}</p><div class="result-actions"><button id="again">입구로 돌아가기</button><button id="journal">원정 기록 · 도감</button><button id="export">진단 기록 받기</button></div>${resultBuildMarkup(s)}</div>`);
  renderJournalPortraits($('overlay'));
  button('rankRegister',()=>rankUI.submission(rankDraft,resultPanel));button('again',title);const retrySeed=s.seed,retryCampaign=s.campaign||'classic';button('retryNew',()=>start(undefined,retryCampaign));button('retrySeed',()=>start(retrySeed,retryCampaign));button('journal',journalPanel);button('export',exportReport);
 }

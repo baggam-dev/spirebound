@@ -11,7 +11,8 @@ export function prepareEscapeArt(){
  }).catch(()=>null);
  const current=preparation;current.then(value=>{if(!value&&preparation===current)preparation=null;});return current;
 }
-export const escapeMarkup=()=>'<div class="escape-scene"><canvas class="escape-canvas" aria-hidden="true"></canvas><p id="escapeSubtitle" role="status" hidden>살아서 내려왔다.</p><button id="escapeSkip" type="button">건너뛰기 <span aria-hidden="true">▸</span></button></div>';
+export const escapeMarkup=(time='')=>'<div class="escape-scene"><canvas class="escape-canvas" aria-hidden="true"></canvas><p id="escapeSubtitle" role="status" hidden>살아서 내려왔다.'+(time?'<span id="escapeRunTime">탈출 기록 '+time+'</span>':'')+'</p><button id="escapeSkip" type="button"><span data-escape-action>건너뛰기</span> <span aria-hidden="true">▸</span></button></div>';
+export const escapeResultArtMarkup=()=>'<img class="result-dawn" src="assets/images/escape-dawn-v2.png" alt="" width="1600" height="900">';
 function doors(c,art,opening){
  const x=420,w=760,h=695,angle=opening*Math.PI/2,span=Math.max(1,w/2*Math.cos(angle)),depth=Math.sin(angle)*22;
  c.save();c.beginPath();c.rect(x,0,w,h);c.clip();
@@ -20,10 +21,13 @@ function doors(c,art,opening){
 }
 export function createEscapeRenderer(host,art,{reduced=false}={}){
  const canvas=host.querySelector('canvas'),c=canvas.getContext('2d'),box=host.getBoundingClientRect(),subtitle=host.querySelector('#escapeSubtitle');canvas.width=Math.max(1,Math.min(1600,Math.round(box.width)));canvas.height=Math.max(1,Math.min(900,Math.round(box.height)));
+ const action=host.querySelector('[data-escape-action]');
  return time=>{
   if(!canvas.isConnected)return;
   const t=Number.isFinite(time)?Math.max(0,Math.min(ESCAPE_DURATION,time)):0,p=escapeMotion(t,reduced);
   host.dataset.escapePhase=String(p.phase);host.dataset.escapeTime=t.toFixed(2);subtitle.hidden=!p.subtitle;
+  const label=p.phase===3?'원정 결과 보기':'건너뛰기';
+  if(action&&action.textContent!==label)action.textContent=label;
   c.setTransform(1,0,0,1,0,0);c.fillStyle='#08090e';c.fillRect(0,0,canvas.width,canvas.height);const scale=Math.min(canvas.width/1600,canvas.height/900);c.setTransform(scale,0,0,scale,(canvas.width-1600*scale)/2,(canvas.height-900*scale)/2);c.imageSmoothingEnabled=false;
   c.save();c.beginPath();c.rect(0,0,1600,900);c.clip();c.drawImage(p.phase===1||p.phase===2?art.threshold:art.background,0,0,1600,900);
   if(p.phase===0){doors(c,art,p.opening);c.save();c.globalAlpha=1-p.opening;c.translate(800,350);c.strokeStyle='#cab4d8';c.lineWidth=3;c.beginPath();c.moveTo(0,-34);c.lineTo(22,0);c.lineTo(0,34);c.lineTo(-22,0);c.closePath();c.stroke();for(let i=0;i<6;i++){c.save();c.rotate(i*Math.PI/3);c.fillStyle='#d9c5df';c.fillRect(35+p.opening*45,-1,10,2);c.restore();}c.restore();}

@@ -29,4 +29,3 @@ export function drawRoomStory(c,s,r){c.save();if(r.gate&&!s.key){const guards=r.
  if(r.rest&&!s.key)label(c,'왕좌 앞의 쉼터',480,440,'#b7d5cf',13);
  c.restore();}
 export function returnStoryMarkup(royal=true){return `<div class="story-scene ${royal?'royal-fall':'old-key'}" aria-hidden="true"><div class="story-throne"></div><div class="story-king"><i></i><b></b></div><div class="story-crown">♛</div><div class="story-key">${iconSVG('exitKey')}</div><div class="story-pulse"></div></div>`;}
-export function escapeStoryMarkup(){return '<div class="exit-scene" aria-hidden="true"><div class="exit-light"></div><div class="exit-door left"></div><div class="exit-door right"></div><div class="exit-hero"></div></div>';}
