@@ -2,6 +2,9 @@ import {FINAL_ESCAPE_DURATION,finalEscapeDuration} from '../world/final-escape.j
 import {SHADOW_WAVE_TIMES} from '../world/shadow-escape.js';
 import {objectPoint} from '../world/object-positions.js';
 import {drawShadowSigil} from './shadow-sigil.js';
+import {drawSoftField} from './ground-visuals.js';
+
+const shadowNames=['수호자','프리즘','슬라임','벨카르','모르도'];
 
 function drawOpenExit(c,room,time,reduced){
  const {x,y}=objectPoint(room);
@@ -30,10 +33,15 @@ export function drawFinalEscape(c,room,time=0,reduced=false){
   drawShadowSigil(c,time,{ready:state.ready,reduced});
   c.globalAlpha=1;
   if(state.ready){drawOpenExit(c,room,time,reduced);c.restore();return;}
+  for(const e of room.enemies??[]){
+   if(e.hp<=0||!(e.spawnGrace>0)||!(e.shadowBoss||e.shadowEscort))continue;
+   const alpha=reduced?.55:Math.min(1,e.spawnGrace/1.2);
+   drawSoftField(c,e.x,e.y,e.shadowBoss?42:26,e.shadowBoss?'#d5a4ed':'#dfa96d',alpha);
+  }
   const waveCount=SHADOW_WAVE_TIMES.length;
   const next=SHADOW_WAVE_TIMES[state.wave];
   const door=Math.max(0,Math.ceil(finalEscapeDuration(state)-state.elapsed));
-  const waveLabel=next===undefined?'마지막 그림자 출현':'다음 그림자 '+Math.max(0,Math.ceil(next-state.elapsed))+'초';
+  const waveLabel=next===undefined?'마지막 차수 · 5/5':shadowNames[state.wave]+' '+(state.wave+1)+'/5 · '+Math.max(0,Math.ceil(next-state.elapsed))+'초 후 출현';
   c.font='bold 12px Galmuri, monospace';c.textAlign='center';c.fillStyle='#e2c9ec';
   c.fillText(waveLabel+' · 개문 '+door+'초',480,170);
   for(let i=0;i<waveCount;i++){

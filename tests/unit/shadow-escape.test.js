@@ -11,7 +11,19 @@ import {commanderPhase,updateCommander} from '../../src/combat/commander.js';
 import {kingPhase,tickUpperState} from '../../src/combat/upper-floors.js';
 import {commanderProfile,fastKing} from '../../src/combat/boss-pressure.js';
 import {floorAssetOptions,floorAssetPlan} from '../../src/rendering/asset-packs.js';
+import {frontliner} from '../../src/world/formations.js';
 function escape(){const s=newRun(47);s.key=true;s.tutorialComplete=true;s.attack=999;s.invulnerable=999;const r=currentRoom(s);r.enemies=[];assert.ok(startFinalEscape(s,r));return {s,r};}
+test('each shadow wave brings one frontline and one ranged or support escort',()=>{
+ for(const seed of [42,91,137]){
+  const {s,r}=escape();s.seed=seed;
+  for(let wave=0;wave<5;wave++){
+   tickFinalEscape(s,r,wave===0?2:10);
+   const escorts=r.enemies.slice(-2);
+   assert.ok(escorts.every(e=>e.shadowEscort&&e.spawnGrace===1.2));
+   assert.deepEqual(escorts.map(e=>frontliner(e.type)),[true,false]);
+  }
+ }
+});
 test('accumulated shadow arrivals use separate positions without clearing earlier rounds',()=>{
  const {s,r}=escape();tickFinalEscape(s,r,42);assert.equal(r.enemies.length,15);
  for(let i=0;i<r.enemies.length;i++)for(let j=0;j<i;j++)assert.ok(Math.hypot(r.enemies[i].x-r.enemies[j].x,r.enemies[i].y-r.enemies[j].y)>=enemyRadius(r.enemies[i])+enemyRadius(r.enemies[j])+8,'arrivals must not stack');
