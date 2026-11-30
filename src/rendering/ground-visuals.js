@@ -1,4 +1,5 @@
 import {drawEnemyField,drawEnemyImpact} from './enemy-attack-vfx.js';
+import {drawPoisonPool} from './poison-pool-art.js';
 // Ally fields keep open centers; hostile fields share the real clipped boundary.
 export function drawSoftField(c,x,y,r,color,opacity=.25){
  if(!(r>0))return;c.save();const g=c.createRadialGradient(x,y,0,x,y,r);
@@ -6,20 +7,20 @@ export function drawSoftField(c,x,y,r,color,opacity=.25){
  c.globalAlpha*=opacity;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore();
 }
 export function drawGroundField(c,z,kind,time=0,reduced=false){
- if(['warning','blast','hostile'].includes(kind)){drawEnemyField(c,z.x,z.y,z.r,{kind:kind==='hostile'?'poison':'warning',time,reduced,progress:1-Math.min(1,z.time??1)});return;}
- const hostile=kind==='hostile',warning=kind==='warning'||kind==='blast',fire=kind==='fire';
- const color=warning?'#f2a08d':hostile?'#d6a1ef':fire?'#f7a45c':'#9bd788';
+ if(kind==='hostile'||kind==='gas'){drawPoisonPool(c,z,time,reduced,kind==='gas');return;}
+ if(kind==='warning'||kind==='blast'){drawEnemyField(c,z.x,z.y,z.r,{kind:'warning',time,reduced,progress:1-Math.min(1,z.time??1)});return;}
+ if(kind!=='fire'||!(z.r>0))return;
+ const color='#f7a45c';
  c.save();time=reduced?0:time;const baseAlpha=c.globalAlpha*Math.min(1,Math.max(0,z.time??1)/.35);c.globalAlpha=baseAlpha;
- const glow=c.createRadialGradient(z.x,z.y,0,z.x,z.y,z.r);glow.addColorStop(0,color+'00');glow.addColorStop(.5,color+'0b');glow.addColorStop(.78,color+'25');glow.addColorStop(1,color+'00');c.globalAlpha*=reduced?.3:.5;c.fillStyle=glow;c.fillRect(z.x-z.r,z.y-z.r,z.r*2,z.r*2);c.globalAlpha=baseAlpha;
- if(warning){
-  c.fillStyle=color;const size=kind==='blast'?4:3;c.fillRect(z.x-size/2,z.y-10,size,11);c.fillRect(z.x-size/2,z.y+5,size,size);
- }else{
-  c.beginPath();c.arc(z.x,z.y,Math.max(0,z.r-2),0,Math.PI*2);c.clip();
-  const count=reduced?3:7;for(let i=0;i<count;i++){const a=i*2.4,rad=z.r*(.55+.3*(i+.5)/count),x=Math.round(z.x+Math.cos(a)*rad),y=Math.round(z.y+Math.sin(a)*rad),phase=(time*(fire?1.6:.65)+i*.31)%1;
-   c.fillStyle=color;c.globalAlpha=baseAlpha*(reduced?.14:fire?.3:.18)*(reduced?1:.35+.65*Math.sin(phase*Math.PI));
-   if(fire){const h=4+Math.round((1-phase)*9);c.fillStyle='#a84935';c.fillRect(x-3,y-h,6,h);c.fillStyle='#ed9556';c.fillRect(x-2,y-h-2,3,h+1);c.fillRect(x+1,y-h+3,2,h-2);if(!reduced&&phase<.6){c.fillStyle='#ffe3a1';c.fillRect(x-1,y-h+2,2,3);}}
-   else{c.fillRect(x-5,y-Math.round(phase*9),10,3);c.fillRect(x-2,y-3-Math.round(phase*9),7,3);if(!hostile){c.fillStyle='#b9dba0';c.fillRect(x+3,y-6-Math.round(phase*7),2,2);c.fillStyle='#547b57';c.fillRect(x-4,y+2,7,2);}}
-  }
+ const glow=c.createRadialGradient(z.x,z.y,0,z.x,z.y,z.r);glow.addColorStop(0,color+'00');glow.addColorStop(.5,color+'0b');glow.addColorStop(.78,color+'25');glow.addColorStop(1,color+'00');c.globalAlpha*=reduced?.3:.5;c.fillStyle=glow;c.fillRect(z.x-z.r,z.y-z.r,z.r*2,z.r*2);
+ c.beginPath();c.arc(z.x,z.y,Math.max(0,z.r-2),0,Math.PI*2);c.clip();
+ const count=reduced?3:7;
+ for(let i=0;i<count;i++){
+  const a=i*2.4,rad=z.r*(.55+.3*(i+.5)/count),x=Math.round(z.x+Math.cos(a)*rad),y=Math.round(z.y+Math.sin(a)*rad),phase=(time*1.6+i*.31)%1;
+  c.globalAlpha=baseAlpha*(reduced?.14:.3)*(reduced?1:.35+.65*Math.sin(phase*Math.PI));
+  const h=4+Math.round((1-phase)*9);
+  c.fillStyle='#a84935';c.fillRect(x-3,y-h,6,h);c.fillStyle='#ed9556';c.fillRect(x-2,y-h-2,3,h+1);c.fillRect(x+1,y-h+3,2,h-2);
+  if(!reduced&&phase<.6){c.fillStyle='#ffe3a1';c.fillRect(x-1,y-h+2,2,3);}
  }
  c.restore();
 }

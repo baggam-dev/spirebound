@@ -9,6 +9,6 @@ export function drawThreatCircle(c,x,y,r,{warning=false,progress=0,opacity=1}={}
 }
 export function drawHazardContours(c,room){
  c.save();c.beginPath();c.rect(25,45,910,455);c.clip();
- for(const h of room.hazards||[])if(h.phase==='warning'||h.phase==='active')drawThreatCircle(c,h.x,h.y,h.r,{warning:h.phase==='warning',opacity:.8});
+ for(const h of room.hazards||[])if(h.phase==='warning')drawThreatCircle(c,h.x,h.y,h.r,{warning:true,opacity:.8});
  c.restore();
 }
