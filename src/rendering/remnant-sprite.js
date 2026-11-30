@@ -1,6 +1,7 @@
 import {strokeWarning} from './threat-contours.js';
 import {bossAtlas} from './boss-atlas.js';
 import {remnantMotion} from './boss-motion.js';
+import {remnantSplitProgress} from './remnant-split-reveal.js';
 const atlas=bossAtlas('sealed-remnant-parts-v1.png',[[110,84],[100,84],[120,76],[110,72],[120,76],[290,185]]);
 const wholeAtlas=bossAtlas('sealed-remnant-whole-v2.png',[[145,146],[145,144],[145,148],[145,145],[145,148],[145,116]]);
 export const remnantSpriteReady=Promise.all([atlas.ready,wholeAtlas.ready]).then(()=>true);
@@ -35,6 +36,8 @@ export function drawRemnant(c,e,time=0,{attack=null,reduced=false,staticPose=fal
   c.drawImage(f,-85,-82,170,110);c.restore();return true;
  }
  c.save();c.translate(Math.round(e.x),Math.round(e.y));c.imageSmoothingEnabled=false;
+ const reveal=room?.remnantBattle?.splitReveal;
+ if(reveal&&!reduced&&!staticPose)c.globalAlpha*=Math.min(1,.52+remnantSplitProgress(reveal)*.68);
  if(room?.remnantBattle?.version===2&&['hand','foot','eye'].includes(e.part)&&e.id%2===1)c.scale(-1,1);
  if(!reduced&&!staticPose&&attack?.duration){
   const phase=Math.max(0,1-attack.time/attack.duration);

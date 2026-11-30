@@ -7,6 +7,7 @@ export const remnantSeal=s=>s?.remnantHuntVersion===1?s.floors[7]?.find(r=>r.rem
 export const remnantFragments=s=>remnantSeal(s)?.defeated.length??0;
 export const remnantBattleActive=r=>['summoning','hunt','whole','split'].includes(r.remnantBattle?.stage);
 export const REMNANT_SUMMON_TIME=.85;
+export const REMNANT_SPLIT_REVEAL_TIME=1;
 export const remnantAltar={x:480,y:270};
 export const remnantPartCount=part=>['hand','foot','eye'].includes(part)?2:1;
 export const remnantEscortTypes={hand:['royalGuard'],foot:['royalGuard'],eye:['riftHunter'],nose:['royalGuard','chaser'],mouth:['royalGuard','archer']};
@@ -104,9 +105,16 @@ export function advanceRemnantHunt(s,r,defeated){
   if(version===2){
    const positions=[[[270,180],[690,180]],[[300,350],[660,350]],[[180,260],[780,260]],[[480,125]],[[480,405]]];
    r.enemies=[];REMNANT_PARTS.forEach((part,i)=>r.enemies.push(...pairedPart(part,'split',positions[i],r.enemies.length)));
+   const core=defeated.find(e=>e.part==='core');
+   if(core)r.remnantBattle.splitReveal={x:core.x,y:core.y,time:REMNANT_SPLIT_REVEAL_TIME};
   }else r.enemies=REMNANT_PARTS.map((part,id)=>remnantActor(part,id,'split',...[[270,180],[690,180],[480,120],[300,370],[660,370]][id]));
   r.nextEnemyId=r.enemies.length;r.bossTotalHp=r.enemies.reduce((n,e)=>n+e.max,0);s.projectiles=[];r.hazards=[];r.blasts=[];s.entryGrace=1;return 'remnantSplit';
  }
  if(r.remnantBattle.stage==='split'){r.obstacles=r.obstacles.filter(o=>!o.remnantFootprint);r.remnantBattle=remnantBattle('done',version);return 'remnantComplete';}
  return null;
+}
+
+export function tickRemnantSplitReveal(r,dt){
+ const battle=r.remnantBattle,reveal=battle?.splitReveal;
+ if(reveal&&(reveal.time-=dt)<=0)delete battle.splitReveal;
 }

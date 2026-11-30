@@ -1,6 +1,6 @@
 import {updateSkeleton} from '../combat/skeleton-enemies.js';
 import {cleanupKingSkeletons} from '../combat/mordo-summons.js';
-import {canEnterRemnantRoom,advanceRemnantHunt,tickRemnantAltar} from '../world/remnant-hunt.js';
+import {canEnterRemnantRoom,advanceRemnantHunt,tickRemnantAltar,tickRemnantSplitReveal} from '../world/remnant-hunt.js';
 import {roomGeometry,roomExitDirection,roomProjectileInside} from '../world/room-geometry.js';
 import {constrainRoomActors} from '../world/room-footprints.js';
 import {tickUtilityCast,consumeGaleProjectile} from '../combat/utility-expansion.js';
@@ -125,6 +125,7 @@ export function stepRun(s,dt,input={x:0,y:0}){
  if(r.allyZone){const z=r.allyZone,active=Math.min(dt,z.time);hitOrigin=null;
  for(const e of r.enemies)if(e.hp>0&&!enemyAirborne(e)&&distance(e,z)<z.r){const before=e.hp;applyBoundDamage(e,(z.damage??40)*active,{snapshot:criticalInstance(e,z,{amount:(z.damage??40)*active}).criticalSnapshot,source:'allyZone'});metrics.damageDealt+=before-Math.max(0,e.hp);}z.time-=dt;if(z.time<=0)r.allyZone=null;}
  updateHazards(r,dt,p,raw=>hurt(raw,raw>=12?'독성 군체 독':'꽃봉우리 독'));
+ tickRemnantSplitReveal(r,dt);
  if(tickRemnantAltar(r,dt)){observeRoom(s,r);events.push('remnantAwaken');}
  if(s.entryGrace<=0)updateDemon(s,r,p,dt,s.projectiles,hurt);
  const target=r.enemies.filter(e=>e.hp>0&&!enemyAirborne(e)&&!segmentBlocked(p,e,r.obstacles,3)).sort((a,b)=>distance(a,p)-distance(b,p))[0];

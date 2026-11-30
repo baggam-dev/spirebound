@@ -3,7 +3,8 @@ import {drawEnemySector} from './enemy-attack-vfx.js';
 import {drawSoftField} from './ground-visuals.js';
 import {drawRemnantPartAttack,drawRemnantPartFields} from './remnant-part-effects.js';
 import {drawRemnantCoreEffects} from './remnant-core-effects.js';
-export function remnantBattleTitle(r){return r.remnantBattle?.stage==='whole'?'봉인의 잔해 · 1/2 완전체':r.remnantBattle?.stage==='split'?'봉인의 잔해 · 2/2 분리된 다섯 부위':'봉인조각 수호체 · '+(REMNANT_NAMES[r.remnantPart]||'');}
+import {drawRemnantSplitReveal} from './remnant-split-reveal.js';
+export function remnantBattleTitle(r){return r.remnantBattle?.stage==='whole'?'봉인의 잔해 · 1/2 완전체':r.remnantBattle?.stage==='split'?'봉인의 잔해 · 2/2 분리전':'봉인조각 수호체 · '+(REMNANT_NAMES[r.remnantPart]||'');}
 export function remnantObjective(s,r){
  if(s.floor!==7||s.key||s.practice)return '';
  const seal=remnantSeal(s);
@@ -12,7 +13,7 @@ export function remnantObjective(s,r){
  if(stage==='sealed')return '석제 인장을 풀어 수호체를 깨우세요';
  if(stage==='summoning')return '봉인 해제 · 수호체 출현';
  if(stage==='whole')return '1/2 · 봉인의 잔해 완전체 처치';
- if(stage==='split')return '2/2 · 분리된 부위 '+r.enemies.filter(e=>e.remnantHuntVersion===1&&e.hp>0).length+'체 남음';
+ if(stage==='split')return r.remnantBattle.splitReveal?'2/2 · 분리된 부위가 깨어납니다':'2/2 · 분리된 부위 '+r.enemies.filter(e=>e.remnantHuntVersion===1&&e.hp>0).length+'체 남음';
  if(seal.defeated.length===REMNANT_PARTS.length)return r.remnantSeal?'봉인의 잔해에 도전하세요':'봉인 해제 · 큰 봉인문으로';
  if(stage==='hunt')return '수호체 처치 · '+seal.defeated.length+'/5';
  return '봉인조각 수집 · '+seal.defeated.length+'/5';
@@ -84,6 +85,7 @@ export function drawRemnantHuntGround(c,s,r,reduced=false){
  c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.setLineDash([]);
  drawRemnantPartFields(c,r,s.elapsed??0,reduced);
  drawRemnantCoreEffects(c,r,reduced);
+ drawRemnantSplitReveal(c,r,reduced);
  for(const a of [...d.flashes,...d.attacks]){
   const flash=d.flashes.includes(a);c.globalAlpha=flash?.7:.75;c.strokeStyle=flash?'#f3d391':'#dbafe8';c.lineWidth=flash?3:.8;
   if(d.version===2&&a.owner!=='core'){drawRemnantPartAttack(c,a,r,{flash,reduced});continue;}

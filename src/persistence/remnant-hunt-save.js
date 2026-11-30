@@ -1,4 +1,4 @@
-import {REMNANT_PARTS,REMNANT_SUMMON_TIME,remnantEscortTypes,remnantOwnsAttack,remnantPartCount,remnantReachableRooms} from '../world/remnant-hunt.js';
+import {REMNANT_PARTS,REMNANT_SPLIT_REVEAL_TIME,REMNANT_SUMMON_TIME,remnantEscortTypes,remnantOwnsAttack,remnantPartCount,remnantReachableRooms} from '../world/remnant-hunt.js';
 import {remnantPartAttacks} from '../combat/remnant-part-attacks.js';
 import {coreChains,coreDurations,coreRecovery} from '../combat/remnant-core-attacks.js';
 
@@ -35,6 +35,7 @@ export function validateRemnantHunt(s,check,number){
   for(const [part,n] of Object.entries(d.partClocks))check((paired?/^[0-7]$/.test(part):[...REMNANT_PARTS,'core'].includes(part))&&number(n,0,3));
   const actors=r.enemies.filter(e=>e.remnantHuntVersion===1);
   const whole=paired&&d.stage==='whole';
+  if(d.splitReveal!==undefined){const v=d.splitReveal;check(paired&&d.stage==='split'&&v&&number(v.x,0,960)&&number(v.y,0,540)&&number(v.time,0,REMNANT_SPLIT_REVEAL_TIME)&&v.time>0);}
   for(const e of actors)if(e.remnantWhole!==undefined)check(whole&&e.part==='core'&&e.remnantWhole===true);
   if(d.lastCoreChain!==undefined)check(whole&&Object.hasOwn(coreChains,d.lastCoreChain));
   if(d.coreFlash!==undefined){check(whole);checkCoreAttack(d.coreFlash,check,number);check(number(d.coreFlash.time,0,.22));}
