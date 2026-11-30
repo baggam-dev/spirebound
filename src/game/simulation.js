@@ -1,6 +1,6 @@
 import {updateSkeleton} from '../combat/skeleton-enemies.js';
 import {cleanupKingSkeletons} from '../combat/mordo-summons.js';
-import {canEnterRemnantRoom,advanceRemnantHunt} from '../world/remnant-hunt.js';
+import {canEnterRemnantRoom,advanceRemnantHunt,tickRemnantAltar} from '../world/remnant-hunt.js';
 import {roomGeometry,roomExitDirection,roomProjectileInside} from '../world/room-geometry.js';
 import {constrainRoomActors} from '../world/room-footprints.js';
 import {tickUtilityCast,consumeGaleProjectile} from '../combat/utility-expansion.js';
@@ -99,7 +99,7 @@ export function stepRun(s,dt,input={x:0,y:0}){
  events.push(...tickFinalEscape(s,currentRoom(s),dt));
  s.thornCooldown=Math.max(0,(s.thornCooldown||0)-dt);s.entryGrace=Math.max(0,(s.entryGrace||0)-dt);let r=currentRoom(s);
  let hitOrigin=null;
- const hurt=(raw,source='알 수 없는 공격',kind=null,origin=hitOrigin)=>{if(s.entryGrace>0||p.hp<=0||s.invulnerable>0||rollImmune(s)||raw<=0)return;if(absorbGuardian(s)){s.invulnerable=.65;effects.push({x:p.x,y:p.y-35,t:.8,color:'#b8d9f1',text:'수호!'});effects.push({utilityFx:'guardianBreak',x:p.x,y:p.y-12,angle:origin?Math.atan2(origin.y-p.y,origin.x-p.x):0,t:.32,duration:.32});metrics.shields++;return;}const before=p.hp,result=takeDamage(s,r.trialState==='active'?Math.min(raw,9):raw,kind);if(before>p.hp)effects.push({x:p.x,y:p.y-35,t:1,color:'#ff7188',text:'-'+(before-p.hp)+' ♥',hitSource:source,hitAngle:origin?Math.atan2(origin.y-p.y,origin.x-p.x):null});if(before>p.hp&&r.sealEngine)r.sealEngine.disarm=0;metrics.damageTaken+=before-p.hp;recordBossResource(s,'damageTaken',before-p.hp);recordHit(s,source,before-p.hp,result==='blocked',origin);if(result==='blocked'){metrics.shields++;events.push('shield');}if(before>p.hp&&reactToRelicHit(s,r,effects))events.push('phoenixRevived');};
+ const hurt=(raw,source='알 수 없는 공격',kind=null,origin=hitOrigin)=>{if(r.remnantBattle?.grab||s.entryGrace>0||p.hp<=0||s.invulnerable>0||rollImmune(s)||raw<=0)return;if(absorbGuardian(s)){s.invulnerable=.65;effects.push({x:p.x,y:p.y-35,t:.8,color:'#b8d9f1',text:'수호!'});effects.push({utilityFx:'guardianBreak',x:p.x,y:p.y-12,angle:origin?Math.atan2(origin.y-p.y,origin.x-p.x):0,t:.32,duration:.32});metrics.shields++;return;}const before=p.hp,result=takeDamage(s,r.trialState==='active'?Math.min(raw,9):raw,kind);if(before>p.hp)effects.push({x:p.x,y:p.y-35,t:1,color:'#ff7188',text:'-'+(before-p.hp)+' ♥',hitSource:source,hitAngle:origin?Math.atan2(origin.y-p.y,origin.x-p.x):null});if(before>p.hp&&r.sealEngine)r.sealEngine.disarm=0;metrics.damageTaken+=before-p.hp;recordBossResource(s,'damageTaken',before-p.hp);recordHit(s,source,before-p.hp,result==='blocked',origin);if(result==='blocked'){metrics.shields++;events.push('shield');}if(before>p.hp&&reactToRelicHit(s,r,effects))events.push('phoenixRevived');};
  if(Math.hypot(input.x,input.y)>.01)p.lastMove={x:input.x,y:input.y};
  const approachFrom={x:p.x,y:p.y},approachRoom=r;
  bindCriticalRun(s,r.enemies);const rolling=tickRoll(s,r,dt,effects);if(!rolling){const n=Math.max(1,Math.hypot(input.x,input.y)),frostSlow=p.frostSlow>0?.72:1;moveBody(p,input.x/n*movementSpeed(p)*frostSlow*dt*(p.actionStun>0?0:1),input.y/n*movementSpeed(p)*frostSlow*dt*(p.actionStun>0?0:1),r.obstacles);}p.frostSlow=Math.max(0,(p.frostSlow||0)-dt);
@@ -125,7 +125,8 @@ export function stepRun(s,dt,input={x:0,y:0}){
  if(r.allyZone){const z=r.allyZone,active=Math.min(dt,z.time);hitOrigin=null;
  for(const e of r.enemies)if(e.hp>0&&!enemyAirborne(e)&&distance(e,z)<z.r){const before=e.hp;applyBoundDamage(e,(z.damage??40)*active,{snapshot:criticalInstance(e,z,{amount:(z.damage??40)*active}).criticalSnapshot,source:'allyZone'});metrics.damageDealt+=before-Math.max(0,e.hp);}z.time-=dt;if(z.time<=0)r.allyZone=null;}
  updateHazards(r,dt,p,raw=>hurt(raw,raw>=12?'독성 군체 독':'꽃봉우리 독'));
- if(s.entryGrace<=0)updateDemon(s,r,p,dt,s.projectiles,(raw,source)=>hurt(raw,source));
+ if(tickRemnantAltar(r,dt)){observeRoom(s,r);events.push('remnantAwaken');}
+ if(s.entryGrace<=0)updateDemon(s,r,p,dt,s.projectiles,hurt);
  const target=r.enemies.filter(e=>e.hp>0&&!enemyAirborne(e)&&!segmentBlocked(p,e,r.obstacles,3)).sort((a,b)=>distance(a,p)-distance(b,p))[0];
  tickSpectralBlade(s,r,dt,effects);cleanupKingSkeletons(r,s.projectiles);
  if(target&&target.hp>0&&s.attack<=0&&!rolling&&!(p.actionStun>0)){fireArrow(s,target);events.push('shot');}
@@ -166,7 +167,7 @@ export function stepRun(s,dt,input={x:0,y:0}){
  for(const b of s.projectiles){
   if(b.life<=0)continue;
   if(b.skeletonShot&&!r.enemies.some(e=>e.variant==='king'&&e.id===b.skeletonOwner&&e.hp>0&&e.shadowBoss!==1)){b.life=0;continue;}
-  if(b.ricochet){if(advanceRicochet(b,dt,r.obstacles,p))hurt(9,b.source||'반사탄',null,{x:p.x-b.vx,y:p.y-b.vy});if(p.hp<=0)break;continue;}
+  if(b.ricochet){const bounces=b.bounces,hit=advanceRicochet(b,dt,r.obstacles,p);if(b.source==='봉인 코가면 반사탄'&&b.bounces<bounces)effects.push({groundBurst:true,hostileBurst:true,x:b.x,y:b.y,r:28,t:.24,duration:.24,color:'#7ed4ae'});if(hit)hurt(9,b.source||'반사탄',null,{x:p.x-b.vx,y:p.y-b.vy});if(p.hp<=0)break;continue;}
   let travelDt=dt;if(b.delay>0){travelDt=Math.max(0,dt-b.delay);b.delay=Math.max(0,b.delay-dt);if(b.delay>0)continue;if(!b.enemy)events.push(b.turretShot?'crossbowRepeat':'repeatShot');if(b.turretShot){const w=b.weapon||p;effects.push({turretMuzzle:true,x:b.x,y:b.y,angle:Math.atan2(b.vy,b.vx),color:w.fire?'#efaa78':w.frost?'#a9deee':w.poison?'#b4d68b':w.chain?'#cdb6ed':'#e4cf9d',t:.09,duration:.09});}if(!b.turretShot){b.x=p.x;b.y=p.y;}}if(!b.enemy)steerArrow(b,r.enemies,r.obstacles,travelDt,segmentBlocked);
   if(b.demonCurve){const turn=b.demonCurve*travelDt,c=Math.cos(turn),sin=Math.sin(turn),vx=b.vx;b.vx=vx*c-b.vy*sin;b.vy=vx*sin+b.vy*c;}
   const next={x:b.x+b.vx*travelDt,y:b.y+b.vy*travelDt};b.life-=travelDt;

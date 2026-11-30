@@ -84,7 +84,7 @@ function drawBasicObstacle(ctx,o){
 export function drawObstacles(ctx,obstacles=[],floor=0,drawOverride=null){
  drawStoneWalls(ctx,obstacles,floor);
  for(const o of obstacles){
-  if(o.type==='wall'||o.demonHole||o.demonBolt)continue;
+  if(o.type==='wall'||o.demonHole||o.demonBolt||o.remnantFootprint)continue;
   if(drawOverride?.(ctx,o))continue;
   if(floor===2&&drawArchiveObstacle(ctx,o)||floor===3&&drawPrismHallObstacle(ctx,o)||isInfestedFloor(floor)&&drawInfestedHallObstacle(ctx,o,floor)||isUpperHallFloor(floor)&&drawUpperHallObstacle(ctx,o,floor))continue;
   drawBasicObstacle(ctx,o);

@@ -16,6 +16,15 @@ export function drawRemnant(c,e,time=0,{attack=null,reduced=false,staticPose=fal
   c.drawImage(f,-85,-82,170,110);c.restore();return true;
  }
  c.save();c.translate(Math.round(e.x),Math.round(e.y));c.imageSmoothingEnabled=false;
+ if(room?.remnantBattle?.version===2&&['hand','foot','eye'].includes(e.part)&&e.id%2===1)c.scale(-1,1);
+ if(!reduced&&!staticPose&&attack?.duration){
+  const phase=Math.max(0,1-attack.time/attack.duration);
+  if(attack.kind==='footStamp')m.lift+=Math.round(Math.sin(phase*Math.PI)*57);
+  if(attack.kind==='footSweep')m.tilt+=phase*.95;
+  if(attack.kind==='fistDash')m.squash+=phase*.2;
+  if(attack.kind==='eyeBlink'&&phase<.38)c.globalAlpha*=Math.max(.12,1-phase/.38);
+  if(attack.kind==='mouthBite')c.scale(1+.16*phase,1+.23*phase);
+ }
  if(core&&!staticPose){c.fillStyle='#505451';c.fillRect(-150,-5,300,24);c.strokeStyle='#242d2d';for(let i=0;i<8;i++)c.strokeRect(-150+i*38,-5,38,24);}
  // Atlas holds a neutral statue; motion belongs to the separate presentation layer.
  if(core){

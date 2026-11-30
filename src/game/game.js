@@ -2,7 +2,7 @@ import {drawEarlyNorthWall,drawEarlyPillar,earlyRoomPropsReady} from '../renderi
 import {drawSkeletonWarnings} from '../rendering/skeleton-art.js';
 import {drawIaidoEffect,resetIaido} from '../rendering/iaido-art.js';
 import {drawRemnantHuntGround,drawRemnantSealDoor,remnantBattleTitle,drawRemnantProgress,remnantObjective} from '../rendering/remnant-hunt.js';
-import {remnantFragments} from '../world/remnant-hunt.js';
+import {remnantAltar,activateRemnantAltar,remnantFragments} from '../world/remnant-hunt.js';
 import {collapseShake,drawMordoCollapse,drawCollapseEnvironment} from '../rendering/mordo-collapse.js';
 import {createBuildView,buildWindowMarkup,mountBuildWindow} from '../ui/build-window.js';
 import {createRoomStage} from '../rendering/room-stage.js';
@@ -349,7 +349,7 @@ function titleRecords(){
  panel('<small>ARCHIVES</small><h2>기록실</h2><p>지나온 원정과 탑에서 마주칠 존재들을 살펴보세요.</p><div class="title-hub"><button id="records">도전 기록</button><button id="titleBestiary">몬스터 도감</button><button id="guide">조작 안내</button><button id="dataRecovery">기록 백업·가져오기</button></div><button id="titleBack">입구로</button>');
  button('records',()=>showInfo('history'));button('titleBestiary',bestiaryPanel);button('guide',()=>showInfo('help'));button('dataRecovery',()=>location.assign('upgrade.html'));button('titleBack',title);
 }
-function start(seed,campaign='expanded'){if(launching)return;beginRun(newRun(Number.isInteger(seed)&&seed>=0&&seed<=4294967295?seed:undefined,{campaign,bossLayoutVersion:1,openingCombat:campaign==='expanded'}),true);}
+function start(seed,campaign='expanded'){if(launching)return;beginRun(newRun(Number.isInteger(seed)&&seed>=0&&seed<=4294967295?seed:undefined,{campaign,bossLayoutVersion:1,openingCombat:campaign==='expanded',sealedRemnant:true}),true);}
 async function beginRun(candidate,online){
  if(launching)return;launching=true;stop('rank-start');s=null;
  panel('<h2>새 도전 준비</h2><p id="rankStartStatus">'+(online?'온라인 랭킹에 도전을 연결하는 중…':'로컬 도전을 준비하는 중…')+'</p><button id="rankStartCancel">돌아가기</button>');
@@ -435,6 +435,7 @@ function interaction(){
  if(!s||s.status!=='playing')return null;const r=room();
  if(r.hasChest&&!r.chestUsed&&!r.enemies.length&&distance(s.player,objectPoint(r,true))<=65)return ['보물 상자 열기',()=>{prepareChest(s);save();if(openChest(s)){notifyRelicLoot();emitInteraction(s,'chest',r,{...objectPoint(r,!!r.hasChest),trap:['elites','boss'].includes(r.lastLoot?.id)});save();toast(lootLabel(room().lastLoot));resume();}}];
  if(r.type==='down'&&r.fountainReady&&distance(s.player,fountainPoint(r))<=70)return [s.player.hp>=s.player.max?'샘물 · 체력이 가득합니다':'샘물 · '+Math.min(3,s.player.max-s.player.hp)+'하트 회복 · 사용 후 소모',()=>{const amount=Math.min(3,s.player.max-s.player.hp);if(!useFountain(s))return;emitInteraction(s,'fountain',r,fountainPoint(r));save();toast('샘물 사용 · '+amount+'하트 회복');}];
+ if(!s.key&&r.remnantBattle?.stage==='sealed'&&distance(s.player,remnantAltar)<=62)return ['석제 인장 풀기',()=>{if(activateRemnantAltar(s,r))save();}];
  if(distance(s.player,objectPoint(r))>78)return null;
  if(r.type==='fountain'&&!r.used&&!r.enemies.length)return [s.player.hp>=s.player.max?'샘물 · 체력이 가득합니다':'샘물 · '+Math.min(3,s.player.max-s.player.hp)+'하트 회복 · 사용 후 소모',()=>{const amount=Math.min(3,s.player.max-s.player.hp);if(!useFountain(s))return;emitInteraction(s,'fountain',r,objectPoint(r));save();toast('샘물 사용 · '+amount+'하트 회복');}];
  if(r.type==='treasure'&&!r.used&&!r.enemies.length)return ['보물 상자 열기',()=>{prepareChest(s);save();if(openChest(s)){notifyRelicLoot();emitInteraction(s,'chest',r,{...objectPoint(r,!!r.hasChest),trap:['elites','boss'].includes(r.lastLoot?.id)});save();toast(lootLabel(room().lastLoot));resume();}}];
@@ -480,11 +481,11 @@ function update(dt){if(!s||paused)return;if(!floorAssetsLoaded(s.floor,floorAsse
  if(result.events.some(e=>['stairs','key','practiceWon','gateReward'].includes(e))){const death=result.effects.findLast(f=>f.enemyFeedback==='death'&&(result.events.includes('gateReward')?f.bodyTitle:f.boss)&&f.shadowBoss!==1&&!f.split);if(death)startBossClear(s,room(),death);}
  if(s.practice){s.player.xp=0;s.pendingLevels=0;s.levelQueue=[];if(practiceCleared(s)&&!result.events.includes('dead')){finish(true);return;}}
  if(result.events.includes('dead')){finish(false);return;}
- const messages={demonPhase:room().demon?.remnantVersion===1?(room().demon.phase===2?'봉인 가면이 깨어납니다.':'벽 너머 봉인의 거상이 모습을 드러냅니다.'):(room().demon?.phase===2?'대악마가 눈·코·입으로 갈라집니다.':'상단 벽이 무너지고 대악마 본체가 나타납니다.'),returnUnlock:'봉인 해제 · 다시 이동할 수 있습니다.',gateReward:'수문장 격파 · 보스급 경험치와 유물을 획득하세요.',eliteReward:'정예 처치 · 물약 1개 획득',trialReward:'시련 완료 · 제단에서 보상을 선택하세요.',shield:'보호막이 공격을 막았습니다.',potion:'회복 물약 획득',key:s.bossLayoutVersion===1?STORY_COPY.key:'열쇠 획득! 1층 출구로 귀환하세요.',finalWave:'악마 잔영이 출구를 습격합니다!',finalReady:'마지막 봉인 파괴 · 지금 탈출하세요!',stairs:'중간 보스 격파! 위층 계단이 열렸습니다.'};for(const event of result.events)if(messages[event])toast(messages[event]);
+ const messages={remnantAwaken:'봉인의 부위와 호위가 깨어납니다.',demonPhase:room().demon?.remnantVersion===1?(room().demon.phase===2?'봉인 가면이 깨어납니다.':'벽 너머 봉인의 거상이 모습을 드러냅니다.'):(room().demon?.phase===2?'대악마가 눈·코·입으로 갈라집니다.':'상단 벽이 무너지고 대악마 본체가 나타납니다.'),returnUnlock:'봉인 해제 · 다시 이동할 수 있습니다.',gateReward:'수문장 격파 · 보스급 경험치와 유물을 획득하세요.',eliteReward:'정예 처치 · 물약 1개 획득',trialReward:'시련 완료 · 제단에서 보상을 선택하세요.',shield:'보호막이 공격을 막았습니다.',potion:'회복 물약 획득',key:s.bossLayoutVersion===1?STORY_COPY.key:'열쇠 획득! 1층 출구로 귀환하세요.',finalWave:'악마 잔영이 출구를 습격합니다!',finalReady:'마지막 봉인 파괴 · 지금 탈출하세요!',stairs:'중간 보스 격파! 위층 계단이 열렸습니다.'};for(const event of result.events)if(messages[event])toast(messages[event]);
  if(result.events.includes('roomClear')&&!result.events.includes('remnantFragment')){const r=room();emitInteraction(s,'roomClear',r,{unlocked:beforeRoom===r&&!s.key&&!roomLocked(s,r),doors:[0,1,2,3].map(d=>{const next=neighbor(s,d);return next>=0&&!s.floors[s.floor][next].remnantSeal;})});toast('방 클리어 · 물약 획득 '+(r.battlePotions||0)+'개 · 정수 획득 '+(r.collectedEssences||0)+'개 · 바닥 정수 '+(r.essences?.length||0)+'개 · 미수집 경험치 '+(r.xpDrops||[]).reduce((n,d)=>n+d.value,0)+'XP'+(r.relicOffers&&!r.relicClaimed?' · 유물 선택 가능':''));}
  if(result.events.includes('stairs'))encounterMoment(s,room(),'defeat');
  if(result.events.includes('key')){const death=result.effects.findLast(f=>f.enemyFeedback==='death');escapeNotice({fresh:true,mordo:mordoBefore,origin:death?{x:death.x,y:death.y}:undefined});return;}
- if(result.events.includes('trialReward')){showTrialScene('clear');return;}if(result.events.includes('incantation'))shrine();else if(result.events.includes('level'))levelUp();else if(bossDialogue?.flushDirty())save();saveTick+=dt;if(saveTick>=2||result.events.some(e=>['room','stairs','key','demonPhase','phoenixRevived'].includes(e))){saveTick=0;save();}if(!paused&&!floorAssetsLoaded(s.floor,floorAssetOptions(s,false)))loadCurrentFloor();
+ if(result.events.includes('trialReward')){showTrialScene('clear');return;}if(result.events.includes('incantation'))shrine();else if(result.events.includes('level'))levelUp();else if(bossDialogue?.flushDirty())save();saveTick+=dt;if(saveTick>=2||result.events.some(e=>['room','stairs','key','demonPhase','remnantAwaken','remnantFragment','remnantSplit','phoenixRevived'].includes(e))){saveTick=0;save();}if(!paused&&!floorAssetsLoaded(s.floor,floorAssetOptions(s,false)))loadCurrentFloor();
 }
 
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}

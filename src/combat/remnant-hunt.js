@@ -2,7 +2,8 @@ import {moveBody,steering,segmentBlocked,safeSpawn} from '../world/terrain.js';
 import {movementSlowFactor,frostAttackRate} from './frost.js';
 import {emitShot} from './patterns.js';
 import {meleeIntersects} from './enemy-melee.js';
-import {REMNANT_NAMES} from '../world/remnant-hunt.js';
+import {REMNANT_NAMES,remnantOwnerKey,remnantOwnsAttack} from '../world/remnant-hunt.js';
+import {addRemnantNoseTrail,resolveRemnantPartAttack,startRemnantPartAttack,tickRemnantPartEffects} from './remnant-part-attacks.js';
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const aim=(e,p)=>Math.atan2(p.y-e.y,p.x-e.x);
@@ -26,22 +27,42 @@ function resolve(e,a,r,p,bullets,hurt){
  if(a.kind==='nova')for(let i=1;i<16;i++)shoot(e,a.aim+i*Math.PI/8,bullets,210);
 }
 export function updateRemnantHunt(s,r,p,dt,bullets,hurt){
- const d=r.remnantBattle;if(!d||d.stage==='done')return;
+ const d=r.remnantBattle;if(!d||!['hunt','whole','split'].includes(d.stage))return;
  d.flashes=d.flashes.map(a=>({...a,time:Math.max(0,a.time-dt)})).filter(a=>a.time>0);
- const living=r.enemies.filter(e=>e.remnantHuntVersion===1&&e.hp>0);d.attacks=d.attacks.filter(a=>living.some(e=>e.part===a.owner));
+ const living=r.enemies.filter(e=>e.remnantHuntVersion===1&&e.hp>0);d.attacks=d.attacks.filter(a=>living.some(e=>remnantOwnsAttack(e,a)));
+ if(d.version===2)tickRemnantPartEffects(s,r,p,living,dt,hurt);
  for(const e of living){
-  const active=d.attacks.some(a=>a.owner===e.part);if(e.frozen>0)continue;
-  d.partClocks[e.part]=Math.max(0,(d.partClocks[e.part]??1)-dt*frostAttackRate(e));
-  if(!active&&['core','hand','foot','nose'].includes(e.part)&&distance(e,p)>(e.part==='core'?140:180)){
-   const angle=steering(e,p,r.obstacles,32),speed=(e.part==='core'?65:55)*movementSlowFactor(e);moveBody(e,Math.cos(angle)*speed*dt,Math.sin(angle)*speed*dt,r.obstacles,32);
+  const active=d.attacks.some(a=>remnantOwnsAttack(e,a)),key=remnantOwnerKey(d,e);if(e.frozen>0)continue;
+  d.partClocks[key]=Math.max(0,(d.partClocks[key]??(d.version===2?1+(e.id%2)*.34:1))-dt*frostAttackRate(e));
+  const v2=d.version===2,near=e.part==='core'?140:v2&&e.part==='mouth'?70:180;
+  if(!active&&!(d.grab?.ownerId===e.id)&&(['core','hand','foot','nose'].includes(e.part)||v2&&e.part==='mouth')&&(distance(e,p)>near||v2&&e.part==='nose')){
+   const from={x:e.x,y:e.y},drift=v2&&e.part==='nose'&&distance(e,p)<near;
+   const angle=drift?aim(e,p)+Math.PI*.55:steering(e,p,r.obstacles,32);
+   const speed=(e.part==='core'?65:v2&&e.part==='mouth'?175:v2&&e.part==='nose'?95:55)*movementSlowFactor(e);
+   moveBody(e,Math.cos(angle)*speed*dt,Math.sin(angle)*speed*dt,r.obstacles,32);
+   if(v2&&e.part==='nose')addRemnantNoseTrail(d,e,from);
   }
  }
  for(const a of [...d.attacks]){
-  const e=living.find(e=>e.part===a.owner);if(!e||e.frozen>0)continue;
-  a.time=Math.max(0,a.time-dt*frostAttackRate(e));if(a.time>0)continue;
-  resolve(e,a,r,p,bullets,hurt);d.flashes.push({...a,time:.22});d.attacks=d.attacks.filter(other=>other!==a);d.partClocks[e.part]=e.part==='core'?1.1:1.8;
+  const e=living.find(e=>remnantOwnsAttack(e,a));if(!e||e.frozen>0)continue;
+  a.time=Math.max(0,a.time-dt*frostAttackRate(e));
+  if(a.kind==='eyeBlink'&&a.time<=a.duration*.62){e.x=a.tx;e.y=a.ty;}
+  if(a.time>0)continue;
+  if(d.version===2&&e.part!=='core')resolveRemnantPartAttack(s,e,a,r,p,bullets,hurt);
+  else resolve(e,a,r,p,bullets,hurt);
+  d.flashes.push({...a,time:.22});d.attacks=d.attacks.filter(other=>other!==a);
+  d.partClocks[remnantOwnerKey(d,e)]=e.part==='core'?1.1:d.version===2?1.25:1.8;
  }
- // All five split parts are present, but only two readable attacks overlap.
- for(const e of living){if(e.frozen>0||d.attacks.length>=2||d.attacks.some(a=>a.owner===e.part)||d.partClocks[e.part]>0)continue;d.attacks.push(startRemnantAttack(e,p,d.turn++));}
+ // Stagger mirrored attacks and cap overlap across the split fight.
+ for(const e of living){
+  if(e.frozen>0||d.grab||d.attacks.length>=2||d.attacks.some(a=>a.owner===e.part)||d.partClocks[remnantOwnerKey(d,e)]>0||(d.version===2&&e.part==='mouth'&&distance(e,p)>145))continue;
+  let attack;
+  if(d.version===2&&e.part!=='core'){
+   const turns=d.partTurns??={},turn=turns[e.id]??e.id%2;
+   attack=startRemnantPartAttack(e,p,r,turn);turns[e.id]=(turn+1)%2;d.turn++;
+  }else attack=startRemnantAttack(e,p,d.turn++);
+  if(d.version===2)attack.ownerId=e.id;
+  d.attacks.push(attack);
+ }
  d.flashes=d.flashes.slice(-5);
 }

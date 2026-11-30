@@ -1,12 +1,15 @@
-import {remnantFragments,remnantSeal,REMNANT_NAMES,REMNANT_PARTS} from '../world/remnant-hunt.js';
+import {remnantAltar,remnantFragments,remnantSeal,remnantSpawnPoints,REMNANT_NAMES,REMNANT_PARTS,REMNANT_SUMMON_TIME} from '../world/remnant-hunt.js';
 import {drawEnemySector} from './enemy-attack-vfx.js';
 import {drawSoftField} from './ground-visuals.js';
+import {drawRemnantPartAttack,drawRemnantPartFields} from './remnant-part-effects.js';
 export function remnantBattleTitle(r){return r.remnantBattle?.stage==='whole'?'봉인의 잔해 · 1/2 완전체':r.remnantBattle?.stage==='split'?'봉인의 잔해 · 2/2 분리된 다섯 부위':'봉인조각 수호체 · '+(REMNANT_NAMES[r.remnantPart]||'');}
 export function remnantObjective(s,r){
  if(s.floor!==7||s.key||s.practice)return '';
  const seal=remnantSeal(s);
  if(!seal||s.floors[7].some(room=>room.remnantSeal&&room.used))return '';
  const stage=r.remnantBattle?.stage;
+ if(stage==='sealed')return '석제 인장을 풀어 수호체를 깨우세요';
+ if(stage==='summoning')return '봉인 해제 · 수호체 출현';
  if(stage==='whole')return '1/2 · 봉인의 잔해 완전체 처치';
  if(stage==='split')return '2/2 · 분리된 부위 '+r.enemies.filter(e=>e.remnantHuntVersion===1&&e.hp>0).length+'체 남음';
  if(seal.defeated.length===REMNANT_PARTS.length)return r.remnantSeal?'봉인의 잔해에 도전하세요':'봉인 해제 · 큰 봉인문으로';
@@ -58,9 +61,30 @@ export function drawRemnantProgress(c,s,r,reduced=false){
 
 export function drawRemnantHuntGround(c,s,r,reduced=false){
  const d=r.remnantBattle;if(!d)return;
+ if(d.stage==='sealed'||d.stage==='summoning'){
+  const {x,y}=remnantAltar;
+  const active=d.stage==='summoning',progress=active?1-d.summonTime/REMNANT_SUMMON_TIME:0;
+  c.save();
+  drawSoftField(c,x,y,37,'#bc76df',.55);
+  c.fillStyle='#24212d';c.fillRect(x-14,y-8,28,16);
+  c.fillStyle='#55485c';c.fillRect(x-12,y-10,24,15);
+  c.fillStyle='#aa8b64';c.fillRect(x-9,y-10,18,2);
+  c.fillStyle=active?'#f5c8f6':'#a372b6';c.fillRect(x-4,y-6,8,6);
+  if(active){
+   c.fillStyle='#2c2034';c.fillRect(x,y-8,2,10);c.fillRect(x-5,y-4,7,2);
+   for(const [sx,sy] of remnantSpawnPoints(r.remnantPart)){
+    const r=22+(reduced?0:progress*14);
+    drawSoftField(c,sx,sy,r,'#d5a1f4',.6+progress*.4);
+    c.fillStyle='#ecc3f2';c.fillRect(sx-1,sy-7,2,6);c.fillRect(sx-1,sy+2,2,2);
+   }
+  }
+  c.restore();
+ }
  c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.setLineDash([]);
+ drawRemnantPartFields(c,r,s.elapsed??0,reduced);
  for(const a of [...d.flashes,...d.attacks]){
   const flash=d.flashes.includes(a);c.globalAlpha=flash?.7:.75;c.strokeStyle=flash?'#f3d391':'#dbafe8';c.lineWidth=flash?3:.8;
+  if(d.version===2&&a.owner!=='core'){drawRemnantPartAttack(c,a,r,{flash,reduced});continue;}
   if(a.kind==='cleave')drawEnemySector(c,a.x,a.y,160,a.aim,1.05,{warning:!flash,reduced,accent:'#dab0e7'});
   if(a.kind==='stomp'){drawSoftField(c,a.tx,a.ty,90,'#d9a4cd',flash?.7:.3);c.beginPath();c.arc(a.tx,a.ty,90,0,Math.PI*2);c.stroke();}
   if(a.kind==='rush'){const dx=a.tx-a.x,dy=a.ty-a.y,len=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);c.save();c.translate(a.x,a.y);c.rotate(angle);c.strokeRect(0,-44,len,88);c.restore();}
