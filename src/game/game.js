@@ -141,7 +141,7 @@ import {drawEssences} from '../progression/essences.js';
 import {relicInfo,claimRelic,relicStat,relicSummary,ownedRelics} from '../progression/relics.js';
 import {evolutions,pendingEvolution,chooseEvolution,evolutionSummary} from '../progression/evolutions.js';
 import {eventOptions,canChooseEvent,chooseEvent} from '../world/adventures.js';
-import {returnRoutes} from '../world/routes.js';
+import {returnRoutes,returnRouteSummary} from '../world/routes.js';
 import {drawElements} from '../combat/elements.js';
 import {drawElites} from '../combat/elites.js';
 import {drawHazards,drawPoisonEnemy} from '../combat/poison.js';
@@ -620,7 +620,22 @@ document.addEventListener('keydown',event=>{
 },true);
 function rewardPanel(){trialRewardPrompted.add(room());const offers=prepareTrialLoot(s);stop('reward');save();panel('<small>TRIAL REWARD</small><h2>시련 완료</h2><p>무작위 긍정 보상 세 가지 중 하나를 선택하세요.</p><div class="cards">'+offers.map((r,i)=>'<button id="reward'+i+'"><b>'+lootLabel(r)+'</b><span>선택 즉시 지급</span></button>').join('')+'</div><button id="laterReward">나중에 선택</button>');offers.forEach((r,i)=>button('reward'+i,()=>{if(claimTrialLoot(s,i)){notifyRelicLoot();save();resume();}}));button('laterReward',resume);}
 function eventPanel(){stop('event');save();panel('<small>RISK AND REWARD</small><h2>수상한 제단</h2><p>대가와 보상을 확인하세요. 한 번만 계약할 수 있습니다.</p><div class="cards">'+eventOptions.map((e,i)=>'<button id="event'+i+'" '+(canChooseEvent(s,e.id)?'':'disabled')+'><b>'+e.name+'</b><span>'+e.description+'</span></button>').join('')+'</div><button id="leaveEvent">그냥 지나간다</button>');eventOptions.forEach((e,i)=>button('event'+i,()=>{if(e.id==='supply'){supplyPanel();return;}if(chooseEvent(s,e.id)){emitInteraction(s,'pact',room(),{x:s.player.x,y:s.player.y,choice:e.id});if(e.id==='trial'){showTrialScene('entry');return;}save();resume();}}));button('leaveEvent',resume);}
-function routePanel(){if(!s?.key||s.status!=='playing')return;stop('route');save();const paths=returnRoutes(s),rs=s.floors[s.floor];panel('<small>RETURN ROUTES</small><h2>귀환 경로</h2><p>방문한 방만 계산합니다. 붉은 방은 위험, 초록 방은 적이 적은 우회로입니다.<br>미사용 샘물은 ~ 기호로 확인하세요. 이동은 직접 조작합니다.</p>'+['short','safe'].map((k,i)=>'<button id="path'+i+'" '+(paths[k].length?'':'disabled')+'><b>'+(k==='short'?'최단 경로':'위험 회피 경로')+'</b><br>'+(paths[k].length?Math.max(0,paths[k].length-1)+'번 이동 · 위험 방 '+paths[k].filter(n=>rs[n].returnRisk==='high').length+'개':'탐색한 방만으로 연결되지 않음')+'</button>').join('')+'<button id="leaveRoute">돌아가기</button>');['short','safe'].forEach((k,i)=>button('path'+i,()=>{s.routePreference=k;save();resume();}));button('leaveRoute',resume);}
+function routePanel(){
+ if(!s?.key||s.status!=='playing')return;
+ stop('route');save();
+ const paths=returnRoutes(s),rooms=s.floors[s.floor];
+ const options=['short','safe'].map((key,i)=>{
+  const path=paths[key],{moves,sealed,engine,high}=returnRouteSummary(rooms,path);
+  const title=key==='short'?'최단 경로':'위험 회피 경로';
+  const detail=path.length?
+   moves+'번 이동 · 봉인 '+sealed+'곳 · 기관 '+engine+'곳 · 위험 방 '+high+'개':
+   '방문한 방만으로 연결되지 않음';
+  return '<button id="path'+i+'" '+(path.length?'':'disabled')+'><b>'+title+'</b><br>'+detail+'</button>';
+ });
+ panel('<small>RETURN ROUTES</small><h2>귀환 경로</h2><p>방문한 방을 기준으로 아직 풀리지 않은 봉인과 가동 중인 기관을 표시합니다.<br>미사용 샘물은 지도에서 ~ 표시로 확인하세요.</p>'+options.join('')+'<button id="leaveRoute">돌아가기</button>');
+ ['short','safe'].forEach((key,i)=>button('path'+i,()=>{s.routePreference=key;save();resume();}));
+ button('leaveRoute',resume);
+}
 button('route',routePanel);
 
 function relicPanel(){const r=room();stop('relic');save();panel(relicSelectionMarkup(s,r));$('overlay').firstElementChild.classList.add('relic-panel');let consumed=false;r.relicOffers.forEach((id,i)=>button('relic'+i,()=>{if(consumed)return;if(claimRelic(s,id)){consumed=true;relicBanner.show(s,r,id);sound.play('reward');save();resume();}}));button('skipRelic',()=>{if(consumed)return;if(claimRelic(s,'skip')){consumed=true;save();resume();}});}

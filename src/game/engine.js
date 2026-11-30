@@ -43,7 +43,13 @@ const curatedAscentFormations = [
  {1:['flower','chaser','archer','chaser','archer','chaser','archer','chaser'],
   6:['flower','charger','chaser','archer','chaser','archer','chaser','archer']},
  // Hive: a wider flank before a heavier frontline.
- {1:'hiveAmbush',4:'hiveRush'}
+ {1:'hiveAmbush',4:'hiveRush'},
+ // The gate follows a crossfire room and a fight against gravity control.
+ {4:'crossfire',5:'gravity'},
+ // The palace pairs bodyguards with support, then pressures a moving target.
+ {4:'bulwark',5:'hunt'},
+ // The infernal approach alternates floor hazards with a mobile frontline.
+ {4:'infernalNest',5:'infernalGuard'}
 ];
 export function generateFloor(floor,random=Math.random,{openingCombat=false}={}){
  if(floor===9)return generateFinalFloor();
