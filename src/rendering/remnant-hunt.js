@@ -4,6 +4,10 @@ import {drawSoftField} from './ground-visuals.js';
 import {drawRemnantPartAttack,drawRemnantPartFields} from './remnant-part-effects.js';
 import {drawRemnantCoreEffects} from './remnant-core-effects.js';
 import {drawRemnantSplitReveal} from './remnant-split-reveal.js';
+import {DeferredImage} from './asset-requests.js';
+const altarArt=typeof Image==='undefined'?null:new DeferredImage();
+if(altarArt)altarArt.src=new URL('../../assets/images/remnant-stone-seal-v1.png',import.meta.url).href;
+
 export function remnantBattleTitle(r){return r.remnantBattle?.stage==='whole'?'봉인의 잔해 · 1/2 완전체':r.remnantBattle?.stage==='split'?'봉인의 잔해 · 2/2 분리전':'봉인조각 수호체 · '+(REMNANT_NAMES[r.remnantPart]||'');}
 export function remnantObjective(s,r){
  if(s.floor!==7||s.key||s.practice&&!s.practice.phase)return '';
@@ -61,13 +65,13 @@ export function drawRemnantProgress(c,s,r,reduced=false){
  c.restore();
 }
 
-function drawRemnantAltar(c,s,r,reduced){
- const {x,y}=remnantAltar,d=r.remnantBattle,active=d.stage==='summoning';
- const progress=active?1-d.summonTime/REMNANT_SUMMON_TIME:0,time=reduced?0:s.elapsed??0;
- c.save();
- drawSoftField(c,x,y,46,'#bc76df',active?.63:.38+Math.sin(time*3)*.07);
- c.fillStyle='#15121e';c.beginPath();c.ellipse(x,y+13,35,12,0,0,Math.PI*2);c.fill();
- c.translate(x,y);
+function drawAltarBody(c,active){
+ const width=56,height=48;
+ if(altarArt?.naturalWidth===width*2&&altarArt.naturalHeight===height){
+  c.imageSmoothingEnabled=false;
+  c.drawImage(altarArt,active?width:0,0,width,height,-width/2,21-height,width,height);
+  return;
+ }
  c.fillStyle='#2a232e';c.fillRect(-25,7,50,10);c.fillRect(-20,17,40,4);
  c.fillStyle='#483b4f';c.fillRect(-22,4,44,8);
  c.fillStyle='#756073';c.fillRect(-19,-8,38,14);c.fillRect(-14,-13,28,6);
@@ -84,6 +88,16 @@ function drawRemnantAltar(c,s,r,reduced){
   c.strokeStyle='#201823';c.lineWidth=2;c.beginPath();c.moveTo(-12,-12);c.lineTo(-4,-6);c.lineTo(-7,1);c.lineTo(-1,7);c.stroke();
   c.strokeStyle='#e5abf0';c.lineWidth=1;c.beginPath();c.moveTo(9,-10);c.lineTo(3,-4);c.lineTo(6,3);c.lineTo(12,8);c.stroke();
  }
+}
+
+function drawRemnantAltar(c,s,r,reduced){
+ const {x,y}=remnantAltar,d=r.remnantBattle,active=d.stage==='summoning';
+ const progress=active?1-d.summonTime/REMNANT_SUMMON_TIME:0,time=reduced?0:s.elapsed??0;
+ c.save();
+ drawSoftField(c,x,y,46,'#bc76df',active?.63:.38+Math.sin(time*3)*.07);
+ c.fillStyle='#15121e';c.beginPath();c.ellipse(x,y+13,35,12,0,0,Math.PI*2);c.fill();
+ c.translate(x,y);
+ drawAltarBody(c,active);
  c.restore();
  if(!active)return;
  for(const [i,[sx,sy]] of remnantSpawnPoints(r.remnantPart).entries()){
