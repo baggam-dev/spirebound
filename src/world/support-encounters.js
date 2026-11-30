@@ -4,13 +4,14 @@ import {supportTypes,strengthenCantor} from '../combat/support-profile.js';
 const phase=s=>s.key?'descent':'ascent';
 const occupied=r=>r.enemies.some(e=>['starBearer','gravityMage',...supportTypes].includes(e.type)&&e.hp>0);
 const special=r=>['planned','active'].includes(r.specialEncounter?.state)||['planned','active'].includes(r.pursuerEncounter?.state);
-export function planSupportEncounters(s){
+export function planSupportEncounters(s,{openingCombat=false}={}){
  const key=phase(s);s.supportEncounterVersion??=1;s.supportPlannedPhases??=[];if(s.supportPlannedPhases.includes(key))return;s.supportPlannedPhases.push(key);
  if(s.practice||(s.generationVersion||0)<25)return;
  for(let floor=2;floor<=Math.min(7,s.floors.length-1);floor++)for(const [index,r] of s.floors[floor].entries()){
   if(r.type!=='normal'||r.footprint||r.sealEngine||r.gate||r.tutorial||r.hasChest||r.deployed||(!s.key&&(r.seen||r.used))||r.enemies.length<3||r.enemies.length>=64||occupied(r)||special(r)||(floor===s.floor&&index===s.room)||r.supportEncounter?.[key])continue;
-  const random=seededRandom(((s.seed??1)^Math.imul(floor+1,0x1725a4d3)^Math.imul(index+1,0x39a7e113)^(s.key?0x416ab83:0x717eca))>>>0);if(random()>=.3)continue;
-  (r.supportEncounter??={version:1})[key]={state:'planned',type:random()<.5?'ossuarySummoner':'choirCantor',enemyId:null};
+  const random=seededRandom(((s.seed??1)^Math.imul(floor+1,0x1725a4d3)^Math.imul(index+1,0x39a7e113)^(s.key?0x416ab83:0x717eca))>>>0);const introduceCantor=openingCombat&&!s.key&&floor===4&&index===1;
+  if(random()>=.3&&!introduceCantor)continue;
+  (r.supportEncounter??={version:1})[key]={state:'planned',type:!introduceCantor&&random()<.5?'ossuarySummoner':'choirCantor',enemyId:null};
  }
 }
 export function activateSupportEncounter(s,r){
