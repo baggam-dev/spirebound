@@ -1,6 +1,7 @@
 import {FINAL_ESCAPE_DURATION,finalEscapeDuration} from '../world/final-escape.js';
 import {SHADOW_WAVE_TIMES} from '../world/shadow-escape.js';
 import {objectPoint} from '../world/object-positions.js';
+import {drawShadowSigil} from './shadow-sigil.js';
 
 function drawOpenExit(c,room,time,reduced){
  const {x,y}=objectPoint(room);
@@ -26,9 +27,7 @@ export function drawFinalEscape(c,room,time=0,reduced=false){
  const state=room.finalEscape;if(!state)return;
  if(state.shadowVersion===1){
   c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.setLineDash([]);
-  c.globalAlpha=state.ready?.25:reduced?.65:.65+Math.sin(time*2)*.08;c.fillStyle='#03020899';c.strokeStyle='#786087';c.lineWidth=2;
-  const radius=155,x=480,y=275;c.beginPath();c.arc(x,y,radius+18,0,Math.PI*2);c.fill();c.stroke();
-  for(const offset of [-Math.PI/2,Math.PI/2]){c.beginPath();for(let i=0;i<3;i++){const a=offset+i*Math.PI*2/3,px=x+Math.cos(a)*radius,py=y+Math.sin(a)*radius;i?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();c.stroke();}
+  drawShadowSigil(c,time,{ready:state.ready,reduced});
   c.globalAlpha=1;
   if(state.ready){drawOpenExit(c,room,time,reduced);c.restore();return;}
   const waveCount=SHADOW_WAVE_TIMES.length;
