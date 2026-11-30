@@ -10,8 +10,25 @@ import {encodeSave,parseSave} from '../../src/persistence/storage.js';
 import {startRemnantAttack} from '../../src/combat/remnant-hunt.js';
 import {createPractice,practiceCleared} from '../../src/game/boss-practice.js';
 import {enemyDamageFactor} from '../../src/combat/enemy-defense.js';
+import {remnantGuidePath} from '../../src/world/routes.js';
 
 const make=campaign=>newRun(77,{campaign,bossLayoutVersion:1});
+test('the fragment guide uses seen paths and can mark the boss door only after all fragments',()=>{
+ const rooms=[
+  {x:0,y:0,seen:true},{x:1,y:0,seen:true},
+  {x:2,y:0,seen:true,remnantPart:'hand'},
+  {x:0,y:1,seen:false,remnantPart:'eye'},
+  {x:3,y:0,seen:false,remnantSeal:{rooms:[2,3],defeated:[]}}
+ ];
+ const s={floor:7,room:0,floors:{7:rooms},remnantHuntVersion:1};
+ assert.deepEqual(remnantGuidePath(s),[0,1,2]);
+ s.room=2;assert.deepEqual(remnantGuidePath(s),[]);
+ s.room=0;rooms[2].used=true;
+ assert.deepEqual(remnantGuidePath(s),[]);
+ rooms[4].remnantSeal.defeated=[...REMNANT_PARTS];
+ assert.deepEqual(remnantGuidePath(s),[0,1,2,4]);
+ rooms[1].seen=false;assert.deepEqual(remnantGuidePath(s),[]);
+});
 test('the exposed core keeps its damage bonus until the fist recovery ends',()=>{
  const s=createPractice('demon','fire',42,'whole'),r=currentRoom(s);
  const core=r.enemies.find(e=>e.part==='core');

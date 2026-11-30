@@ -143,7 +143,7 @@ import {drawEssences} from '../progression/essences.js';
 import {relicInfo,claimRelic,relicStat,relicSummary,ownedRelics} from '../progression/relics.js';
 import {evolutions,pendingEvolution,chooseEvolution,evolutionSummary} from '../progression/evolutions.js';
 import {eventOptions,canChooseEvent,chooseEvent} from '../world/adventures.js';
-import {returnRoutes,returnRouteSummary} from '../world/routes.js';
+import {returnRoutes,returnRouteSummary,remnantGuidePath} from '../world/routes.js';
 import {drawElements} from '../combat/elements.js';
 import {drawElites} from '../combat/elites.js';
 import {drawHazards,drawPoisonEnemy} from '../combat/poison.js';
@@ -207,7 +207,7 @@ function drawNavigationHint(message,x,y){
  ctx.restore();
 }
 function drawNavigation(r){
- const rooms=s.floors[s.floor],path=s.key?returnRoutes(s)[s.routePreference||'short']:[];
+ const rooms=s.floors[s.floor],path=s.key?returnRoutes(s)[s.routePreference||'short']:remnantGuidePath(s);
  const objective=openingObjective(r),entry=objective&&s.room===0;
  const direction=returnPathDirection(entry?[s.room,1]:path);
  if(direction>=0&&!roomLocked(s,r)){

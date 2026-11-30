@@ -1,4 +1,5 @@
 import {returnDoorsLocked,returnStairsLocked} from './return-seals.js';
+import {remnantSeal,REMNANT_PARTS} from './remnant-hunt.js';
 
 export function route(rooms,start,end,cost=()=>1,seenOnly=false){
  const dist=rooms.map(()=>Infinity),prev=[],visited=new Set();dist[start]=0;
@@ -37,4 +38,24 @@ export function returnRoutes(s){
   short:route(rooms,s.room,0,()=>1,true),
   safe:route(rooms,s.room,0,room=>costs.get(room),true)
  };
+}
+
+export function remnantGuidePath(s){
+ if(s.floor!==7||s.key||s.practice)return [];
+ const seal=remnantSeal(s);if(!seal)return [];
+ const rooms=s.floors[s.floor],current=rooms[s.room];
+ const boss=rooms.findIndex(r=>r.remnantSeal);
+ if(rooms[boss].used||current.remnantSeal||current.remnantPart&&!current.used)return [];
+ if(seal.defeated.length===REMNANT_PARTS.length){
+  // The quest may point to a newly opened boss door from the explored side.
+  return route(rooms,s.room,boss,r=>r.seen||r.remnantSeal?1:Infinity);
+ }
+ let nearest=[];
+ for(const index of seal.rooms){
+  const room=rooms[index];
+  if(!room.seen||room.used||seal.defeated.includes(room.remnantPart))continue;
+  const path=route(rooms,s.room,index,r=>r.seen&&!r.remnantSeal?1:Infinity);
+  if(path.length&&(!nearest.length||path.length<nearest.length))nearest=path;
+ }
+ return nearest;
 }
