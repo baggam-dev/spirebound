@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newRun,currentRoom,enrage} from '../../src/game/engine.js';
 import {coordinateAttack} from '../../src/combat/tactics.js';
+import {chargeLaneEnd} from '../../src/combat/enemy-sightline.js';
 import {rerollSkills} from '../../src/progression/progression.js';
 import {encodeSave,parseSave} from '../../src/persistence/storage.js';
 import {stepRun} from '../../src/game/simulation.js';
@@ -38,6 +39,16 @@ test('summoned enemies exhaust arrival grace even while both warning slots are o
 });
 test('charging into cover stops contact damage and creates a saved opening',()=>{
  const s=newRun(1),r=currentRoom(s);s.attack=999;s.player.x=700;const e=enemy(0,'charger');e.cd=.2;e.chargeAngle=0;e.x=450;r.enemies=[e];r.obstacles=[{x:480,y:250,w:30,h:100,type:'rock'}];stepRun(s,.1);assert.ok(e.opening>0);assert.equal(e.chargeAngle,undefined);const loaded=parseSave(encodeSave(s)),x=currentRoom(loaded).enemies[0].x;stepRun(loaded,.2);assert.equal(currentRoom(loaded).enemies[0].x,x);assert.equal(loaded.player.hp,5);
+});
+test('charger warning follows movement scaling and stops at padded cover or the room edge',()=>{
+ const e={...enemy(0,'charger'),chargeAngle:0,tier:7,escapeDepth:2};
+ const open=chargeLaneEnd(e);
+ assert.ok(open.x-e.x>120);
+ const cover=[{x:485,y:270,w:38,h:60,type:'table'}];
+ const clipped=chargeLaneEnd(e,cover);
+ assert.ok(clipped.x>466.9&&clipped.x<467);
+ assert.ok(chargeLaneEnd({...e,utilityFrostTime:1}).x<open.x);
+ assert.equal(chargeLaneEnd({...e,x:910}).x,920);
 });
 test('volley elites stop their normal AI after their added salvo',()=>{
  const s=newRun(2),r=currentRoom(s);s.attack=999;const e=enemy(0,'chaser');e.elite='volley';e.eliteWarning=.01;e.eliteAim=0;r.enemies=[e];updateElites(r,.02,s.projectiles,s.player);assert.equal(s.projectiles.length,3);assert.equal(e.opening,1.25);const x=e.x;stepRun(s,.1);assert.equal(e.x,x);

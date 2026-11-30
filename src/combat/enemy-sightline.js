@@ -1,7 +1,29 @@
 import {blocked,segmentBlocked,moveBody,navigationRoute} from '../world/terrain.js';
 import {enemyMovementGoal} from '../world/enemy-movement-goals.js';
+import {chargeProfile,enemyMovementScale} from './balance.js';
+import {frostAttackRate} from './frost.js';
 // Navigation intentions are disposable, never saved or drawn as combat state.
 const goals=new WeakMap();
+export function chargeLaneEnd(e,obstacles=[]){
+ const {speed,duration}=chargeProfile(e);
+ const dx=Math.cos(e.chargeAngle),dy=Math.sin(e.chargeAngle);
+ let length=speed*duration*enemyMovementScale(e)/frostAttackRate(e);
+ if(dx>1e-8)length=Math.min(length,(920-e.x)/dx);
+ if(dx< -1e-8)length=Math.min(length,(40-e.x)/dx);
+ if(dy>1e-8)length=Math.min(length,(480-e.y)/dy);
+ if(dy< -1e-8)length=Math.min(length,(60-e.y)/dy);
+ length=Math.max(0,length);
+ const point=t=>({x:e.x+dx*t,y:e.y+dy*t});
+ if(!segmentBlocked(e,point(length),obstacles,18))return point(length);
+ // Use the same body radius and obstacle geometry as the dash collision.
+ let low=0,high=length;
+ for(let i=0;i<14;i++){
+  const mid=(low+high)/2;
+  if(segmentBlocked(e,point(mid),obstacles,18))high=mid;
+  else low=mid;
+ }
+ return point(low);
+}
 export const clearEnemyShot=(e,p,obstacles=[],range=480,width=4)=>Math.hypot(e.x-p.x,e.y-p.y)<=range&&!segmentBlocked(e,p,obstacles,width);
 export function enemyShotLane(e,aim,p,obstacles=[],width=4){
  const length=Math.max(24,Math.hypot(p.x-e.x,p.y-e.y));
