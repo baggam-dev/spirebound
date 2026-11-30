@@ -1,12 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newRun} from '../../src/game/engine.js';
+import {generateFloor,newRun} from '../../src/game/engine.js';
 import {seededRandom} from '../../src/game/random.js';
 import {encounter} from '../../src/world/encounters.js';
 import {formationPool,upperEncounter} from '../../src/world/formations.js';
 import {updateInfernal,infernalTypes} from '../../src/combat/infernal-enemies.js';
 import {encodeSave,parseSave} from '../../src/persistence/storage.js';
 import {stepRun} from '../../src/game/simulation.js';
+
+test('curated ascent rooms have one role-specific elite with 30 XP',()=>{
+ const rooms=[
+  [6,4,'astralSniper','volley'],
+  [6,5,'starKnight','guardian'],
+  [8,4,'demonSoldier','guardian'],
+  [8,5,'demonArcher','volley']
+ ];
+ for(const seed of [42,91,137]){
+  for(const [floor,index,type,trait] of rooms){
+   const curated=generateFloor(floor,seededRandom(seed),{openingCombat:true});
+   const legacy=generateFloor(floor,seededRandom(seed));
+   const elites=curated[index].enemies.filter(e=>e.elite);
+   assert.equal(elites.length,1);
+   assert.equal(elites[0].type,type);
+   assert.equal(elites[0].elite,trait);
+   assert.equal(elites[0].xpReward,30);
+   assert.ok(legacy[index].enemies.every(e=>e.xpReward!==30));
+  }
+ }
+});
 
 const foe=(type,cd=0)=>({id:0,type,x:300,y:260,hp:100,max:100,cd,tier:8});
 const room=e=>({enemies:[e],obstacles:[]});

@@ -51,6 +51,12 @@ const curatedAscentFormations = [
  // The infernal approach alternates floor hazards with a mobile frontline.
  {4:'infernalNest',5:'infernalGuard'}
 ];
+const curatedAscentElites={
+ crossfire:{type:'astralSniper',trait:'volley'},
+ gravity:{type:'starKnight',trait:'guardian'},
+ infernalNest:{type:'demonSoldier',trait:'guardian'},
+ infernalGuard:{type:'demonArcher',trait:'volley'}
+};
 export function generateFloor(floor,random=Math.random,{openingCombat=false}={}){
  if(floor===9)return generateFinalFloor();
  const expandable=(x,y)=>Math.abs(x)+Math.abs(y)>1&&Math.abs(x-1)+Math.abs(y)>1&&Math.abs(x)+Math.abs(y-1)>1;
@@ -82,7 +88,22 @@ export function generateFloor(floor,random=Math.random,{openingCombat=false}={})
   if(openingCombat)promoteElite(rooms[1].enemies[0],'guardian');
   else if(selected)promoteElite(selected.enemies[0],trait);
  }
- if(floor>=2)for(const r of candidates){if(random()<.4+(floor-2)*.18)promoteElite(r.enemies[0],['explosive','guardian','volley'][Math.floor(random()*3)]);if(floor>=4&&r.enemies.length>1&&random()<.15+(floor-4)*.2)promoteElite(r.enemies[1],['explosive','guardian','volley'][Math.floor(random()*3)]);}
+ if(floor>=2)for(const r of candidates){
+  const traits=['explosive','guardian','volley'];
+  // Keep the seeded draws even when a curated formation takes over the elite slots.
+  const first=random()<.4+(floor-2)*.18?traits[Math.floor(random()*3)]:null;
+  const second=floor>=4&&r.enemies.length>1&&random()<.15+(floor-4)*.2?traits[Math.floor(random()*3)]:null;
+  const formation=openingCombat?curatedAscentFormations[floor]?.[rooms.indexOf(r)]:null;
+  const spec=typeof formation==='string'?curatedAscentElites[formation]:null;
+  const priority=spec&&r.enemies.find(e=>e.formation===formation&&e.type===spec.type);
+  if(priority){
+   promoteElite(priority,spec.trait);
+   priority.xpReward=30;
+  }else{
+   if(first)promoteElite(r.enemies[0],first);
+   if(second)promoteElite(r.enemies[1],second);
+  }
+ }
  if(floor===6){const gate=rooms.find(r=>r.type==='up');gate.gate=true;gate.obstacles=[{x:240,y:170,w:65,h:65,type:'rock'},{x:655,y:170,w:65,h:65,type:'rock'},{x:240,y:350,w:65,h:65,type:'rock'},{x:655,y:350,w:65,h:65,type:'rock'}];gate.enemies=encounter(floor,random,gate.obstacles).slice(0,2);gate.enemies.forEach((e,i)=>{e.type=i?'astralSniper':'starKnight';e.gateTitle=i?'별의 눈, 베라':'왕의 방패, 칼드';e.x=i?650:310;e.y=270;promoteElite(e,i?'volley':'guardian');e.hp=e.max=Math.ceil(e.max*3.5);e.cd=.5+i*.2;strengthenGateKnight(e);});}
  if(floor===7){const boss=rooms.find(r=>r.type==='boss');boss.enemies=[];boss.kingPending=true;const rest=rooms.find(r=>Math.abs(r.x-boss.x)+Math.abs(r.y-boss.y)===1);rest.type='fountain';rest.enemies=[];rest.obstacles=[];rest.hasChest=false;rest.rest=true;}
  if(floor===8){const boss=rooms.find(r=>r.type==='boss');boss.enemies=[];boss.commanderPending=true;}
