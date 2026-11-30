@@ -1,4 +1,26 @@
 import {FINAL_ESCAPE_DURATION,finalEscapeDuration} from '../world/final-escape.js';
+import {SHADOW_WAVE_TIMES} from '../world/shadow-escape.js';
+import {objectPoint} from '../world/object-positions.js';
+
+function drawOpenExit(c,room,time,reduced){
+ const {x,y}=objectPoint(room);
+ const pulse=reduced?0:Math.round((1+Math.sin(time*4))*2);
+ c.fillStyle='#171e1c';
+ c.fillRect(x-45,y-47,90,23);
+ c.strokeStyle='#b7d69c';
+ c.lineWidth=1;
+ c.strokeRect(x-45+.5,y-47+.5,89,22);
+ c.fillStyle='#e5f4c4';
+ c.font='bold 13px Galmuri, monospace';
+ c.textAlign='center';
+ c.fillText('탈출구',x,y-31);
+ c.beginPath();
+ c.moveTo(x-6,y-20+pulse);
+ c.lineTo(x+6,y-20+pulse);
+ c.lineTo(x,y-13+pulse);
+ c.closePath();
+ c.fill();
+}
 
 export function drawFinalEscape(c,room,time=0,reduced=false){
  const state=room.finalEscape;if(!state)return;
@@ -7,9 +29,19 @@ export function drawFinalEscape(c,room,time=0,reduced=false){
   c.globalAlpha=state.ready?.25:reduced?.65:.65+Math.sin(time*2)*.08;c.fillStyle='#03020899';c.strokeStyle='#786087';c.lineWidth=2;
   const radius=155,x=480,y=275;c.beginPath();c.arc(x,y,radius+18,0,Math.PI*2);c.fill();c.stroke();
   for(const offset of [-Math.PI/2,Math.PI/2]){c.beginPath();for(let i=0;i<3;i++){const a=offset+i*Math.PI*2/3,px=x+Math.cos(a)*radius,py=y+Math.sin(a)*radius;i?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();c.stroke();}
-  c.globalAlpha=1;c.font='bold 12px Galmuri, monospace';c.textAlign='center';c.fillStyle=state.ready?'#d5edbc':'#e2c9ec';
-  c.fillText(state.ready?'출구 개방 · 적을 피해 탈출하세요':'그림자 출현 '+state.wave+'/5 · 개문까지 '+Math.ceil(finalEscapeDuration(state)-state.elapsed)+'초',480,170);
-  for(let i=0;i<5;i++){c.fillStyle=i<state.wave?'#b594cd':'#231b2c';c.fillRect(445+i*15,145,10,8);}
+  c.globalAlpha=1;
+  if(state.ready){drawOpenExit(c,room,time,reduced);c.restore();return;}
+  const waveCount=SHADOW_WAVE_TIMES.length;
+  const next=SHADOW_WAVE_TIMES[state.wave];
+  const door=Math.max(0,Math.ceil(finalEscapeDuration(state)-state.elapsed));
+  const waveLabel=next===undefined?'마지막 그림자 출현':'다음 그림자 '+Math.max(0,Math.ceil(next-state.elapsed))+'초';
+  c.font='bold 12px Galmuri, monospace';c.textAlign='center';c.fillStyle='#e2c9ec';
+  c.fillText(waveLabel+' · 개문 '+door+'초',480,170);
+  for(let i=0;i<waveCount;i++){
+   c.fillStyle=i<state.wave?'#b594cd':i===state.wave?'#674c79':'#231b2c';
+   c.fillRect(445+i*15,145,10,8);
+   if(i===state.wave){c.strokeStyle='#dfbaef';c.lineWidth=1;c.strokeRect(445.5+i*15,145.5,9,7);}
+  }
   c.restore();return;
  }
  const progress=state.elapsed/FINAL_ESCAPE_DURATION;
