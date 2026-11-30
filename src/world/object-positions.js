@@ -2,6 +2,8 @@ import {blocked,segmentBlocked} from './terrain.js';
 import {routeShapes} from './room-shapes.js';
 import {doorArrival} from './doors.js';
 export const objectPoint=(room,extraChest=false)=>room[extraChest?'chestPosition':'objectPosition']||{x:extraChest?600:480,y:115};
+export const royalReliquaryPoint={x:700,y:132};
+export const royalReliquaryRoom=(run,room)=>run.campaign==='expanded'&&run.bossLayoutVersion===1&&run.floor===9&&room.type==='boss'&&!run.practice;
 export function placeRoomObjects(room,random=Math.random){
  if(room.type==='boss'||room.gate||room.tutorial)return;
  const spots=[];

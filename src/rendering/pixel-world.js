@@ -9,6 +9,7 @@ import {archiveLoaded,drawArchiveDoor,isArchiveObstacle} from './archive-art.js'
 import {guardHallLoaded,drawGuardHallDoor} from './guard-hall-art.js';
 import {environmentArtLoaded,drawHallDoor,drawEnvironmentProp} from './environment-art.js';
 import {drawEnvironmentFacilities} from './environment-ambience.js';
+import {DeferredImage} from './asset-requests.js';
 import {drawAmbusherSprite} from './ambusher-sprite.js';
 import {drawRingcasterSprite} from './ringcaster-sprite.js';
 import {drawStraferSprite} from './strafer-sprite.js';
@@ -23,7 +24,7 @@ import {heroLandingFrame} from './hero-landing.js';
 import {heroCastPose} from './hero-cast-state.js';
 import {drawHeroCast} from './hero-cast-art.js';
 import {drawGruntSprite} from './grunt-sprite.js';
-import {objectPoint} from '../world/object-positions.js';
+import {objectPoint,royalReliquaryPoint,royalReliquaryRoom} from '../world/object-positions.js';
 import {interactionAge} from './interaction-visuals.js';
 import {bossPose} from './boss-poses.js';
 import {drawSynergyTrail,drawHostileProjectile} from './combat-vfx.js';
@@ -139,10 +140,39 @@ export function drawWorldDetails(c,s,r,reduced=false){
  c.restore();
 }
 function chest(c,x,y,used,age=Infinity){box(c,x-19,y-2,38,28,ink);box(c,x-17,y,34,23,used?'#514534':'#825a38');box(c,x-15,y+2,30,7,used?'#71634b':'#bf9354');box(c,x-17,y+10,34,3,ink);for(const dx of [-12,9]){box(c,x+dx,y,3,23,'#c2a363');box(c,x+dx,y+3,2,2,'#eee0aa');}box(c,x-3,y+9,6,8,'#e7c77c');box(c,x-1,y+12,2,3,ink);if(used){const lift=Math.round(12*Math.min(1,age/.25));box(c,x-15,y+1,30,8,'#171c22');box(c,x-17,y-lift,34,7,'#806443');box(c,x-15,y-lift+1,30,2,'#bca16b');for(const dx of [-12,9])box(c,x+dx,y-lift,3,7,'#c2a363');}}
-export function drawObjectDetails(c,s,r,reduced=false){c.save();const t=s.elapsed;
+const royalReliquary=typeof Image==='undefined'?null:new DeferredImage();
+if(royalReliquary)royalReliquary.src=new URL('../../assets/images/royal-reliquary-v1.png',import.meta.url).href;
+
+function drawRoyalReliquary(c,r,reduced,transition){
+ const {x,y}=royalReliquaryPoint,age=transition?.kind==='return'&&transition.fresh&&transition.mordo?transition.elapsed-.56:Infinity;
+ const open=r.used&&(reduced||age>=0),lit=open&&!r.relicClaimed&&r.relicOffers?.length;
+ if(lit){
+  const flare=reduced?0:Math.max(0,1-age/.55);
+  const glow=c.createRadialGradient(x,y+18,8,x,y+18,78);
+  glow.addColorStop(0,'rgba(245,173,91,'+(.4+flare*.38)+')');glow.addColorStop(1,'#f5ad5b00');
+  c.fillStyle=glow;c.fillRect(x-78,y-35,156,130);
+ }
+ c.save();
+ if(!lit)c.filter=open?'brightness(0.68) saturate(0.72)':'brightness(0.78)';
+ if(royalReliquary?.naturalWidth===232&&royalReliquary.naturalHeight===112){
+  c.imageSmoothingEnabled=false;c.drawImage(royalReliquary,open?116:0,0,116,112,x-58,y-98,116,112);
+ }else chest(c,x,y-20,open);
+ c.restore();
+ if(!reduced&&lit&&age<.9){
+  c.save();c.globalAlpha*=1-age/.9;
+  for(let i=0;i<16;i++){
+   const side=i%2?1:-1,spread=10+i*2;
+   box(c,Math.round(x+side*spread*(.45+age)),Math.round(y-28-(18+i*2)*age+i%3*4),i%4===0?4:2,i%4===0?4:2,i%4===0?'#c095e5':'#ffdc94');
+  }
+  c.restore();
+ }
+}
+export function drawObjectDetails(c,s,r,reduced=false,transition=null){c.save();const t=s.elapsed;
  for(const o of r.obstacles||[]){if(o.type==='wall'||s.floor===2&&archiveLoaded()&&isArchiveObstacle(o)||s.floor===3&&prismHallLoaded()&&isPrismHallObstacle(o)||isInfestedFloor(s.floor)&&infestedHallLoaded()&&isInfestedHallObstacle(o)||isUpperHallFloor(s.floor)&&upperHallLoaded(s.floor)&&isUpperHallObstacle(o))continue;const {x,y,w,h}=o;box(c,x+3,y+h-3,w-6,2,'#141c2580');if(o.type==='rock'){box(c,x+9,y+9,Math.max(3,w-23),2,'#cad1af77');line(c,[[x+w*.6,y+8],[x+w*.5,y+h*.4],[x+w*.65,y+h*.6]],'#283b37',2);box(c,x+3,y+h-11,9,5,'#4a624a');}if(o.type==='bookshelf'){for(let row=0;row<2;row++)for(let j=0;j<Math.floor((w-12)/10);j++)box(c,x+9+j*10,y+11+row*23,4,2,'#d7bd7e');}if(o.type==='table'){box(c,x+w/2+2,y+14,8,1,'#6a6557');box(c,x+10,y+8,5,9,'#d8c39a');box(c,x+11,y+5,3,4,'#ffcf7b');}}
- if(drawEnvironmentFacilities(c,s,r,reduced)){c.restore();return;}
- if(s.key&&s.campaign==='expanded'&&s.floor===s.floors.length-1&&r.type==='boss'&&r.used&&r.relicOffers?.length&&!r.relicClaimed){
+ const royal=royalReliquaryRoom(s,r);
+ if(royal)drawRoyalReliquary(c,r,reduced,transition);
+ if(drawEnvironmentFacilities(c,s,r,reduced,royal)){c.restore();return;}
+ if(!royal&&s.key&&s.campaign==='expanded'&&s.floor===s.floors.length-1&&r.type==='boss'&&r.used&&r.relicOffers?.length&&!r.relicClaimed){
   const point=objectPoint(r);
   chest(c,point.x,point.y-20,false);
  }

@@ -12,3 +12,9 @@
 내장 imagegen을 사용해 잠금·개방을 나란히 보여주는 불투명 콘셉트 보드를 생성했다. 아래는 생성 프롬프트다.
 
 One wide two-panel art-direction board for Spirebound, an original dark fantasy top-down pixel-art roguelike. Show exactly the same monumental royal relic coffer in two game states, left sealed and right newly opened, side by side at the same camera angle and relative scale on a dark blue-black stone floor. 3/4 top-down dungeon sprite perspective, front and top visible, crisp intentionally chunky clusters, 16-bit detailed pixels, dark values and restrained highlights. A wide usable reliquary box with a distinct hinged low domed crown-shaped lid on a shallow onyx plinth, heavy aged gold filigree, dark violet enamel, small garnet gemstones, gothic stepped frame and symmetrical chains connecting lid to socket. Left: sealed heavy closed lid, two taut diagonal chains, faint violet seal on the clasp. Right: same untouched base, lid visibly tilted back on hinge, chains dropped beside sides, warm ivory-gold light emanating from interior illuminating the nearby floor, a few small purple seal shards and floating golden pixel motes. Make it imposing and opulent, still clearly a chest to open, not a temple. Clear silhouettes scaled equally with visual margins. Two panels read immediately on a phone. Pure visual comparison, no text, no numbers, no UI, no characters, no logos. Limit tall architecture to the object itself. Wide landscape composition.
+
+## 게임 자산
+
+내장 imagegen에 잠금·개방 보드를 참조로 넣어 투명한 두 상태를 제작했다. 프롬프트는 배경·조명·파편을 제거하고, 왕관형 보라색 뚜껑과 붉은 보석·금박·흑석·사슬·카메라를 유지하며, 잠금 상태는 왼쪽, 개방 상태는 오른쪽에 두는 지시였다.
+
+연결 파일은 assets/images/royal-reliquary-v1.png다. 같은 배율로 축소해 공통 받침 기준선에 정렬한 232×112 RGBA 시트이며 셀은 각각 116×112다. 배경 투명도와 두 칸 사이 여백을 확인했다. 게임 위치는 모르도 등장 좌표를 피한 오른쪽 (700,132)이며, 빛과 파편은 런타임에서 별도 적용한다.

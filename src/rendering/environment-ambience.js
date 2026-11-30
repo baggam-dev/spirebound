@@ -50,7 +50,7 @@ function fountain(c,p,available,t,reduced){
  drawEnvironmentProp(c,available?6:7,p.x,p.y+11,64);
  if(!available)return;c.save();c.translate(p.x,p.y);c.strokeStyle='#b5e8dc';c.globalAlpha=.55;c.lineWidth=1;c.beginPath();c.moveTo(0,-22);c.lineTo(0,-5);c.stroke();c.fillStyle='#d2f4e7';c.fillRect(-1,-20,1,13);if(!reduced){for(let i=0;i<2;i++){const age=(t*.7+i*.5)%1;c.globalAlpha=(1-age)*.45;c.beginPath();c.ellipse(0,-4,3+age*14,1+age*4,0,0,Math.PI*2);c.stroke();}}c.restore();
 }
-export function drawEnvironmentFacilities(c,s,r,reduced=false){
+export function drawEnvironmentFacilities(c,s,r,reduced=false,royalReliquary=false){
  if(!environmentArtLoaded())return false;const q=objectPoint(r),t=reduced?0:s.elapsed;c.save();
  if(r.hasChest){const p=objectPoint(r,true);drawEnvironmentProp(c,r.chestUsed?5:4,p.x,p.y+7,52);}
  if(r.type==='treasure')drawEnvironmentProp(c,r.used?5:4,q.x,q.y+7,52);
@@ -58,7 +58,7 @@ export function drawEnvironmentFacilities(c,s,r,reduced=false){
  if(r.type==='event')drawEnvironmentProp(c,r.used?11:10,q.x,q.y+11,49);
  if(r.type==='fountain')fountain(c,q,!r.used,t,reduced);
  const relic=r.relicOffers?.length&&!r.relicClaimed;
- const bossFacility=r.type==='boss'&&r.used&&(s.floor<s.floors.length-1||s.key&&s.campaign==='expanded'&&relic);
+ const bossFacility=!royalReliquary&&r.type==='boss'&&r.used&&(s.floor<s.floors.length-1||s.key&&s.campaign==='expanded'&&relic);
  if(['up','down','exit'].includes(r.type)||bossFacility)drawEnvironmentProp(c,relic?4:r.type==='exit'?14:r.type==='down'?13:12,q.x,q.y+12,r.type==='exit'?52:60);
  if(typeof r.fountainReady==='boolean')fountain(c,fountainPoint(r),r.fountainReady,t,reduced);
  if(!reduced&&['shrine','event'].includes(r.type)&&!r.used){c.fillStyle=r.type==='shrine'?'#bca6cf':'#b39591';for(let i=0;i<2;i++){const age=(t*.3+i*.5)%1;c.globalAlpha=Math.sin(age*Math.PI)*.3;c.fillRect(q.x-10+i*20+Math.sin(age*4)*3,q.y-17-age*17,1,2);}}
