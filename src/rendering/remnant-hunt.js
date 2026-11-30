@@ -1,7 +1,38 @@
-import {remnantFragments,REMNANT_NAMES} from '../world/remnant-hunt.js';
+import {remnantFragments,remnantSeal,REMNANT_NAMES,REMNANT_PARTS} from '../world/remnant-hunt.js';
 import {drawEnemySector} from './enemy-attack-vfx.js';
 import {drawSoftField} from './ground-visuals.js';
 export function remnantBattleTitle(r){return r.remnantBattle?.stage==='whole'?'봉인의 잔해 · 1/2 완전체':r.remnantBattle?.stage==='split'?'봉인의 잔해 · 2/2 분리된 다섯 부위':'봉인조각 수호체 · '+(REMNANT_NAMES[r.remnantPart]||'');}
+export function remnantObjective(s,r){
+ if(s.floor!==7||s.key||s.practice)return '';
+ const seal=remnantSeal(s);
+ if(!seal||s.floors[7].some(room=>room.remnantSeal&&room.used))return '';
+ const stage=r.remnantBattle?.stage;
+ if(stage==='whole')return '1/2 · 봉인의 잔해 완전체 처치';
+ if(stage==='split')return '2/2 · 분리된 부위 '+r.enemies.filter(e=>e.remnantHuntVersion===1&&e.hp>0).length+'체 남음';
+ if(seal.defeated.length===REMNANT_PARTS.length)return r.remnantSeal?'봉인의 잔해에 도전하세요':'봉인 해제 · 큰 봉인문으로';
+ if(stage==='hunt')return REMNANT_NAMES[r.remnantPart]+' 수호체 처치 · '+seal.defeated.length+'/5';
+ return '봉인조각 수집 · '+seal.defeated.length+'/5';
+}
+
+export function drawRemnantProgress(c,s,r){
+ const objective=remnantObjective(s,r);
+ if(!objective)return;
+ const seal=remnantSeal(s);
+ const battle=['whole','split'].includes(r.remnantBattle?.stage);
+ c.save();
+ c.textAlign='center';c.font='bold 11px Galmuri, monospace';
+ c.fillStyle='#12141cdd';c.fillRect(391,55,178,battle?19:33);
+ c.fillStyle='#f0d8e6';c.fillText(objective,480,68);
+ if(!battle){
+  REMNANT_PARTS.forEach((part,i)=>{
+   const owned=seal.defeated.includes(part),current=r.remnantPart===part&&!owned,x=405+i*31;
+   c.fillStyle=owned?'#d7b677':current?'#6f4b77':'#282332';c.fillRect(x,71,26,14);
+   c.fillStyle=owned?'#251d19':current?'#fff1ff':'#bdb0c8';c.fillText(REMNANT_NAMES[part],x+13,82);
+  });
+ }
+ c.restore();
+}
+
 export function drawRemnantHuntGround(c,s,r,reduced=false){
  const d=r.remnantBattle;if(!d)return;
  c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.setLineDash([]);
