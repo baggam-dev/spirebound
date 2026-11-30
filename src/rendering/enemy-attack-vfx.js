@@ -34,7 +34,23 @@ export function drawEnemySector(c,x,y,r,aim,halfAngle,{warning=false,progress=0,
 export function drawEnemyBeam(c,a,b,{active=false,width=30,color='#ed9988',progress=0,reduced=false}={}){
  const length=Math.hypot(b.x-a.x,b.y-a.y);if(!length)return;c.save();const alpha=c.globalAlpha;c.translate(a.x,a.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));c.lineCap='butt';c.beginPath();c.rect(0,-width/2,length,width);c.clip();
  if(active){c.setLineDash([]);c.strokeStyle='#28212e';c.lineWidth=width;c.beginPath();c.moveTo(0,0);c.lineTo(length,0);c.stroke();c.strokeStyle=color;c.lineWidth=Math.max(2,width*.6);c.globalAlpha*=.75;c.stroke();c.globalAlpha=alpha;c.strokeStyle='#fff0df';c.lineWidth=2;c.stroke();if(!reduced)for(let x=12;x<length;x+=64)dot(c,x,-2,3,4,'#fff3dc');}
- else{c.strokeStyle=color;c.lineWidth=1.4;c.globalAlpha*=.5+.3*clamp(progress);c.setLineDash([3,6]);c.beginPath();c.moveTo(0,0);c.lineTo(length,0);strokeThreat(c);}
+ else{
+  const phase=clamp(progress);
+  const band=c.createLinearGradient(0,-width/2,0,width/2);
+  band.addColorStop(0,color+'00');band.addColorStop(.24,color+'29');
+  band.addColorStop(.5,color+'a8');band.addColorStop(.76,color+'29');band.addColorStop(1,color+'00');
+  c.fillStyle=band;c.globalAlpha=alpha*(.67+phase*.28);c.fillRect(0,-width/2,length,width);
+  if(!reduced){
+   // The soft band reveals the whole lane while the brighter front travels through it.
+   const head=length*(.04+.96*(1-(1-phase)**2)),tail=head-Math.min(110,length*.48);
+   const light=c.createLinearGradient(tail,0,head,0);
+   light.addColorStop(0,color+'00');light.addColorStop(.6,color+'48');
+   light.addColorStop(.83,'#fff1dcbd');light.addColorStop(1,color+'00');
+   c.globalAlpha=alpha;c.fillStyle=light;c.beginPath();
+   c.moveTo(tail,0);c.quadraticCurveTo(head-width*.4,-width*.36,head,0);
+   c.quadraticCurveTo(head-width*.4,width*.36,tail,0);c.fill();
+  }
+ }
  c.restore();
 }
 export function drawEnemyMuzzle(c,x,y,aim,{active=false,progress=0,reduced=false}={}){

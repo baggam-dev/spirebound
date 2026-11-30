@@ -1,4 +1,5 @@
 import {engineLane,SEAL_ENGINE} from '../world/seal-engines.js';
+import {drawEnemyBeam} from './enemy-attack-vfx.js';
 
 // The brass/stone body and its moving bow are code-native; ground warnings are separate.
 export function drawSealEngine(ctx,r){
@@ -21,8 +22,8 @@ export function drawSealEngine(ctx,r){
 export function drawSealEngineWarning(ctx,r,{reduced=false,player=null}={}){
  const d=r.sealEngine;if(!d||d.disabled)return;ctx.save();
  if(d.phase==='warning'){
-  const {start,end,length}=engineLane(d,r);if(length){ctx.fillStyle='#e6a45024';ctx.fillRect(Math.min(start.x,end.x),d.y-17,length,34);ctx.strokeStyle='#f3bd70';ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.strokeRect(Math.min(start.x,end.x),d.y-17,length,34);ctx.setLineDash([]);
-   for(let n=36;n<length;n+=reduced?100:64){const x=start.x+d.direction*n;ctx.beginPath();ctx.moveTo(x-d.direction*5,d.y-5);ctx.lineTo(x,d.y);ctx.lineTo(x-d.direction*5,d.y+5);ctx.stroke();}
+  const {start,end,length}=engineLane(d,r);if(length){
+   drawEnemyBeam(ctx,start,end,{width:34,color:'#f3bd70',progress:1-d.time/SEAL_ENGINE.warning,reduced});
    ctx.textAlign='center';ctx.font='11px Galmuri, monospace';ctx.fillStyle='#ffe2ab';ctx.fillText('석궁 발사',start.x+d.direction*Math.min(100,length/2),d.y-24);
   }
  }
