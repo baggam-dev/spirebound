@@ -21,8 +21,17 @@ test('phase-three living and elite caps skip waves rather than retaining a burst
  assert.equal(a.r.enemies.filter(isSkeleton).length,12);assert.equal(a.e.skeletonPortals,undefined);
  a.r.enemies=a.r.enemies.filter(e=>e===a.e);tickKingSkeletonSummons(a.e,a.s.player,a.r,.01,3,()=>.1);assert.equal(a.r.enemies.length,1);
 });
-test('player entering an announced portal cancels the whole wave without a telefrag',()=>{
- const a=arena(3);tickKingSkeletonSummons(a.e,a.s.player,a.r,2.2,3,()=>.1);assert.equal(a.e.skeletonPortals.length,4);Object.assign(a.s.player,a.e.skeletonPortals[0]);tickKingSkeletonSummons(a.e,a.s.player,a.r,.8,3,()=>.1);assert.equal(a.r.enemies.length,1);assert.equal(a.e.skeletonPortals,undefined);
+test('a blocked portal suppresses only its own summon without moving the other arrivals',()=>{
+ const a=arena(3);
+ tickKingSkeletonSummons(a.e,a.s.player,a.r,2.2,3,()=>.1);
+ const [blocked,...others]=a.e.skeletonPortals;
+ Object.assign(a.s.player,blocked);
+ tickKingSkeletonSummons(a.e,a.s.player,a.r,.8,3,()=>.1);
+ const arrivals=a.r.enemies.filter(isSkeleton);
+ assert.deepEqual(arrivals.map(({x,y})=>({x,y})),others);
+ assert.deepEqual(arrivals.map(e=>e.type),['skeletonWarrior','skeletonArcher','skeletonArcher']);
+ assert.equal(arrivals.filter(e=>e.elite).length,1);
+ assert.equal(a.e.skeletonPortals,undefined);
 });
 test('legacy Mordo health migrates once with injury preserved and old ranged summons removed',()=>{
  const a=arena();a.e.max=25600;a.e.hp=12800;delete a.e.kingSkeletonVersion;a.e.guardPortal={x:100,y:100,time:.7};a.r.enemies.push({id:1,type:'astralSniper',x:200,y:200,hp:180,max:180,tier:7,cd:1,balanceVersion:1,summoned:true,summoner:a.e.id});

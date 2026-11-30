@@ -1,5 +1,6 @@
 import {DeferredImage} from './asset-requests.js';
-import {isSkeleton,SKELETON} from '../combat/skeleton-profile.js';
+import {isSkeleton,SKELETON,skeletonPortalRole} from '../combat/skeleton-profile.js';
+import {skeletonPortalClear} from '../combat/mordo-summons.js';
 const art={warrior:[],archer:[],fx:[]};
 function load(family,i){return typeof Image==='undefined'?Promise.resolve(false):new Promise(resolve=>{const im=new DeferredImage();im.onload=()=>{const expected=family==='fx'?[96,96]:[144,128];if(im.naturalWidth===expected[0]&&im.naturalHeight===expected[1]){art[family][i]=im;resolve(true);}else resolve(false);};im.onerror=()=>resolve(false);im.src=new URL(`../../assets/images/skeleton-${family}-${i}.png`,import.meta.url).href;});}
 export const skeletonArtReady=Promise.all(['warrior','archer','fx'].flatMap(f=>Array.from({length:f==='fx'?6:8},(_,i)=>load(f,i))));
@@ -18,10 +19,19 @@ export function drawSkeletonDeath(c,f){
  if(!f.skeletonType)return false;const im=art[f.skeletonType==='skeletonWarrior'?'warrior':'archer'][7];if(!im)return false;
  c.save();c.globalAlpha*=Math.max(0,f.t/f.duration);c.translate(f.x,f.y+18);if(f.face<0)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(im,-60,-105,135,120);c.restore();return true;
 }
-export function drawSkeletonWarnings(c,r,time=0,reduced=false){
+export function drawSkeletonWarnings(c,r,time=0,reduced=false,player=null){
  c.save();
  for(const e of r.enemies){
-  if(e.variant==='king'&&e.hp>0)for(const p of e.skeletonPortals||[]){if(!effect(c,e.skeletonPortalTime>.4?0:1,p.x,p.y+7,94,reduced?.55:.9)){c.strokeStyle='#b29bd1';c.beginPath();c.ellipse(p.x,p.y,30,12,0,0,Math.PI*2);c.stroke();}}
+  if(e.variant==='king'&&e.hp>0)for(const [i,p] of (e.skeletonPortals||[]).entries()){
+   const role=skeletonPortalRole(e.skeletonSummonPhase,i),clear=!player||skeletonPortalClear(p,player,r);
+   const color=!clear?'#92919e':role==='skeletonWarrior'?'#e7bd9b':'#c9aff3';
+   const alpha=(reduced?.55:.9)*(clear?1:.4);
+   effect(c,e.skeletonPortalTime>.4?0:1,p.x,p.y+7,94,alpha);
+   c.strokeStyle=color;c.lineWidth=1;c.globalAlpha=clear?.68:.42;
+   c.beginPath();c.ellipse(p.x,p.y,28,11,0,0,Math.PI*2);c.stroke();
+   c.globalAlpha=1;c.fillStyle=color;c.textAlign='center';c.font='10px Galmuri,monospace';
+   c.fillText(clear?(role==='skeletonWarrior'?'전사':role==='skeletonArcher'?'궁수':'해골'):'막힘',p.x,p.y-23);
+  }
   const a=e.skeletonAttack;if(!isSkeleton(e)||e.hp<=0||a?.stage!=='windup')continue;
   c.strokeStyle=a.kind==='dash'?'#e3a17b':a.kind==='ricochet'?'#d2b0ef':'#e2c9a2';c.lineWidth=1.6;
   if(a.kind==='dash'){const reach=SKELETON.dashSpeed*SKELETON.dashDuration,rad=SKELETON.dashRadius;c.save();c.translate(e.x,e.y);c.rotate(a.aim);c.fillStyle='#e3a17b22';c.fillRect(-rad,-rad,reach+2*rad,2*rad);c.strokeRect(-rad,-rad,reach+2*rad,2*rad);c.restore();}
