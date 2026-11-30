@@ -10,11 +10,26 @@ export function remnantObjective(s,r){
  if(stage==='whole')return '1/2 · 봉인의 잔해 완전체 처치';
  if(stage==='split')return '2/2 · 분리된 부위 '+r.enemies.filter(e=>e.remnantHuntVersion===1&&e.hp>0).length+'체 남음';
  if(seal.defeated.length===REMNANT_PARTS.length)return r.remnantSeal?'봉인의 잔해에 도전하세요':'봉인 해제 · 큰 봉인문으로';
- if(stage==='hunt')return REMNANT_NAMES[r.remnantPart]+' 수호체 처치 · '+seal.defeated.length+'/5';
+ if(stage==='hunt')return '수호체 처치 · '+seal.defeated.length+'/5';
  return '봉인조각 수집 · '+seal.defeated.length+'/5';
 }
 
-export function drawRemnantProgress(c,s,r){
+function drawFragmentCandle(c,x,y,lit,lean){
+ if(lit){
+  c.fillStyle='#ef99331e';c.fillRect(x-6,y-11,13,12);
+  c.fillStyle='#f7ac4640';c.fillRect(x-4,y-8,9,9);
+  c.fillStyle='#e19b4e';c.fillRect(x-2,y-5,5,4);
+  c.fillStyle='#ffcb72';c.fillRect(x+lean,y-8,2,6);
+  c.fillStyle='#fff1b6';c.fillRect(x,y-4,2,2);
+ }else{
+  c.fillStyle='#83718d';c.fillRect(x,y-3,1,2);
+ }
+ c.fillStyle=lit?'#c1a779':'#574b61';c.fillRect(x-2,y-1,5,6);
+ c.fillStyle=lit?'#f0d1a1':'#7a6a80';c.fillRect(x-2,y-1,2,4);
+ c.fillStyle=lit?'#836349':'#493e55';c.fillRect(x-4,y+5,9,2);
+}
+
+export function drawRemnantProgress(c,s,r,reduced=false){
  const objective=remnantObjective(s,r);
  if(!objective)return;
  const seal=remnantSeal(s);
@@ -24,11 +39,10 @@ export function drawRemnantProgress(c,s,r){
  c.fillStyle='#12141cdd';c.fillRect(391,55,178,battle?19:33);
  c.fillStyle='#f0d8e6';c.fillText(objective,480,68);
  if(!battle){
-  REMNANT_PARTS.forEach((part,i)=>{
-   const owned=seal.defeated.includes(part),current=r.remnantPart===part&&!owned,x=405+i*31;
-   c.fillStyle=owned?'#d7b677':current?'#6f4b77':'#282332';c.fillRect(x,71,26,14);
-   c.fillStyle=owned?'#251d19':current?'#fff1ff':'#bdb0c8';c.fillText(REMNANT_NAMES[part],x+13,82);
-  });
+  for(let i=0;i<REMNANT_PARTS.length;i++){
+   const lean=reduced?0:Math.round(Math.sin((s.elapsed??0)*5+i*1.8));
+   drawFragmentCandle(c,480+(i-2)*22,80,i<seal.defeated.length,lean);
+  }
  }
  c.restore();
 }
