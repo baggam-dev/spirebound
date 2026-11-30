@@ -11,6 +11,7 @@ import {displayedStats,currentDamageRate} from './hud.js';
 import {incantationInfo} from '../world/shrine.js';
 import {skillIconMarkup} from '../rendering/skill-icons.js';
 import {relicIconMarkup} from '../rendering/relic-icons.js';
+import {buildPlaystyleTip} from './build-playstyle.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tabs={skills:'스킬',relics:'유물',essences:'정수'};
 export const createBuildView=()=>({tab:'skills',selected:{},scroll:{}});
@@ -24,7 +25,8 @@ export function buildEntries(s,tab){
  });
  const entries=skills.filter(k=>p[k.id]>0).map(k=>{
   const evolution=evolutions[k.id]?.find(e=>e.id===p.evolutions?.[k.id]),ultimate=k.id==='ultimate';
-  return {id:k.id,name:ultimate?(evolution?.name||'궁극기'):k.name,icon:skillIconMarkup(ultimate?'ultimate:'+p.evolutions?.ultimate:k.id),tag:ultimate?'궁극기':(mainSkills.includes(k.id)?'평타 계열':'일반 스킬')+' · LV '+p[k.id],description:ultimate?(evolution?.description||k.description):k.description+(evolution?' · '+evolution.description:''),note:(evolution?'진화 · '+evolution.name:'')+(ultimate?' · 현재 재사용 '+seconds(ultimateCooldown(p)):'')};
+  const note=[evolution&&'진화 · '+evolution.name,ultimate&&'현재 재사용 '+seconds(ultimateCooldown(p)),buildPlaystyleTip(k.id,evolution?.id)].filter(Boolean).join(' · ');
+  return {id:k.id,name:ultimate?(evolution?.name||'궁극기'):k.name,icon:skillIconMarkup(ultimate?'ultimate:'+p.evolutions?.ultimate:k.id),tag:ultimate?'궁극기':(mainSkills.includes(k.id)?'평타 계열':'일반 스킬')+' · LV '+p[k.id],description:ultimate?(evolution?.description||k.description):k.description+(evolution?' · '+evolution.description:''),note};
  });
  const active=utilitySkills.find(k=>k.id===p.utility);
  if(active){const guide=utilityGuide(s,{paused:true});entries.push({id:'active:'+active.id,name:active.name,icon:skillIconMarkup(active.id),tag:'액티브',description:guide.description,note:'G 키 / 액티브 버튼 · '+guide.status+' · '+guide.tip});}

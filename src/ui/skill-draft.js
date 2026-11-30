@@ -6,6 +6,7 @@ import {evolutions} from '../progression/evolutions.js';
 import {skillPreview} from './skill-preview.js';
 import {iconSVG} from '../rendering/pixel-icons.js';
 import {recipePreviewMarkup} from './recipe-preview.js';
+import {buildPlaystyleTip} from './build-playstyle.js';
 
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const mainBrief={fire:'느리고 강한 폭발로 적을 태웁니다.',frost:'서리를 쌓아 얼리고 사망 파편으로 이어갑니다.',poison:'독을 누적하고 가스와 처치 확산으로 번집니다.',chain:'직격 번개와 연쇄 전이로 여러 적을 공격합니다.',precision:'같은 적에게 집중해 강화탄으로 마무리합니다.'};
@@ -16,7 +17,7 @@ export function draftMarkup(s,choices,main=false){
  const cards=choices.map((k,i)=>{
   const own=p[k.id]||0,syn=synergyInfo(k.id),linked=exclusiveMain(k.id),grade=k.growth?'추가 성장':linked?'메인 전용':gradeLabels[k.grade];
   const rows=skillPreview(previewPlayer,k.id),core=syn?syn.steps[own]:rows.slice(0,2).map(r=>r.label+' '+r.before+' → '+r.after).join(' · ');
-  const note=main?'전용 보조 2종 · 성장 분기 2종':linked?(selected?.name||'메인')+'과 연계':k.id==='aura'?'유니크 · 근접 위협 대응':k.id==='repeat'?'공격 공백 보완':'현재 빌드에 자유롭게 조합';
+  const note=main?'전용 보조 2종 · 성장 분기 2종':linked?(selected?.name||'메인')+'과 연계':buildPlaystyleTip(k.id,p.evolutions?.[k.id])||(k.id==='aura'?'유니크 · 근접 위협 대응':k.id==='repeat'?'공격 공백 보완':'');
   return `<button class="draft-card skill-${k.grade||'normal'}" id="${main?'main-'+k.id:'u'+i}" data-draft-choice="${i}" aria-label="${esc(k.name)} ${main?'메인 선택':own?'레벨 '+own+'에서 '+(own+1)+'로 강화':'신규 습득'}"><span class="draft-number" aria-hidden="true">${i+1}</span>${skillIconMarkup(k.id)}<span class="draft-grade">${esc(grade)}</span><b>${esc(k.name)}</b><span class="draft-level">${main?'이번 도전의 메인':k.growth?'추가 성장':own?'Lv.'+own+' → Lv.'+(own+1):'신규 습득'}</span><span class="draft-brief">${esc(main?mainBrief[k.id]:syn?.brief||briefs[k.id]||k.description)}</span><strong class="draft-delta">${esc(core||k.description)}</strong><span class="draft-link">${esc(note)}</span>${main?'':recipePreviewMarkup(p,k.id)}</button>`;
  }).join('');
  const detailIds=main?choices.map(k=>k.id):[p.mainSkill];

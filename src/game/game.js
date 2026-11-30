@@ -72,6 +72,7 @@ import {clearMordoPresentation,startMordoArrival,tickMordoPresentation,notifyMor
 import {drawPlayerBlast,limitPlayerBlasts} from '../rendering/skill-burst-art.js';
 import {drawPlayerSkillStates,drawSynergyEffect,limitSynergyEffects} from '../rendering/combat-vfx.js';
 import {draftMarkup,mountDraft} from '../ui/skill-draft.js';
+import {buildPlaystyleTip} from '../ui/build-playstyle.js';
 import {drawSpectralBlade} from '../rendering/spectral-blade.js';
 import {bestiaryMarkup,mountBestiary} from '../ui/bestiary.js';
 import {doorFramePoint} from '../world/doors.js';
@@ -585,7 +586,16 @@ function frame(now){const rewardWasHeld=bossRewardReveal.active();const elapsed=
 }
 title();requestAnimationFrame(frame);
 
-function evolutionPanel(){const key=pendingEvolution(s.player);if(!key)return;stop('evolution');save();panel('<small>EVOLUTION</small><h2>'+ (skills.find(k=>k.id===key)?.name||'화살비')+' · 분기 선택</h2><p>이번 도전 동안 한 가지 방식을 선택합니다. 추가 스킬 포인트는 소모하지 않습니다.</p><div class="cards">'+evolutions[key].map((e,i)=>'<button class="skill-'+skillGrade(key)+'" id="evolve'+i+'">'+skillIconMarkup(key+':'+e.id)+'<b>'+e.name+'</b><span>'+e.description+'</span></button>').join('')+'</div>');evolutions[key].forEach((e,i)=>button('evolve'+i,()=>{if(chooseEvolution(s.player,key,e.id)){save();resume();}}));}
+function evolutionPanel(){
+ const key=pendingEvolution(s.player);if(!key)return;
+ stop('evolution');save();
+ const options=evolutions[key],cards=options.map((e,i)=>{
+  const tip=buildPlaystyleTip(key,e.id);
+  return '<button class="skill-'+skillGrade(key)+'" id="evolve'+i+'">'+skillIconMarkup(key+':'+e.id)+'<b>'+e.name+'</b><span>'+e.description+'</span>'+(tip?'<span>'+tip+'</span>':'')+'</button>';
+ }).join('');
+ panel('<small>EVOLUTION</small><h2>'+(skills.find(k=>k.id===key)?.name||'화살비')+' · 분기 선택</h2><p>이번 도전 동안 한 가지 방식을 선택합니다. 추가 스킬 포인트는 소모하지 않습니다.</p><div class="cards">'+cards+'</div>');
+ options.forEach((e,i)=>button('evolve'+i,()=>{if(chooseEvolution(s.player,key,e.id)){save();resume();}}));
+}
 function utilitySaveError(){
  panel('<small>ACTIVE DRAW</small><h2>추첨 저장을 완료하지 못했습니다</h2><p>'+escapeHtml(saveError||'저장 공간 상태를 확인하세요.')+'</p><p>같은 후보와 결과를 유지합니다. 저장을 다시 시도해 주세요.</p><button id="utilitySaveRetry" class="primary">저장 다시 시도</button><button id="utilitySaveReport">진단 기록 받기</button>');
  button('utilitySaveRetry',utilityPanel);button('utilitySaveReport',exportReport);
