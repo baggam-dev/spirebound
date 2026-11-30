@@ -2,14 +2,33 @@ import {strokeWarning} from './threat-contours.js';
 import {bossAtlas} from './boss-atlas.js';
 import {remnantMotion} from './boss-motion.js';
 const atlas=bossAtlas('sealed-remnant-parts-v1.png',[[110,84],[100,84],[120,76],[110,72],[120,76],[290,185]]);
-export const remnantSpriteReady=atlas.ready.then(()=>true);
+const wholeAtlas=bossAtlas('sealed-remnant-whole-v2.png',[[145,146],[145,144],[145,148],[145,145],[145,148],[145,116]]);
+export const remnantSpriteReady=Promise.all([atlas.ready,wholeAtlas.ready]).then(()=>true);
 export const remnantSpriteState=atlas.state;
 const parts=['hand','foot','eye','nose','mouth','core'];
+const wholePoses={coreStomp:1,coreGaze:2,coreDraw:3,corePulse:3,coreFistLeft:4,coreFistRight:4};
+
+function drawWholeRemnant(c,e,room,reduced,staticPose){
+ const battle=room?.remnantBattle;
+ if((battle?.version!==2&&!e.remnantWhole)||wholeAtlas.frames.length!==6)return false;
+ const state=battle?.coreChain,attack=state?.attack||battle?.coreFlash;
+ const exposed=state?.stage==='recover'&&state.chain==='fists';
+ const pose=staticPose?0:exposed?5:wholePoses[attack?.kind]??0;
+ const frame=wholeAtlas.frames[pose];
+ c.save();c.translate(Math.round(e.x),Math.round(e.y));
+ c.fillStyle='#100d1988';c.beginPath();c.ellipse(0,17,42,11,0,0,Math.PI*2);c.fill();
+ if(!reduced&&!staticPose&&attack?.kind==='coreFistRight'&&!exposed)c.scale(-1,1);
+ c.imageSmoothingEnabled=false;c.drawImage(frame,-Math.round(frame.width/2),22-frame.height);
+ c.restore();
+ return true;
+}
+
 export function drawRemnant(c,e,time=0,{attack=null,reduced=false,staticPose=false,room=null}={}){
  if(e.remnantVersion!==1||atlas.frames.length!==6)return false;
  const index=parts.indexOf(e.part),f=atlas.frames[index];if(!f)return false;
  const core=index===5,m=remnantMotion(e,room,attack,{reduced,staticPose}),progress=attack?Math.min(1,1-attack.time/1.1):0;
  if(core&&e.remnantHuntVersion===1){
+  if(drawWholeRemnant(c,e,room,reduced,staticPose))return true;
   c.save();c.translate(Math.round(e.x),Math.round(e.y));c.imageSmoothingEnabled=false;
   // Keep the approved stone bust and existing feet; add articulated stone legs.
   for(const side of [-1,1]){const x=side*24;c.fillStyle='#62574e';c.fillRect(x-9,0,18,30);c.fillStyle='#b4a477';c.fillRect(x-6,3,12,7);c.fillRect(x-6,17,12,6);const foot=atlas.frames[1];c.drawImage(foot,x-23,20,46,34);}
@@ -50,5 +69,5 @@ export function drawRemnant(c,e,time=0,{attack=null,reduced=false,staticPose=fal
  }c.restore();return true;
 }
 export function drawRemnantDeath(c,f,options={}){
- if(!f.remnant)return false;c.save();const age=1-f.t/f.duration;c.globalAlpha*=1-age;c.translate(0,options.reduced?0:age*14);const ok=drawRemnant(c,{variant:'demon',remnantVersion:1,remnantHuntVersion:f.remnantHuntVersion,part:f.bodyPart,x:f.x,y:f.y},0,{...options,staticPose:true});c.restore();return ok;
+ if(!f.remnant)return false;c.save();const age=1-f.t/f.duration;c.globalAlpha*=1-age;c.translate(0,options.reduced?0:age*14);const ok=drawRemnant(c,{variant:'demon',remnantVersion:1,remnantHuntVersion:f.remnantHuntVersion,remnantWhole:f.remnantWhole,part:f.bodyPart,x:f.x,y:f.y},0,{...options,staticPose:true});c.restore();return ok;
 }

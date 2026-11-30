@@ -8,7 +8,7 @@ const TAU=Math.PI*2;
 const colors={hand:'#d5a1ee',foot:'#e2b477',eye:'#e7a4f1',nose:'#7ed4ae',mouth:'#d387ab'};
 const at=(x,y,aim,length)=>({x:x+Math.cos(aim)*length,y:y+Math.sin(aim)*length});
 
-function rayEnd(from,aim,obstacles){
+export function rayEnd(from,aim,obstacles){
  let min=0,max=1100;
  for(let i=0;i<11;i++){
   const length=(min+max)/2,end=at(from.x,from.y,aim,length);

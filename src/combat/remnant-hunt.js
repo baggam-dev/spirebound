@@ -4,6 +4,7 @@ import {emitShot} from './patterns.js';
 import {meleeIntersects} from './enemy-melee.js';
 import {REMNANT_NAMES,remnantOwnerKey,remnantOwnsAttack} from '../world/remnant-hunt.js';
 import {addRemnantNoseTrail,resolveRemnantPartAttack,startRemnantPartAttack,tickRemnantPartEffects} from './remnant-part-attacks.js';
+import {updateWholeRemnant} from './remnant-core-attacks.js';
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const aim=(e,p)=>Math.atan2(p.y-e.y,p.x-e.x);
@@ -29,6 +30,9 @@ function resolve(e,a,r,p,bullets,hurt){
 export function updateRemnantHunt(s,r,p,dt,bullets,hurt){
  const d=r.remnantBattle;if(!d||!['hunt','whole','split'].includes(d.stage))return;
  d.flashes=d.flashes.map(a=>({...a,time:Math.max(0,a.time-dt)})).filter(a=>a.time>0);
+ if(d.version===2&&d.stage==='whole'&&(d.coreChain||!d.attacks.length)){
+  updateWholeRemnant(s,r,r.enemies.find(e=>e.part==='core'&&e.hp>0),p,dt,hurt);return;
+ }
  const living=r.enemies.filter(e=>e.remnantHuntVersion===1&&e.hp>0);d.attacks=d.attacks.filter(a=>living.some(e=>remnantOwnsAttack(e,a)));
  if(d.version===2)tickRemnantPartEffects(s,r,p,living,dt,hurt);
  for(const e of living){

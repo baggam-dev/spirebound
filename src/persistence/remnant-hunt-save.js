@@ -1,5 +1,10 @@
 import {REMNANT_PARTS,REMNANT_SUMMON_TIME,remnantEscortTypes,remnantOwnsAttack,remnantPartCount,remnantReachableRooms} from '../world/remnant-hunt.js';
 import {remnantPartAttacks} from '../combat/remnant-part-attacks.js';
+import {coreChains,coreDurations,coreRecovery} from '../combat/remnant-core-attacks.js';
+
+function checkCoreAttack(a,check,number){
+ check(a&&Object.hasOwn(coreDurations,a.kind)&&number(a.x,0,960)&&number(a.y,0,540)&&number(a.aim,-Math.PI,Math.PI));
+}
 export function validateRemnantHunt(s,check,number){
  const rooms=s.floors[7],marked=s.floors.flat().filter(r=>r.remnantSeal||r.remnantPart||r.remnantBattle||r.enemies.some(e=>e.remnantHuntVersion!==undefined));
  if(s.remnantHuntVersion===undefined){check(marked.length===0);return;}
@@ -29,6 +34,18 @@ export function validateRemnantHunt(s,check,number){
   check(Array.isArray(d.attacks)&&d.attacks.length<=2&&Array.isArray(d.flashes)&&d.flashes.length<=5&&d.partClocks&&typeof d.partClocks==='object'&&!Array.isArray(d.partClocks));
   for(const [part,n] of Object.entries(d.partClocks))check((paired?/^[0-7]$/.test(part):[...REMNANT_PARTS,'core'].includes(part))&&number(n,0,3));
   const actors=r.enemies.filter(e=>e.remnantHuntVersion===1);
+  const whole=paired&&d.stage==='whole';
+  for(const e of actors)if(e.remnantWhole!==undefined)check(whole&&e.part==='core'&&e.remnantWhole===true);
+  if(d.lastCoreChain!==undefined)check(whole&&Object.hasOwn(coreChains,d.lastCoreChain));
+  if(d.coreFlash!==undefined){check(whole);checkCoreAttack(d.coreFlash,check,number);check(number(d.coreFlash.time,0,.22));}
+  if(d.coreChain!==undefined){
+   const c=d.coreChain;
+   check(whole&&c&&Object.hasOwn(coreChains,c.chain)&&[0,1].includes(c.step)&&['windup','gap','recover'].includes(c.stage)&&d.attacks.length===0);
+   if(c.stage==='windup'){
+    checkCoreAttack(c.attack,check,number);
+    check(c.attack.kind===coreChains[c.chain][c.step]&&number(c.attack.time,0,coreDurations[c.attack.kind])&&c.time===undefined);
+   }else check(c.step===1&&!c.attack&&number(c.time,0,c.stage==='gap'?.38:coreRecovery[c.chain]));
+  }
   const special=paired&&['hunt','split'].includes(d.stage);
   if(d.partTurns!==undefined)check(special&&d.partTurns&&typeof d.partTurns==='object'&&!Array.isArray(d.partTurns)&&Object.entries(d.partTurns).every(([key,value])=>/^[0-7]$/.test(key)&&[0,1].includes(value)));
   if(d.grab!==undefined)check(special&&d.grab&&actors.some(e=>e.id===d.grab.ownerId&&e.part==='mouth')&&number(d.grab.time,0,.7)&&d.grab.time>0);
