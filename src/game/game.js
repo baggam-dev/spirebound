@@ -114,7 +114,7 @@ import {drawArrowImpact,limitArrowImpacts,drawPrecisionBurst,drawSlashContact} f
 import {deathSummaryMarkup,resultOverviewMarkup,resultBuildMarkup,resultFatalHitMarkup,resultRetryMarkup} from '../ui/ui.js';
 import {essenceInfo} from '../progression/essences.js';
 import {mobilePortrait} from '../ui/mobile-ui.js';
-import {createPractice,practiceBosses,practiceCleared,remnantPracticePhaseMarkup} from './boss-practice.js';
+import {createPractice,practiceBosses,practiceCleared,practicePresetMarkup,remnantPracticePhaseMarkup} from './boss-practice.js';
 import {drawThunder} from '../combat/lightning.js';
 import {applyLevelReward} from '../progression/progression.js';
 import {drawFloorMood,drawRoomStory,escapeStoryMarkup,floorName} from '../rendering/atmosphere.js';
@@ -708,11 +708,35 @@ function mainPanel(){
 }
 
 
-function practiceMenu(){stop('practice');panel('<small>BOSS PRACTICE</small><h2>보스 테스트</h2><p>10레벨 · 메인 3레벨 + 보조 랜덤 7포인트<br>유물 3~5개 · 정수 3~5개 · 물약 3개<br>일반 도전 저장과 기록은 유지됩니다. 테스트는 새로고침 시 종료됩니다.</p><label>보스 <select id="practiceBoss">'+practiceBosses.map(b=>'<option value="'+b.id+'">'+b.name+'</option>').join('')+'</select></label><br><label>메인 기술 <select id="practiceMain">'+mainSkills.map(id=>'<option value="'+id+'">'+skills.find(k=>k.id===id).name+'</option>').join('')+'</select></label><br><button id="rollPractice">빌드 생성</button><button id="practiceBack">입구로</button>');button('rollPractice',()=>practicePreview($('practiceBoss').value,$('practiceMain').value));button('practiceBack',title);}
-function practicePreview(boss,main,phase=boss==='demon'?'whole':undefined){practiceDraft=createPractice(boss,main,undefined,phase);stop('practice');const p=practiceDraft.player;panel('<small>TEST BUILD</small><h2>'+practiceBosses.find(b=>b.id===boss).name+'</h2>'+(boss==='demon'?remnantPracticePhaseMarkup(phase):'')+'<div class="guide"><p>'+skills.filter(k=>p[k.id]).map(k=>k.name+' '+p[k.id]).join(' · ')+'</p><p>분기 · '+evolutionSummary(p)+'</p><p>유물 · '+ownedRelics(p).map(id=>relicInfo(id).name).join(' · ')+'</p><p>정수 · '+Object.entries(p.essenceCounts||{}).map(([id,n])=>essenceInfo(id).name+' ×'+n).join(' · ')+'</p><p>체력 '+p.max+' · 기본 공격력 '+p.damage+'</p></div><button id="launchPractice">전투 시작</button><button id="rerollPractice">빌드 다시 뽑기</button><button id="choosePractice">보스 다시 선택</button>');const selector=$('practicePhase');if(selector)selector.onchange=()=>{phase=selector.value;practiceDraft=createPractice(boss,main,practiceDraft.practice.seed,phase);};button('launchPractice',()=>launchPractice(practiceDraft));button('rerollPractice',()=>practicePreview(boss,main,phase));button('choosePractice',practiceMenu);}
+function practiceMenu(){stop('practice');panel('<small>BOSS PRACTICE</small><h2>보스 테스트</h2><p>10레벨 · 주력 3레벨 + 보조 7포인트<br>유물 3~5개 · 정수 3~5개 · 물약 3개<br>일반 도전 저장과 기록은 유지됩니다. 테스트는 새로고침 시 종료됩니다.</p><label>보스 <select id="practiceBoss">'+practiceBosses.map(b=>'<option value="'+b.id+'">'+b.name+'</option>').join('')+'</select></label><br><label>메인 기술 <select id="practiceMain">'+mainSkills.map(id=>'<option value="'+id+'">'+skills.find(k=>k.id===id).name+'</option>').join('')+'</select></label><br>'+practicePresetMarkup('random')+'<br><button id="rollPractice">빌드 생성</button><button id="practiceBack">입구로</button>');button('rollPractice',()=>practicePreview($('practiceBoss').value,$('practiceMain').value,undefined,$('practicePreset').value));button('practiceBack',title);}
+function practicePreview(boss,main,phase=boss==='demon'?'whole':undefined,preset='random',seed){
+ practiceDraft=createPractice(boss,main,seed,phase,preset);
+ stop('practice');
+ const {player:p,practice:cfg}=practiceDraft;
+ panel('<small>TEST BUILD</small><h2>'+practiceBosses.find(b=>b.id===boss).name+'</h2>'+
+  practicePresetMarkup(preset)+(boss==='demon'?remnantPracticePhaseMarkup(phase):'')+
+  '<p>빌드 유형을 바꾸면 같은 시드의 유물·정수를 유지합니다.</p>'+
+  '<div class="guide"><p>'+skills.filter(k=>p[k.id]).map(k=>k.name+' '+p[k.id]).join(' · ')+
+  '</p><p>분기 · '+evolutionSummary(p)+'</p><p>유물 · '+ownedRelics(p).map(id=>relicInfo(id).name).join(' · ')+
+  '</p><p>정수 · '+Object.entries(p.essenceCounts||{}).map(([id,n])=>essenceInfo(id).name+' ×'+n).join(' · ')+
+  '</p><p>체력 '+p.max+' · 기본 공격력 '+p.damage+'</p></div>'+
+  '<button id="launchPractice">전투 시작</button><button id="rerollPractice">새 시드로 뽑기</button><button id="choosePractice">보스 다시 선택</button>');
+ $('practicePreset').onchange=e=>{
+  practicePreview(boss,main,phase,e.target.value,cfg.seed);
+  $('practicePreset').focus();
+ };
+ const selector=$('practicePhase');
+ if(selector)selector.onchange=()=>{
+  practicePreview(boss,main,selector.value,preset,cfg.seed);
+  $('practicePhase').focus();
+ };
+ button('launchPractice',()=>launchPractice(practiceDraft));
+ button('rerollPractice',()=>practicePreview(boss,main,phase,preset));
+ button('choosePractice',practiceMenu);
+}
 function launchPractice(run){s=run;ensureMetrics(s);resetTransient();enterRoom(s);resume();save();toast('보스 테스트 시작 · ESC로 재도전 가능');}
-function practicePause(){const cfg=s.practice;panel('<h2>보스 테스트 일시정지</h2><p>일반 도전 저장은 유지됩니다.</p><button id="resumePractice">계속 전투</button><button id="retryPractice">같은 빌드 재도전</button><button id="newPractice">새 빌드 뽑기</button><button id="endPractice">입구로</button>');button('resumePractice',resume);button('retryPractice',()=>launchPractice(createPractice(cfg.boss,cfg.main,cfg.seed,cfg.phase)));button('newPractice',()=>practicePreview(cfg.boss,cfg.main,cfg.phase));button('endPractice',title);}
-function practiceResult(){stop('result');const cfg=s.practice;panel('<small>BOSS PRACTICE</small><h2>'+ (s.status==='won'?'보스 격파!':'테스트 종료')+'</h2><p>'+timeString(s.elapsed)+' · 받은 피해 '+(s.metrics?.damageTaken||0)+'하트</p>'+(s.status==='dead'?deathSummaryMarkup(s):'')+'<button id="retryPractice">같은 빌드 재도전</button><button id="newPractice">새 빌드 뽑기</button><button id="choosePractice">보스 다시 선택</button><button id="endPractice">입구로</button>');button('retryPractice',()=>launchPractice(createPractice(cfg.boss,cfg.main,cfg.seed,cfg.phase)));button('newPractice',()=>practicePreview(cfg.boss,cfg.main,cfg.phase));button('choosePractice',practiceMenu);button('endPractice',title);}
+function practicePause(){const cfg=s.practice;panel('<h2>보스 테스트 일시정지</h2><p>일반 도전 저장은 유지됩니다.</p><button id="resumePractice">계속 전투</button><button id="retryPractice">같은 빌드 재도전</button><button id="newPractice">빌드 바꾸기</button><button id="endPractice">입구로</button>');button('resumePractice',resume);button('retryPractice',()=>launchPractice(createPractice(cfg.boss,cfg.main,cfg.seed,cfg.phase,cfg.preset)));button('newPractice',()=>practicePreview(cfg.boss,cfg.main,cfg.phase,cfg.preset,cfg.seed));button('endPractice',title);}
+function practiceResult(){stop('result');const cfg=s.practice;panel('<small>BOSS PRACTICE</small><h2>'+ (s.status==='won'?'보스 격파!':'테스트 종료')+'</h2><p>'+timeString(s.elapsed)+' · 받은 피해 '+(s.metrics?.damageTaken||0)+'하트</p>'+(s.status==='dead'?deathSummaryMarkup(s):'')+'<button id="retryPractice">같은 빌드 재도전</button><button id="newPractice">빌드 바꾸기</button><button id="choosePractice">보스 다시 선택</button><button id="endPractice">입구로</button>');button('retryPractice',()=>launchPractice(createPractice(cfg.boss,cfg.main,cfg.seed,cfg.phase,cfg.preset)));button('newPractice',()=>practicePreview(cfg.boss,cfg.main,cfg.phase,cfg.preset,cfg.seed));button('choosePractice',practiceMenu);button('endPractice',title);}
 
 function supplyPanel(){
  const ids=ownedRelics(s.player).filter(id=>id!=='windSeal');
