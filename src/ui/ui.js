@@ -9,6 +9,8 @@ import {eliteNames} from '../combat/elites.js';
 import {evolutionSummary} from '../progression/evolutions.js';
 import {safeHistory,RELEASE} from '../persistence/storage.js';
 import {timeString} from '../game/engine.js';
+import {finalEscapeDuration,finalEscapeRequired} from '../world/final-escape.js';
+import {SHADOW_WAVE_TIMES} from '../world/shadow-escape.js';
 import {skills} from '../progression/progression.js';
 export function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
 export function historyMarkup(storage){
@@ -29,8 +31,22 @@ export function deathSummaryMarkup(s){
 
 export function resultOverviewMarkup(s,scene=''){
  const won=s.status==='won';
- const stats=[['도전 시간',timeString(s.elapsed)],['도달 층',`${s.floor+1}/${s.floors.length}층`],['성장',`LV ${s.player.level}`],['처치',`${s.kills}체`]];
- return `<div class="result-head"><div class="result-head-copy"><small>${won?'THE WAY HOME':'THE SPIRE REMEMBERS'}</small><h2>${won?'탑에서 탈출했습니다':'도전이 끝났습니다'}</h2><p>${won?escapeHtml(returnResultText(s)):'이번 원정은 끝났지만 기록은 남았습니다.'}</p>${returnEpilogueMarkup(s)}</div>${scene?`<div class="result-scene">${scene}</div>`:''}</div><div class="result-metrics">${stats.map(([label,value])=>`<div><span>${label}</span><strong>${value}</strong></div>`).join('')}</div>`;
+ const highest=s.key?s.floors.length:Math.max(s.floor+1,s.floors.findLastIndex(rooms=>rooms.some(r=>r.seen))+1);
+ const stats=[['도전 시간',timeString(s.elapsed)],['최고 도달 층',`${highest}/${s.floors.length}층`],['성장',`LV ${s.player.level}`],['처치',`${s.kills}체`]];
+ const exit=s.floors[0]?.find(r=>r.type==='exit');
+ const seal=exit?.finalEscape;
+ const steps=[['탈출 열쇠',s.key?'획득':'미획득',s.key]];
+ if(finalEscapeRequired(s)){
+  let detail='미도달';
+  if(seal?.ready)detail='개방';
+  else if(seal){
+   const seconds=Math.max(0,Math.ceil(finalEscapeDuration(seal)-seal.elapsed));
+   detail=seal.shadowVersion===1?`그림자 ${seal.wave}/${SHADOW_WAVE_TIMES.length} · ${seconds}초 남음`:`개문까지 ${seconds}초 남음`;
+  }else if(s.key&&exit?.seen&&s.floor===0&&s.floors[0][s.room]===exit)detail='봉인 앞 도달';
+  steps.push(['마지막 봉인',detail,seal?.ready]);
+ }
+ steps.push(['탑 탈출',won?'성공':s.key?`${s.floor+1}층에서 종료`:'미도달',won]);
+ return `<div class="result-head"><div class="result-head-copy"><small>${won?'THE WAY HOME':'THE SPIRE REMEMBERS'}</small><h2>${won?'탑에서 탈출했습니다':'도전이 끝났습니다'}</h2><p>${won?escapeHtml(returnResultText(s)):'이번 원정은 끝났지만 기록은 남았습니다.'}</p>${returnEpilogueMarkup(s)}</div>${scene?`<div class="result-scene">${scene}</div>`:''}</div><div class="result-metrics">${stats.map(([label,value])=>`<div><span>${label}</span><strong>${value}</strong></div>`).join('')}</div><ul class="result-journey" aria-label="원정 진행도">${steps.map(([label,value,done])=>`<li${done?' class="result-journey-done"':''}><span>${label}</span><strong>${value}</strong></li>`).join('')}</ul>`;
 }
 
 export function resultBuildMarkup(s){

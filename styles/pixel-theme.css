@@ -96,6 +96,11 @@ body:has(.title-art) header{display:none!important}
 .result-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:15px 0}
 .result-metrics>div{min-width:0;padding:10px 8px;border:1px solid #8e9c874a;background:#16252a}
 .result-metrics span,.result-metrics strong{display:block}.result-metrics span{color:#a6b9aa;font-size:10px}.result-metrics strong{color:#f0e3c2;font-size:16px;margin-top:4px;font-variant-numeric:tabular-nums}
+.result-journey{display:flex;flex-wrap:wrap;gap:5px;list-style:none;padding:0;margin:7px 0 10px}
+.result-journey li{flex:1 1 110px;min-width:0;padding:5px 8px;border-left:2px solid #766c76;background:#1b252a}
+.result-journey li.result-journey-done{border-left-color:#a3c294}
+.result-journey span,.result-journey strong{display:block;font-size:11px;line-height:1.4}
+.result-journey span{color:#b0bcb7}.result-journey strong{color:#e9d6bd}.result-journey-done strong{color:#cde1b6}
 .result-screen .ranking-summary{text-align:left;margin:12px 0;padding:14px 16px;background:#182222;border-color:#c5aa6d88}
 .result-screen .ranking-summary h3{font-size:17px;margin-bottom:6px}.result-screen .ranking-summary p{font-size:11px;line-height:1.5;margin:5px 0}.result-screen .ranking-summary small{font-size:9px;letter-spacing:0;line-height:1.5}
 .result-screen .result-rank{display:block;width:100%;margin:0 0 14px!important}
