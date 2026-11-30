@@ -7,7 +7,7 @@ const atlas=bossAtlas('sealed-remnant-parts-v1.png',[[110,84],[100,84],[120,76],
 const wholeAtlas=bossAtlas('sealed-remnant-whole-v2.png',[[145,146],[145,144],[145,148],[145,145],[145,148],[145,116]]);
 const fragmentAtlas=bossAtlas('sealed-remnant-fragments-v2.png',[[108,84],[99,84],[105,76],[92,73],[111,76],[99,83]]);
 export const remnantSpriteReady=Promise.all([atlas.ready,wholeAtlas.ready,fragmentAtlas.ready]).then(()=>true);
-export const remnantSpriteState=atlas.state;
+export const remnantSpriteState=()=>({...atlas.state(),wholeReady:wholeAtlas.state().ready,fragmentsReady:fragmentAtlas.state().ready});
 const parts=['hand','foot','eye','nose','mouth','core'];
 const wholePoses={coreStomp:1,coreGaze:2,coreDraw:3,corePulse:3,coreFistLeft:4,coreFistRight:4};
 

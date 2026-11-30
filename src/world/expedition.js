@@ -65,4 +65,10 @@ export function recordHit(s,source,amount,blocked,attacker){
  if(amount){s.lastHit=hit;const totals=s.metrics.floorDamage??=Array(s.floors.length).fill(0);totals[s.floor]=(totals[s.floor]||0)+amount;}
 }
 
-export function enemyTip(s,key){return key==='demon'&&s&&s.remnantHuntVersion!==1?'손·발, 눈·코·입, 벽 너머 본체의 세 단계를 차례로 무너뜨리세요. 본체의 좌우 팔 휘두르기 범위 밖으로 피하세요.':enemyGuide[key]?.tip||'';}
+export function enemyTip(s,key){
+ if(key==='demon'&&s){
+  if(s.floors?.[7]?.some(r=>r.remnantSeal?.version===2))return '석제 인장을 풀고 다섯 조각으로 봉인문을 여세요. 완전체 격파 뒤 여덟 부위가 깨어납니다.';
+  if(s.remnantHuntVersion!==1)return '손·발, 눈·코·입, 벽 너머 본체의 세 단계를 차례로 무너뜨리세요. 본체의 좌우 팔 휘두르기 범위 밖으로 피하세요.';
+ }
+ return enemyGuide[key]?.tip||'';
+}
