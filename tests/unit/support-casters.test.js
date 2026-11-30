@@ -16,6 +16,17 @@ function combat(type='ossuarySummoner'){
  const e={id:0,type,x:500,y:270,hp:200,max:200,cd:99,supportClock:0,supportSummons:0,supportHeals:0,tier:2},p={x:150,y:270};
  const ally={id:1,type:'chaser',x:620,y:270,hp:20,max:100,cd:99},other={id:2,type:'chaser',x:650,y:380,hp:100,max:100,cd:99};return {e,p,ally,other,r:{enemies:[e,ally,other],obstacles:[]}};
 }
+test('a ready cantor moves toward an injured ally before beginning an in-range heal',()=>{
+ const {e,p,r,ally}=combat('choirCantor');
+ ally.x=e.x+240;
+ const start=e.x;
+ updateSupportCaster(e,p,r,.1,[]);
+ assert.ok(e.x>start);
+ assert.equal(e.attackPhase,undefined);
+ for(let i=0;i<10&&e.attackPhase!=='supportCast';i++)updateSupportCaster(e,p,r,.1,[]);
+ assert.equal(e.supportTarget,ally.id);
+ assert.equal(e.attackPhase,'supportCast');
+});
 function finish(e,p,r){updateSupportCaster(e,p,r,e.type==='ossuarySummoner'?SUPPORT.cast:SUPPORT.healCast,[]);}
 function active(type='ossuarySummoner'){
  const s=newRun(47);let found;s.floors.forEach((f,floor)=>f.forEach((r,index)=>{if(!found&&r.supportEncounter?.ascent)found={r,floor,index};}));assert.ok(found,'seed contains a support plan');

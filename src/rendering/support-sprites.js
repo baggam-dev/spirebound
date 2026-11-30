@@ -38,7 +38,22 @@ export function drawSupportEffects(c,e,room,reduced=false){
  const glyph=(x,y,color)=>{c.strokeStyle=color;c.beginPath();c.ellipse(x,y,18,8,0,0,Math.PI*2);c.moveTo(x-5,y);c.lineTo(x,y-5);c.lineTo(x+5,y);c.lineTo(x,y+5);c.closePath();c.stroke();};
  if(e.attackPhase==='supportCast'){
   if(e.type==='ossuarySummoner'&&e.supportSpawn){glyph(e.supportSpawn.x,e.supportSpawn.y,'#c3a8dc');c.strokeStyle='#bca2cf';c.setLineDash([3,5]);c.beginPath();c.moveTo(e.x,e.y-24);c.lineTo(e.supportSpawn.x,e.supportSpawn.y);strokeWarning(c);}
-  if(e.type==='choirCantor'){const target=room.enemies.find(n=>n.id===e.supportTarget);if(validSupportHeal(e,target,room)){c.strokeStyle='#b7d4ad';c.beginPath();c.moveTo(e.x,e.y-27);c.lineTo(target.x,target.y-15);c.stroke();glyph(target.x,target.y,'#b7d4ad');}}
+  if(e.type==='choirCantor'){
+   const target=room.enemies.find(n=>n.id===e.supportTarget);
+   if(validSupportHeal(e,target,room)){
+    const progress=Math.max(0,Math.min(1,1-e.attackTime/SUPPORT.healCast));
+    const x=e.x,y=e.y-27,endY=target.y-15;
+    c.strokeStyle='#8fbe97aa';c.beginPath();c.moveTo(x,y);c.lineTo(target.x,endY);c.stroke();
+    if(!reduced){
+     c.fillStyle='#dcf7c8';
+     c.fillRect(Math.round(x+(target.x-x)*progress)-1,Math.round(y+(endY-y)*progress)-1,3,3);
+    }
+    glyph(target.x,target.y,'#b7d4ad');
+    c.fillStyle='#11231ddd';c.fillRect(x-21,e.y-68,42,4);
+    c.fillStyle='#aee3ad';c.fillRect(x-20,e.y-67,40*progress,2);
+    c.font='10px Galmuri, monospace';c.textAlign='center';c.fillText('회복 시전',x,e.y-71);
+   }
+  }
  }else if(e.attackPhase==='supportBolt'){c.strokeStyle='#dfb0b8';c.setLineDash([4,4]);c.beginPath();c.moveTo(e.x,e.y);c.lineTo(e.x+Math.cos(e.aim)*120,e.y+Math.sin(e.aim)*120);strokeWarning(c);}
  else if(e.attackPhase==='minionWarning'){c.strokeStyle='#e8b8b0';c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,48,e.aim-.9,e.aim+.9);c.closePath();c.stroke();}
  else if(e.attackPhase==='minionStrike')drawGroundContact(c,{x:e.x+Math.cos(e.aim)*35,y:e.y+Math.sin(e.aim)*35,age:.18-e.attackTime,reduced});
