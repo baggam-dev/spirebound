@@ -16,8 +16,8 @@ export function remnantObjective(s,r){
  const stage=r.remnantBattle?.stage;
  if(stage==='sealed')return '석제 인장을 풀어 수호체를 깨우세요';
  if(stage==='summoning')return '봉인 해제 · 수호체 출현';
- if(stage==='whole')return '1/2 · 봉인의 잔해 완전체 처치';
- if(stage==='split')return r.remnantBattle.splitReveal?'2/2 · 분리된 부위가 깨어납니다':'2/2 · 분리된 부위 '+r.enemies.filter(e=>e.remnantHuntVersion===1&&e.hp>0).length+'체 남음';
+ if(stage==='whole')return r.remnantBattle.version===2?'양손 협공 뒤 열린 인장을 노리세요':'봉인의 잔해 완전체 처치';
+ if(stage==='split')return r.remnantBattle.splitReveal?'분리된 부위가 깨어납니다':'분리된 부위 '+r.enemies.filter(e=>e.remnantHuntVersion===1&&e.hp>0).length+'체 남음';
  if(seal.defeated.length===REMNANT_PARTS.length)return r.remnantSeal?'봉인의 잔해에 도전하세요':'봉인 해제 · 큰 봉인문으로';
  if(stage==='hunt')return '수호체 처치 · '+seal.defeated.length+'/5';
  return '봉인조각 수집 · '+seal.defeated.length+'/5';
