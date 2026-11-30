@@ -2,6 +2,22 @@
 export const SETTINGS_KEY='spirebound.settings.v1';
 export const DEFAULT_SETTINGS=Object.freeze({muted:false,volume:.5,reducedEffects:false});
 const CUES={
+ remnantSeal:{gap:.7,bus:'combat',priority:3,notes:[[0,147,.19,'triangle',.019,102],[.06,440,.24,'sine',.011,330],[.13,660,.15,'sine',.006]]},
+ remnantWake:{gap:.6,bus:'combat',priority:4,notes:[[0,68,.24,'triangle',.029,42],[.032,378,.11,'triangle',.012,260],[.082,760,.12,'sine',.008,520]]},
+ remnantSplit:{gap:.85,bus:'alert',priority:5,duck:.24,notes:[[0,79,.29,'triangle',.035,36],[.018,620,.085,'sawtooth',.006,205],[.06,413,.26,'sine',.014,304],[.17,813,.19,'triangle',.008,540]]},
+ remnantFistReady:{gap:.16,bus:'combat',group:'remnant-aim',priority:2,notes:[[0,230,.085,'triangle',.015,110],[.07,455,.044,'square',.004,255]]},
+ remnantFistHit:{gap:.15,bus:'combat',group:'remnant-hit',priority:4,notes:[[0,89,.16,'triangle',.031,42],[.01,490,.08,'sawtooth',.007,120]]},
+ remnantFootReady:{gap:.16,bus:'combat',group:'remnant-aim',priority:2,notes:[[0,76,.24,'sine',.023,125],[.055,230,.13,'triangle',.006,120]]},
+ remnantFootHit:{gap:.15,bus:'combat',group:'remnant-hit',priority:5,notes:[[0,63,.25,'triangle',.043,35],[.004,350,.115,'sawtooth',.007,95],[.045,120,.12,'sine',.015,58]]},
+ remnantEyeReady:{gap:.19,bus:'combat',group:'remnant-aim',priority:3,notes:[[0,480,.23,'sine',.014,1200],[.043,720,.19,'triangle',.007,1480]]},
+ remnantEyeHit:{gap:.18,bus:'combat',group:'remnant-hit',priority:4,notes:[[0,1040,.12,'triangle',.013,310],[.01,440,.17,'sawtooth',.008,150],[.03,1680,.065,'sine',.006,640]]},
+ remnantNoseReady:{gap:.17,bus:'combat',group:'remnant-aim',priority:2,notes:[[0,190,.16,'triangle',.014,360],[.045,280,.08,'sine',.009,480]]},
+ remnantNoseHit:{gap:.15,bus:'combat',group:'remnant-hit',priority:3,notes:[[0,820,.095,'triangle',.014,420],[.032,590,.115,'triangle',.01,250]]},
+ remnantRicochet:{gap:.08,bus:'combat',priority:2,notes:[[0,1260,.08,'triangle',.009,540],[.006,620,.05,'sine',.005,330]]},
+ remnantJawReady:{gap:.17,bus:'combat',group:'remnant-aim',priority:3,notes:[[0,153,.14,'triangle',.017,81],[.063,320,.096,'sawtooth',.006,135]]},
+ remnantJawHit:{gap:.16,bus:'combat',group:'remnant-hit',priority:4,notes:[[0,123,.17,'triangle',.025,51],[.006,600,.054,'square',.004,130],[.07,90,.11,'sine',.01,45]]},
+ remnantChew:{gap:.3,bus:'combat',priority:5,notes:[[0,700,.038,'square',.005,180],[.087,590,.045,'square',.005,140],[.18,156,.18,'triangle',.023,59]]},
+ remnantExpose:{gap:.6,bus:'combat',priority:4,notes:[[0,297,.2,'sine',.014],[.04,445,.25,'triangle',.008],[.09,593,.23,'sine',.007]]},
  bossImpact:{gap:.5,bus:'world',priority:5,duck:.22,notes:[[0,78,.18,'triangle',.025,38],[.004,960,.04,'square',.004,260]]},
  bossBreak:{gap:.5,bus:'world',priority:4,notes:[[0,140,.16,'triangle',.018,50],[.025,900,.045,'square',.004,280]]},
  bossRelease:{gap:.6,bus:'world',priority:4,notes:[[0,196,.18,'sine',.012],[.06,392,.22,'sine',.011],[.11,587,.25,'triangle',.006]]},

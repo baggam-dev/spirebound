@@ -32,7 +32,7 @@ function hitCoreAttack(e,p,r,a,hurt){
  if(a.kind.startsWith('coreFist')&&range<176&&delta<.58)hurt(18,'봉인의 잔해 쌍권 내려치기','bruteJump',e);
 }
 
-export function updateWholeRemnant(s,r,e,p,dt,hurt){
+export function updateWholeRemnant(s,r,e,p,dt,hurt,events){
  const battle=r.remnantBattle;
  if(battle.coreFlash&&(battle.coreFlash.time-=dt)<=0)delete battle.coreFlash;
  if(!e)return;
@@ -55,11 +55,12 @@ export function updateWholeRemnant(s,r,e,p,dt,hurt){
   const preferred=length(e,p)>205?['fracture','fists','inhale']:battle.turn%2?['inhale','fists','fracture']:['fists','inhale','fracture'];
   const chain=preferred.find(kind=>kind!==battle.lastCoreChain);
   battle.coreChain={chain,step:0,stage:'windup',attack:prepare(e,p,chain,0)};
+  events?.push('remnantReady:'+battle.coreChain.attack.kind);
   battle.turn++;return;
  }
  if(state.stage==='gap'){
   state.time=Math.max(0,state.time-elapsed);
-  if(state.time===0){state.stage='windup';state.attack=prepare(e,p,state.chain,state.step);delete state.time;}
+  if(state.time===0){state.stage='windup';state.attack=prepare(e,p,state.chain,state.step);delete state.time;events?.push('remnantReady:'+state.attack.kind);}
   return;
  }
  const a=state.attack;
@@ -70,11 +71,12 @@ export function updateWholeRemnant(s,r,e,p,dt,hurt){
  a.time=Math.max(0,a.time-elapsed);
  if(a.time>0)return;
  hitCoreAttack(e,p,r,a,hurt);
+ if(a.kind!=='coreDraw')events?.push('remnantHit:'+a.kind);
  battle.coreFlash={...a,time:.22};
  delete state.attack;
  if(state.step===0){state.step=1;state.stage='gap';state.time=state.chain==='inhale'?.38:.26;}
  else{
   state.stage='recover';state.time=coreRecovery[state.chain];
-  if(state.chain==='fists')e.opening=state.time;
+  if(state.chain==='fists'){e.opening=state.time;events?.push('remnantExpose');}
  }
 }

@@ -5,6 +5,23 @@ export function combatHitCue(effects=[],slashContact=false){
  if(slashContact||effects.some(f=>f.slash))return 'slashHit';
  return effects.some(f=>f.arrowImpact||f.hitElement)?'hit':null;
 }
+const remnantAttacks={
+ fistDash:'Fist',fingerFan:'Fist',footStamp:'Foot',footSweep:'Foot',eyeTriple:'Eye',eyeBlink:'Eye',
+ noseRicochet:'Nose',mouthBite:'Jaw',mouthAura:'Jaw',coreStomp:'Foot',coreGaze:'Eye',
+ coreDraw:'Nose',corePulse:'Jaw',coreFistLeft:'Fist',coreFistRight:'Fist'
+};
+function playRemnantCues(sound,room,events){
+ if(room.remnantBattle?.version!==2)return;
+ for(const event of events){
+  if(event==='remnantAwaken')sound.play('remnantWake');
+  else if(event==='remnantSplit')sound.play('remnantSplit');
+  else if(event==='remnantExpose'||event==='remnantChew'||event==='remnantRicochet')sound.play(event);
+  else if(event.startsWith('remnantReady:')||event.startsWith('remnantHit:')){
+   const [phase,kind]=event.split(':'),family=remnantAttacks[kind];
+   if(family)sound.play('remnant'+family+(phase==='remnantReady'?'Ready':'Hit'));
+  }
+ }
+}
 export function createCombatAudio(sound){
  let run=null,room=null,rain=null,turrets=new Map(),roll=null;
  const observeRain=z=>z?{ref:z,pulses:z.pulses,fallFor:z.elapsed>=z.pulses*.3-.18?z.pulses:-1}:null;
@@ -26,6 +43,7 @@ export function createCombatAudio(sound){
   },
   update(nextRun,nextRoom,effects=[],events=[]){
    if(!nextRun||!nextRoom){reset();return;}if(!attach(nextRun,nextRoom))return;
+   playRemnantCues(sound,room,events);
    const q=run.roll||roll?.ref,oldHits=roll&&q===roll.ref?roll.hits:0,slash=q?.kind==='slash'&&(q.hit?.length||0)>oldHits;
    roll=run.roll?{ref:run.roll,hits:run.roll.hit?.length||0}:null;
    const hit=combatHitCue(effects,slash);if(hit)sound.play(hit);

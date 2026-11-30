@@ -27,11 +27,11 @@ function resolve(e,a,r,p,bullets,hurt){
  if(a.kind==='fan')for(const offset of e.part==='mouth'?[-.48,-.24,0,.24,.48]:[-.36,-.18,0,.18,.36])shoot(e,a.aim+offset,bullets);
  if(a.kind==='nova')for(let i=1;i<16;i++)shoot(e,a.aim+i*Math.PI/8,bullets,210);
 }
-export function updateRemnantHunt(s,r,p,dt,bullets,hurt){
+export function updateRemnantHunt(s,r,p,dt,bullets,hurt,events){
  const d=r.remnantBattle;if(!d||!['hunt','whole','split'].includes(d.stage))return;
  d.flashes=d.flashes.map(a=>({...a,time:Math.max(0,a.time-dt)})).filter(a=>a.time>0);
  if(d.version===2&&d.stage==='whole'&&(d.coreChain||!d.attacks.length)){
-  updateWholeRemnant(s,r,r.enemies.find(e=>e.part==='core'&&e.hp>0),p,dt,hurt);return;
+  updateWholeRemnant(s,r,r.enemies.find(e=>e.part==='core'&&e.hp>0),p,dt,hurt,events);return;
  }
  const living=r.enemies.filter(e=>e.remnantHuntVersion===1&&e.hp>0);d.attacks=d.attacks.filter(a=>living.some(e=>remnantOwnsAttack(e,a)));
  if(d.version===2)tickRemnantPartEffects(s,r,p,living,dt,hurt);
@@ -53,7 +53,11 @@ export function updateRemnantHunt(s,r,p,dt,bullets,hurt){
   a.time=Math.max(0,a.time-dt*frostAttackRate(e));
   if(a.kind==='eyeBlink'&&a.time<=a.duration*.62){e.x=a.tx;e.y=a.ty;}
   if(a.time>0)continue;
-  if(d.version===2&&e.part!=='core')resolveRemnantPartAttack(s,e,a,r,p,bullets,hurt);
+  if(d.version===2&&e.part!=='core'){
+   const grabbed=!!d.grab;
+   resolveRemnantPartAttack(s,e,a,r,p,bullets,hurt);
+   events?.push(!grabbed&&d.grab?'remnantChew':'remnantHit:'+a.kind);
+  }
   else resolve(e,a,r,p,bullets,hurt);
   d.flashes.push({...a,time:.22});d.attacks=d.attacks.filter(other=>other!==a);
   d.partClocks[remnantOwnerKey(d,e)]=e.part==='core'?1.1:d.version===2?1.25:1.8;
@@ -68,6 +72,7 @@ export function updateRemnantHunt(s,r,p,dt,bullets,hurt){
   }else attack=startRemnantAttack(e,p,d.turn++);
   if(d.version===2)attack.ownerId=e.id;
   d.attacks.push(attack);
+  if(d.version===2&&e.part!=='core')events?.push('remnantReady:'+attack.kind);
  }
  d.flashes=d.flashes.slice(-5);
 }

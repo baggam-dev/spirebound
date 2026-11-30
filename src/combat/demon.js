@@ -109,8 +109,8 @@ function resolve(s,r,p,bullets,hurt){
  d.attack=null;d.attackClock=d.phase===3?1.2:d.phase===2?1.45:1.35;d.recovery=owner.part==='core'?CORE_MOTION.duration:d.force?.time||.4;
 }
 function updateCoreFlashes(r,dt){const d=r.demon,e=living(r,'core');for(const key of ['sweepFlash','coreFlash']){const f=d[key];if(!f)continue;if(!e){d[key]=null;continue;}if(!(e.frozen>0))f.time=Math.max(0,f.time-dt*frostAttackRate(e));if(!f.time)d[key]=null;else d.recovery=Math.max(d.recovery,f.time);}}
-export function updateDemon(s,r,p,dt,bullets,hurt){
- if(r.remnantBattle){updateRemnantHunt(s,r,p,dt,bullets,hurt);return;}
+export function updateDemon(s,r,p,dt,bullets,hurt,events){
+ if(r.remnantBattle){updateRemnantHunt(s,r,p,dt,bullets,hurt,events);return;}
  const d=r.demon;if(!d)return;if(d.remnantVersion===1){const base=hurt;hurt=(damage,source)=>base(damage*2/3,source?.replaceAll('대악마','봉인 잔해'));}if(!r.enemies.some(e=>e.variant==='demon'&&e.hp>0)){d.sweepFlash=null;d.coreFlash=null;if(d.pressureVersion===1&&d.phase===3)clearDemonSpecials(r);return;}if(d.pressureVersion===1){updatePressureDemon(s,r,p,dt,bullets,hurt);return;}updateCoreFlashes(r,dt);
  d.footPressureClock=Math.max(0,(d.footPressureClock??3.8)-dt);
  for(const t of d.trails)t.time=Math.max(0,t.time-dt);d.trails=d.trails.filter(t=>t.time>0);trailHit(d,p,hurt);

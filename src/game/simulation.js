@@ -127,7 +127,7 @@ export function stepRun(s,dt,input={x:0,y:0}){
  updateHazards(r,dt,p,raw=>hurt(raw,raw>=12?'독성 군체 독':'꽃봉우리 독'));
  tickRemnantSplitReveal(r,dt);
  if(tickRemnantAltar(r,dt)){observeRoom(s,r);events.push('remnantAwaken');}
- if(s.entryGrace<=0)updateDemon(s,r,p,dt,s.projectiles,hurt);
+ if(s.entryGrace<=0)updateDemon(s,r,p,dt,s.projectiles,hurt,events);
  const target=r.enemies.filter(e=>e.hp>0&&!enemyAirborne(e)&&!segmentBlocked(p,e,r.obstacles,3)).sort((a,b)=>distance(a,p)-distance(b,p))[0];
  tickSpectralBlade(s,r,dt,effects);cleanupKingSkeletons(r,s.projectiles);
  if(target&&target.hp>0&&s.attack<=0&&!rolling&&!(p.actionStun>0)){fireArrow(s,target);events.push('shot');}
@@ -168,7 +168,7 @@ export function stepRun(s,dt,input={x:0,y:0}){
  for(const b of s.projectiles){
   if(b.life<=0)continue;
   if(b.skeletonShot&&!r.enemies.some(e=>e.variant==='king'&&e.id===b.skeletonOwner&&e.hp>0&&e.shadowBoss!==1)){b.life=0;continue;}
-  if(b.ricochet){const bounces=b.bounces,hit=advanceRicochet(b,dt,r.obstacles,p);if(b.source==='봉인 코가면 반사탄'&&b.bounces<bounces)effects.push({groundBurst:true,hostileBurst:true,x:b.x,y:b.y,r:28,t:.24,duration:.24,color:'#7ed4ae'});if(hit)hurt(9,b.source||'반사탄',null,{x:p.x-b.vx,y:p.y-b.vy});if(p.hp<=0)break;continue;}
+  if(b.ricochet){const bounces=b.bounces,hit=advanceRicochet(b,dt,r.obstacles,p);if(b.source==='봉인 코가면 반사탄'&&b.bounces<bounces){events.push('remnantRicochet');effects.push({groundBurst:true,hostileBurst:true,x:b.x,y:b.y,r:28,t:.24,duration:.24,color:'#7ed4ae'});}if(hit)hurt(9,b.source||'반사탄',null,{x:p.x-b.vx,y:p.y-b.vy});if(p.hp<=0)break;continue;}
   let travelDt=dt;if(b.delay>0){travelDt=Math.max(0,dt-b.delay);b.delay=Math.max(0,b.delay-dt);if(b.delay>0)continue;if(!b.enemy)events.push(b.turretShot?'crossbowRepeat':'repeatShot');if(b.turretShot){const w=b.weapon||p;effects.push({turretMuzzle:true,x:b.x,y:b.y,angle:Math.atan2(b.vy,b.vx),color:w.fire?'#efaa78':w.frost?'#a9deee':w.poison?'#b4d68b':w.chain?'#cdb6ed':'#e4cf9d',t:.09,duration:.09});}if(!b.turretShot){b.x=p.x;b.y=p.y;}}if(!b.enemy)steerArrow(b,r.enemies,r.obstacles,travelDt,segmentBlocked);
   if(b.demonCurve){const turn=b.demonCurve*travelDt,c=Math.cos(turn),sin=Math.sin(turn),vx=b.vx;b.vx=vx*c-b.vy*sin;b.vy=vx*sin+b.vy*c;}
   const next={x:b.x+b.vx*travelDt,y:b.y+b.vy*travelDt};b.life-=travelDt;
