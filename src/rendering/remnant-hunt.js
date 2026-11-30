@@ -6,7 +6,7 @@ import {drawRemnantCoreEffects} from './remnant-core-effects.js';
 import {drawRemnantSplitReveal} from './remnant-split-reveal.js';
 export function remnantBattleTitle(r){return r.remnantBattle?.stage==='whole'?'봉인의 잔해 · 1/2 완전체':r.remnantBattle?.stage==='split'?'봉인의 잔해 · 2/2 분리전':'봉인조각 수호체 · '+(REMNANT_NAMES[r.remnantPart]||'');}
 export function remnantObjective(s,r){
- if(s.floor!==7||s.key||s.practice)return '';
+ if(s.floor!==7||s.key||s.practice&&!s.practice.phase)return '';
  const seal=remnantSeal(s);
  if(!seal||s.floors[7].some(room=>room.remnantSeal&&room.used))return '';
  const stage=r.remnantBattle?.stage;

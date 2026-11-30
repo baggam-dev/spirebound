@@ -86,6 +86,21 @@ export function challengeRemnant(s,r){
  if(!r.remnantSeal||!canEnterRemnantRoom(s,s.room)||!r.demonPending||r.used||r.enemies.length)return false;
  r.demonPending=false;r.remnantBattle=remnantBattle('whole',r.remnantSeal.version);r.enemies=[remnantActor('core',0,'whole')];r.nextEnemyId=1;r.bossTotalHp=4200;s.entryGrace=1;return true;
 }
+function beginRemnantSplit(s,r,version,core){
+ r.remnantBattle=remnantBattle('split',version);
+ if(version===2){
+  const positions=[[[270,180],[690,180]],[[300,350],[660,350]],[[180,260],[780,260]],[[480,125]],[[480,405]]];
+  r.enemies=[];REMNANT_PARTS.forEach((part,i)=>r.enemies.push(...pairedPart(part,'split',positions[i],r.enemies.length)));
+  if(core)r.remnantBattle.splitReveal={x:core.x,y:core.y,time:REMNANT_SPLIT_REVEAL_TIME};
+ }else r.enemies=REMNANT_PARTS.map((part,id)=>remnantActor(part,id,'split',...[[270,180],[690,180],[480,120],[300,370],[660,370]][id]));
+ r.nextEnemyId=r.enemies.length;r.bossTotalHp=r.enemies.reduce((n,e)=>n+e.max,0);s.projectiles=[];r.hazards=[];r.blasts=[];s.entryGrace=1;
+}
+export function prepareRemnantSplitPractice(s,r){
+ if(s.practice?.boss!=='demon'||r.remnantBattle?.stage!=='whole'||r.remnantBattle.version!==2)return false;
+ beginRemnantSplit(s,r,2);
+ s.player.x=750;s.player.y=440;
+ return true;
+}
 // Called after deaths are removed and before any generic boss completion/reward code.
 export function advanceRemnantHunt(s,r,defeated){
  const battle=r.remnantBattle,version=battle?.version;
@@ -102,14 +117,8 @@ export function advanceRemnantHunt(s,r,defeated){
   r.remnantBattle=remnantBattle('done',version);r.used=true;return 'remnantFragment';
  }
  if(r.remnantBattle.stage==='whole'){
-  r.remnantBattle=remnantBattle('split',version);
-  if(version===2){
-   const positions=[[[270,180],[690,180]],[[300,350],[660,350]],[[180,260],[780,260]],[[480,125]],[[480,405]]];
-   r.enemies=[];REMNANT_PARTS.forEach((part,i)=>r.enemies.push(...pairedPart(part,'split',positions[i],r.enemies.length)));
-   const core=defeated.find(e=>e.part==='core');
-   if(core)r.remnantBattle.splitReveal={x:core.x,y:core.y,time:REMNANT_SPLIT_REVEAL_TIME};
-  }else r.enemies=REMNANT_PARTS.map((part,id)=>remnantActor(part,id,'split',...[[270,180],[690,180],[480,120],[300,370],[660,370]][id]));
-  r.nextEnemyId=r.enemies.length;r.bossTotalHp=r.enemies.reduce((n,e)=>n+e.max,0);s.projectiles=[];r.hazards=[];r.blasts=[];s.entryGrace=1;return 'remnantSplit';
+  beginRemnantSplit(s,r,version,defeated.find(e=>e.part==='core'));
+  return 'remnantSplit';
  }
  if(r.remnantBattle.stage==='split'){r.obstacles=r.obstacles.filter(o=>!o.remnantFootprint);r.remnantBattle=remnantBattle('done',version);return 'remnantComplete';}
  return null;

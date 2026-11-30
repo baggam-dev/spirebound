@@ -116,6 +116,8 @@ body:has(.title-art) header{display:none!important}
 .result-retry{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
 .result-retry button{flex:1 1 150px;min-height:44px;min-width:0;text-align:left;margin:0!important;padding:6px 10px}
 .result-retry strong,.result-retry span{display:block}.result-retry strong{font-size:13px}.result-retry span{font-size:10px;line-height:1.4;opacity:.8}
+.practice-phase{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0;color:#e7d5b0;font-size:12px}
+.practice-phase select{max-width:100%;min-height:36px;color:#f0e2c6;background:#1d2930;border:1px solid #9d8c68;padding:4px 8px}
 .result-screen .ranking-summary{text-align:left;margin:12px 0;padding:14px 16px;background:#182222;border-color:#c5aa6d88}
 .result-screen .ranking-summary h3{font-size:17px;margin-bottom:6px}.result-screen .ranking-summary p{font-size:11px;line-height:1.5;margin:5px 0}.result-screen .ranking-summary small{font-size:9px;letter-spacing:0;line-height:1.5}
 .result-screen .result-rank{display:block;width:100%;margin:0 0 14px!important}
