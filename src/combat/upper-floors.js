@@ -15,8 +15,9 @@ export const kingPhase=e=>e.shadowBoss===1?3:e.hp/e.max>.65?1:e.hp/e.max>.3?2:3;
 export const angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const slashReach=e=>e.variant==='king'?(kingPhase(e)>=2?165:145):155;
+export const gateSlashCount=e=>e.gateFury?3:2;
 export const ringOffsets=Array.from({length:19},(_,i)=>(i+1)*Math.PI/10);
-export const fanOffsets=(e,attack=e.darkAttack)=>e.variant==='king'?(kingPhase(e)>=2?[-.56,-.28,0,.28,.56]:[-.56,-.28,0,.28,.56].map(v=>v+(attack?.step===1?.14:0))):e.type==='astralSniper'?(e.gateTitle?(attack?.step===2?[0]:attack?.step===1?[-.27,-.09,.09,.27]:[-.36,-.18,0,.18,.36]):e.escapeDepth?[-.18,0,.18]:[-.18,.18]):[-.42,0,.42];
+export const fanOffsets=(e,attack=e.darkAttack)=>e.variant==='king'?(kingPhase(e)>=2?[-.56,-.28,0,.28,.56]:[-.56,-.28,0,.28,.56].map(v=>v+(attack?.step===1?.14:0))):e.type==='astralSniper'?(e.gateTitle?(attack?.step===2?(e.gateFury?[-.17,0,.17]:[0]):attack?.step===1?[-.27,-.09,.09,.27]:[-.36,-.18,0,.18,.36]):e.escapeDepth?[-.18,0,.18]:[-.18,.18]):[-.42,0,.42];
 export function judgmentStripe(a,step=a.step){return a.axis==='horizontal'?{x:30,y:110+step*100-24,w:900,h:48}:{x:180+step*200-34,y:50,w:68,h:440};}
 export function pointInStripe(p,z){return p.x>=z.x&&p.x<=z.x+z.w&&p.y>=z.y&&p.y<=z.y+z.h;}
 export function segmentDistance(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/len)):0;return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);}
@@ -44,7 +45,8 @@ function resolve(e,p,r,dt,bullets,hurt){const a=e.darkAttack;if(!a)return false;
  if(a.kind==='ring'){ring(e,a,bullets);if(a.chain==='ringFan'){startUpperAttack(e,'fan',p,r);e.darkAttack.time=.8;e.darkAttack.warningDuration=.8;return true;}}
  if(a.kind==='mark'&&a.chain==='tripleMark'&&a.step<2){e.darkFlash={...a,time:.18};a.step++;a.tx=p.x;a.ty=p.y;a.aim=angle(e,p);a.time=kingPhase(e)===3?.6:.75;a.warningDuration=a.time;return true;}
  if(a.kind==='judgment'){if(pointInStripe(p,judgmentStripe(a)))hurt(18);e.darkFlash={...a,time:.18};a.step++;if(a.step<4){a.time=upperAttackWindup(e,'judgment',a);return true;}e.darkAttack={kind:'mark',time:upperAttackWindup(e,'mark',{finisher:true}),x:e.x,y:e.y,tx:p.x,ty:p.y,aim:angle(e,p),step:2,finisher:true};return true;}
- if(a.kind==='slash'&&(e.gateTitle||e.variant==='king'&&kingPhase(e)>=2)&&a.step<(e.variant==='king'&&kingPhase(e)===3?2:1)){e.darkFlash={...a,time:.18};a.step++;a.aim=angle(e,p);e.facing=a.aim;a.time=upperAttackWindup(e,'slash',a);if(a.warningDuration!==undefined)a.warningDuration=a.time;return true;}
+ const slashCount=e.gateTitle?gateSlashCount(e):e.variant==='king'?kingPhase(e):1;
+ if(a.kind==='slash'&&a.step+1<slashCount){e.darkFlash={...a,time:.18};a.step++;a.aim=angle(e,p);e.facing=a.aim;a.time=upperAttackWindup(e,'slash',a);if(a.warningDuration!==undefined)a.warningDuration=a.time;return true;}
  if(a.kind==='slash'&&a.chain==='slashMark'){if(!a.landed){finish(e,a);return true;}startUpperAttack(e,'mark',p,r);delete e.darkAttack.chain;e.darkAttack.time=.75;e.darkAttack.warningDuration=.75;return true;}
  finish(e,a);return true;
 }

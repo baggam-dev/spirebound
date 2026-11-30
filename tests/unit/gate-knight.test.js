@@ -16,6 +16,26 @@ test('Kald chains a successful dash into separately warned slashes but cover kee
   else{assert.equal(e.darkAttack.kind,'slash');assert.equal(e.darkAttack.step,0);assert.equal(e.darkAttack.time,.45);}
  }
 });
+test('an enraged gate survivor uses its own stronger finisher',()=>{
+ const p={x:650,y:270};
+ const kald={id:0,type:'starKnight',gateTitle:'Kald',gateFury:true,hp:100,max:100,x:300,y:270};
+ const arena={enemies:[kald],obstacles:[]};
+ startUpperAttack(kald,'slash',p,arena);
+ updateUpper(kald,p,arena,.3,[],()=>{});
+ updateUpper(kald,p,arena,.2,[],()=>{});
+ assert.equal(kald.darkAttack.step,2);
+ assert.equal(kald.darkAttack.time,.34);
+ updateUpper(kald,p,arena,.34,[],()=>{});
+ assert.equal(kald.darkAttack,undefined);
+ const vera={...kald,type:'astralSniper',gateTitle:'Vera'};
+ arena.enemies=[vera];const bullets=[];
+ startUpperAttack(vera,'fan',p,arena);
+ updateUpper(vera,p,arena,vera.darkAttack.time,bullets,()=>{});
+ updateUpper(vera,p,arena,vera.darkAttack.time,bullets,()=>{});
+ const before=bullets.length;
+ updateUpper(vera,p,arena,vera.darkAttack.time,bullets,()=>{});
+ assert.equal(bullets.length-before,3);
+});
 
 test('the gate pair drops one boss XP reward only after both die and never repeats after reload',()=>{
  for(const legacy of [0,36]){
