@@ -142,6 +142,10 @@ function chest(c,x,y,used,age=Infinity){box(c,x-19,y-2,38,28,ink);box(c,x-17,y,3
 export function drawObjectDetails(c,s,r,reduced=false){c.save();const t=s.elapsed;
  for(const o of r.obstacles||[]){if(o.type==='wall'||s.floor===2&&archiveLoaded()&&isArchiveObstacle(o)||s.floor===3&&prismHallLoaded()&&isPrismHallObstacle(o)||isInfestedFloor(s.floor)&&infestedHallLoaded()&&isInfestedHallObstacle(o)||isUpperHallFloor(s.floor)&&upperHallLoaded(s.floor)&&isUpperHallObstacle(o))continue;const {x,y,w,h}=o;box(c,x+3,y+h-3,w-6,2,'#141c2580');if(o.type==='rock'){box(c,x+9,y+9,Math.max(3,w-23),2,'#cad1af77');line(c,[[x+w*.6,y+8],[x+w*.5,y+h*.4],[x+w*.65,y+h*.6]],'#283b37',2);box(c,x+3,y+h-11,9,5,'#4a624a');}if(o.type==='bookshelf'){for(let row=0;row<2;row++)for(let j=0;j<Math.floor((w-12)/10);j++)box(c,x+9+j*10,y+11+row*23,4,2,'#d7bd7e');}if(o.type==='table'){box(c,x+w/2+2,y+14,8,1,'#6a6557');box(c,x+10,y+8,5,9,'#d8c39a');box(c,x+11,y+5,3,4,'#ffcf7b');}}
  if(drawEnvironmentFacilities(c,s,r,reduced)){c.restore();return;}
+ if(s.key&&s.campaign==='expanded'&&s.floor===s.floors.length-1&&r.type==='boss'&&r.used&&r.relicOffers?.length&&!r.relicClaimed){
+  const point=objectPoint(r);
+  chest(c,point.x,point.y-20,false);
+ }
  if(r.hasChest){const q=objectPoint(r,true);chest(c,q.x,q.y-20,r.chestUsed,interactionAge(s,r,'chest'));}
  const q=objectPoint(r);c.translate(q.x-480,q.y-115);
  if(r.type==='treasure')chest(c,480,95,r.used,interactionAge(s,r,'chest'));

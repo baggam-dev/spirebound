@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {newRun,currentRoom,travel,neighbor,roomLocked} from '../../src/game/engine.js';
 import {stepRun} from '../../src/game/simulation.js';
 import {challengeDemon,updateDemon} from '../../src/combat/demon.js';
-import {REMNANT_PARTS,remnantSeal,remnantFragments,remnantReachableRooms,canEnterRemnantRoom} from '../../src/world/remnant-hunt.js';
+import {REMNANT_PARTS,remnantSeal,remnantFragments,remnantReachableRooms,canEnterRemnantRoom,remnantAltar,activateRemnantAltar,tickRemnantAltar,REMNANT_SUMMON_TIME} from '../../src/world/remnant-hunt.js';
 import {configureBossLayout} from '../../src/game/boss-layout.js';
 import {encodeSave,parseSave} from '../../src/persistence/storage.js';
 import {startRemnantAttack} from '../../src/combat/remnant-hunt.js';
@@ -19,6 +19,21 @@ test('a lethal hit at a doorway settles the fragment before leaving the room',()
  assert.equal(currentRoom(s),r);assert.ok(result.events.includes('remnantFragment'));assert.equal(remnantFragments(s),1);assert.equal(roomLocked(s),false);assert.doesNotThrow(()=>encodeSave(s));
 });
 function defeat(s){for(const e of currentRoom(s).enemies)e.hp=0;s.attack=999;s.invulnerable=999;s.entryGrace=0;return stepRun(s,.01);}
+test('sealed fragment rooms drop the 80 XP reward at the altar once',()=>{
+ let s=newRun(77,{campaign:'expanded',bossLayoutVersion:1,sealedRemnant:true});
+ s.floor=7;s.room=remnantSeal(s).rooms[0];
+ const r=currentRoom(s);r.seen=true;
+ Object.assign(s.player,remnantAltar);
+ assert.ok(activateRemnantAltar(s,r));
+ assert.ok(tickRemnantAltar(r,REMNANT_SUMMON_TIME));
+ s.player.x=750;s.player.y=410;
+ assert.ok(defeat(s).events.includes('remnantFragment'));
+ const altarXp=room=>room.xpDrops.filter(d=>d.fromX===remnantAltar.x&&d.fromY===remnantAltar.y).reduce((sum,d)=>sum+d.value,0);
+ assert.equal(altarXp(r),80);
+ s=parseSave(encodeSave(s));
+ assert.ok(!defeat(s).events.includes('remnantFragment'));
+ assert.equal(altarXp(currentRoom(s)),80);
+});
 function gather(s){s.floor=7;for(const index of remnantSeal(s).rooms){s.room=index;currentRoom(s).seen=true;const result=defeat(s);assert.ok(result.events.includes('remnantFragment'));assert.ok(!result.events.some(e=>['key','stairs','xpBoss'].includes(e)));}s.room=s.floors[7].findIndex(r=>r.remnantSeal);return currentRoom(s);}
 test('five unique fragments are reachable outside the locked boss room and seeded deterministically',()=>{
  const arrangements=new Set();for(let seed=0;seed<32;seed++){const s=newRun(seed,{bossLayoutVersion:1}),seal=remnantSeal(s),reachable=remnantReachableRooms(s.floors[7]);assert.equal(s.remnantHuntVersion,1);assert.equal(new Set(seal.rooms).size,5);assert.ok(seal.rooms.every(i=>reachable.includes(i)));assert.deepEqual(seal.rooms,newRun(seed,{bossLayoutVersion:1}).floors[7].find(r=>r.remnantSeal).remnantSeal.rooms);arrangements.add(seal.rooms.join(','));assert.doesNotThrow(()=>parseSave(encodeSave(s)));}assert.ok(arrangements.size>1);

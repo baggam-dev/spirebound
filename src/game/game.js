@@ -189,6 +189,13 @@ function openingObjective(r){
  if(!s.player.mainSkill&&s.pendingLevels>0)return '레벨 상승 · 첫 주력 사격을 선택하세요';
  return '';
 }
+function finalRewardsObjective(r){
+ if(!s.key||s.practice||s.status!=='playing'||s.campaign!=='expanded'||s.floor!==s.floors.length-1||r.type!=='boss'||!r.used)return '';
+ const xp=r.xpDrops?.reduce((total,drop)=>total+drop.value,0)||0;
+ const relic=r.relicOffers?.length&&!r.relicClaimed;
+ const rewards=[relic&&'왕의 유물함',xp>0&&'남은 경험치 '+xp+' XP'].filter(Boolean);
+ return rewards.length?'귀환 전 회수 · '+rewards.join(' · '):'';
+}
 function drawNavigationHint(message,x,y){
  ctx.save();
  ctx.font='bold 13px Galmuri, monospace';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -207,6 +214,8 @@ function drawNavigation(r){
   drawNavigationHint(returnArrows[direction],x,y);
  }
  if(objective)drawNavigationHint(objective,480,entry?113:84);
+ const rewards=finalRewardsObjective(r);
+ if(rewards)drawNavigationHint(rewards,480,67);
  renderHUDMinimap(drawMinimap,ctx,rooms,r,path,mapped=>returnArrows.map((_,d)=>neighbor(s,d,rooms.indexOf(mapped))>=0));
 }
 

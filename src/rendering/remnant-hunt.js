@@ -129,6 +129,13 @@ export function drawRemnantHuntGround(c,s,r,reduced=false){
  if(d.stage==='sealed'||d.stage==='summoning'){drawRemnantAltar(c,s,r,reduced);return;}
  if(d.version===2&&r.remnantPart&&!s.practice&&(d.stage==='hunt'||d.stage==='done')){
   drawAltarBase(c,true,0);
+  const {x,y}=remnantAltar;
+  if(!s.key&&d.stage==='done'&&r.xpDrops?.some(drop=>drop.fromX===x&&drop.fromY===y)){
+   c.save();c.textAlign='center';c.font='12px Galmuri, monospace';
+   c.fillStyle='#15121edd';c.fillRect(x-43,y-49,86,17);
+   c.fillStyle='#eadea6';c.fillText('조각 경험치',x,y-36);
+   c.restore();
+  }
  }
  c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.setLineDash([]);
  drawRemnantPartFields(c,r,s.elapsed??0,reduced);

@@ -1,6 +1,6 @@
 import {updateSkeleton} from '../combat/skeleton-enemies.js';
 import {cleanupKingSkeletons} from '../combat/mordo-summons.js';
-import {canEnterRemnantRoom,advanceRemnantHunt,tickRemnantAltar,tickRemnantSplitReveal} from '../world/remnant-hunt.js';
+import {canEnterRemnantRoom,advanceRemnantHunt,tickRemnantAltar,tickRemnantSplitReveal,remnantAltar} from '../world/remnant-hunt.js';
 import {roomGeometry,roomExitDirection,roomProjectileInside} from '../world/room-geometry.js';
 import {constrainRoomActors} from '../world/room-footprints.js';
 import {tickUtilityCast,consumeGaleProjectile} from '../combat/utility-expansion.js';
@@ -186,7 +186,13 @@ export function stepRun(s,dt,input={x:0,y:0}){
  resolveFireFields(r);cleanupSupportMinions(r);cleanupKingSkeletons(r,s.projectiles);
  tickBloodContract(s,r,dt,effects);
  const defeated=r.enemies.filter(e=>e.hp<=0);r.enemies=r.enemies.filter(e=>e.hp>0);if(defeated.length&&!r.enemies.some(e=>!e.summoned))silenceSealEngine(s,r);
- const remnantEvent=advanceRemnantHunt(s,r,defeated);if(remnantEvent){events.push(remnantEvent);if(remnantEvent==='remnantFragment'){dropXp(s,r,defeated[0],80,'elite');effects.push({x:p.x,y:p.y-45,t:1.5,color:'#ead6a3',text:'봉인조각 +1'});}}
+ const remnantEvent=advanceRemnantHunt(s,r,defeated);
+ if(remnantEvent)events.push(remnantEvent);
+ if(remnantEvent==='remnantFragment'){
+  const origin=r.remnantBattle.version===2?remnantAltar:defeated[0];
+  dropXp(s,r,origin,80,'elite');
+  effects.push({x:p.x,y:p.y-45,t:1.5,color:'#ead6a3',text:'봉인조각 +1'});
+ }
  if(r.demon&&advanceDemonPhase(r,s.projectiles))events.push('demonPhase');
  for(const e of defeated){
   if(e.skeletonCleanup)continue;
