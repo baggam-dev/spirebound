@@ -90,16 +90,22 @@ function drawAltarBody(c,active){
  }
 }
 
-function drawRemnantAltar(c,s,r,reduced){
- const {x,y}=remnantAltar,d=r.remnantBattle,active=d.stage==='summoning';
- const progress=active?1-d.summonTime/REMNANT_SUMMON_TIME:0,time=reduced?0:s.elapsed??0;
+function drawAltarBase(c,broken,glow){
+ const {x,y}=remnantAltar;
  c.save();
- drawSoftField(c,x,y,46,'#bc76df',active?.63:.38+Math.sin(time*3)*.07);
+ if(glow>0)drawSoftField(c,x,y,46,'#bc76df',glow);
  c.fillStyle='#15121e';c.beginPath();c.ellipse(x,y+13,35,12,0,0,Math.PI*2);c.fill();
  c.translate(x,y);
- drawAltarBody(c,active);
+ drawAltarBody(c,broken);
  c.restore();
+}
+
+function drawRemnantAltar(c,s,r,reduced){
+ const d=r.remnantBattle,active=d.stage==='summoning';
+ const time=reduced?0:s.elapsed??0;
+ drawAltarBase(c,active,active?.63:.38+Math.sin(time*3)*.07);
  if(!active)return;
+ const progress=1-d.summonTime/REMNANT_SUMMON_TIME;
  for(const [i,[sx,sy]] of remnantSpawnPoints(r.remnantPart).entries()){
   const radius=24+(reduced?0:progress*17),color=i>=remnantPartCount(r.remnantPart)?'#c7a172':'#d5a1f4';
   drawSoftField(c,sx,sy,radius,color,.5+progress*.36);
@@ -121,6 +127,9 @@ function drawRemnantAltar(c,s,r,reduced){
 export function drawRemnantHuntGround(c,s,r,reduced=false){
  const d=r.remnantBattle;if(!d)return;
  if(d.stage==='sealed'||d.stage==='summoning'){drawRemnantAltar(c,s,r,reduced);return;}
+ if(d.version===2&&r.remnantPart&&!s.practice&&(d.stage==='hunt'||d.stage==='done')){
+  drawAltarBase(c,true,0);
+ }
  c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.setLineDash([]);
  drawRemnantPartFields(c,r,s.elapsed??0,reduced);
  drawRemnantCoreEffects(c,r,reduced);
