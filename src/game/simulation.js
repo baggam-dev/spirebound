@@ -133,11 +133,15 @@ export function stepRun(s,dt,input={x:0,y:0}){
  if(target&&target.hp>0&&s.attack<=0&&!rolling&&!(p.actionStun>0)){fireArrow(s,target);events.push('shot');}
  prepareEnemyGroup(r,p,dt);
  for(const e of r.enemies){
-  hitOrigin=e;tickSupportState(e,dt);if(e.utilityFrostTime!==undefined)e.utilityFrostTime=Math.max(0,e.utilityFrostTime-dt);const hpBefore=Math.max(0,e.hp);tickEffects(e,dt);interruptSupportIfNeeded(e);tickHighState(e,dt);metrics.damageDealt+=hpBefore-Math.max(0,e.hp);const upper=e.variant==='king'||upperTypes.includes(e.type);const transitioning=upper&&tickUpperState(e,p,r,s.entryGrace>0?0:dt,s.projectiles,()=>runRandom(s));if(e.hp<=0||e.frozen>0||transitioning||r.enemies.some(n=>n.variant==='king'&&n.kingTransition>0)){if(transitioning||r.enemies.some(n=>n.kingTransition>0))cancelHighAttack(e);continue;}
+  hitOrigin=e;tickSupportState(e,dt);if(e.utilityFrostTime!==undefined)e.utilityFrostTime=Math.max(0,e.utilityFrostTime-dt);const hpBefore=Math.max(0,e.hp);tickEffects(e,dt);interruptSupportIfNeeded(e);tickHighState(e,dt);metrics.damageDealt+=hpBefore-Math.max(0,e.hp);
+  // Arrival time elapses independently of the room's attack queue.
+  e.spawnGrace=Math.max(0,(e.spawnGrace||0)-dt);
+  if(e.spawnGrace>0)continue;
+  const upper=e.variant==='king'||upperTypes.includes(e.type);const transitioning=upper&&tickUpperState(e,p,r,s.entryGrace>0?0:dt,s.projectiles,()=>runRandom(s));if(e.hp<=0||e.frozen>0||transitioning||r.enemies.some(n=>n.variant==='king'&&n.kingTransition>0)){if(transitioning||r.enemies.some(n=>n.kingTransition>0))cancelHighAttack(e);continue;}
   if(e.cd>0)e.cd+=dt*(1-frostAttackRate(e));if(e.jumpCooldown>0)e.jumpCooldown+=dt*(1-frostAttackRate(e));
   if(e.variant==='prism'&&s.entryGrace<=0)updatePrismSummons(e,p,r,dt,()=>runRandom(s));
-  if(e.opening>0){e.opening=Math.max(0,e.opening-dt);continue;}if(!coordinateAttack(e,r)){if(s.entryGrace<=0&&!(e.spawnGrace>0))moveWaitingEnemy(e,p,r,dt);continue;}
-  e.spawnGrace=Math.max(0,(e.spawnGrace||0)-dt);if(s.entryGrace>0||e.spawnGrace>0)continue;
+  if(e.opening>0){e.opening=Math.max(0,e.opening-dt);continue;}if(!coordinateAttack(e,r)){if(s.entryGrace<=0)moveWaitingEnemy(e,p,r,dt);continue;}
+  if(s.entryGrace>0)continue;
   if(e.variant==='demon')continue;
   if(updateSkeleton(e,p,r,dt,s.projectiles,(raw,source,kind,origin)=>hurt(raw,source,kind,origin),()=>runRandom(s)))continue;
   if(supportTypes.includes(e.type)){updateSupportCaster(e,p,r,dt,s.projectiles);continue;}

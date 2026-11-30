@@ -20,6 +20,22 @@ test('legacy reroll allowance is once only and invalid contexts do not spend it'
 test('two warnings defer another start but never interrupt an attack already telegraphed',()=>{
  const a=enemy(0),b=enemy(1),c=enemy(2,'brute');a.attackPhase='warning';b.phase='aim';const r={enemies:[a,b,c]};assert.equal(coordinateAttack(c,r),false);c.phase='windup';assert.equal(coordinateAttack(c,r),true);delete c.phase;b.phase=null;assert.equal(coordinateAttack(c,r),true);
 });
+test('summoned enemies exhaust arrival grace even while both warning slots are occupied',()=>{
+ const s=newRun(42),r=currentRoom(s);
+ s.attack=99;s.invulnerable=99;
+ const a={...enemy(0),x:600,attackPhase:'warning',frozen:1};
+ const b={...enemy(1),x:650,phase:'aim',frozen:1};
+ const arrival={...enemy(2),x:700,summoned:true,spawnGrace:.09,cd:.3};
+ r.enemies=[a,b,arrival];
+ assert.equal(coordinateAttack(arrival,r),false);
+ stepRun(s,.05);
+ assert.ok(arrival.spawnGrace>0&&arrival.spawnGrace<.09);
+ assert.equal(arrival.x,700);
+ stepRun(s,.05);
+ assert.equal(arrival.spawnGrace,0);
+ assert.equal(arrival.cd,.3);
+ assert.equal(coordinateAttack(arrival,r),false);
+});
 test('charging into cover stops contact damage and creates a saved opening',()=>{
  const s=newRun(1),r=currentRoom(s);s.attack=999;s.player.x=700;const e=enemy(0,'charger');e.cd=.2;e.chargeAngle=0;e.x=450;r.enemies=[e];r.obstacles=[{x:480,y:250,w:30,h:100,type:'rock'}];stepRun(s,.1);assert.ok(e.opening>0);assert.equal(e.chargeAngle,undefined);const loaded=parseSave(encodeSave(s)),x=currentRoom(loaded).enemies[0].x;stepRun(loaded,.2);assert.equal(currentRoom(loaded).enemies[0].x,x);assert.equal(loaded.player.hp,5);
 });
