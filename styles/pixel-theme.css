@@ -113,6 +113,9 @@ body:has(.title-art) header{display:none!important}
 .result-loot-group strong,.result-loot-group small,.result-loot-group p{font-size:10px;line-height:1.35;letter-spacing:0}
 .result-loot-group strong{color:#eadfca}.result-loot-group small,.result-loot-group p{color:#a6b9aa}
 .result-build details{margin-top:10px;color:#d9c8a5;font-size:11px}
+.result-retry{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.result-retry button{flex:1 1 150px;min-height:44px;min-width:0;text-align:left;margin:0!important;padding:6px 10px}
+.result-retry strong,.result-retry span{display:block}.result-retry strong{font-size:13px}.result-retry span{font-size:10px;line-height:1.4;opacity:.8}
 .result-screen .ranking-summary{text-align:left;margin:12px 0;padding:14px 16px;background:#182222;border-color:#c5aa6d88}
 .result-screen .ranking-summary h3{font-size:17px;margin-bottom:6px}.result-screen .ranking-summary p{font-size:11px;line-height:1.5;margin:5px 0}.result-screen .ranking-summary small{font-size:9px;letter-spacing:0;line-height:1.5}
 .result-screen .result-rank{display:block;width:100%;margin:0 0 14px!important}

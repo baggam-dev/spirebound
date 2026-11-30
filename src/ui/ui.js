@@ -56,6 +56,11 @@ export function resultFatalHitMarkup(s){
  return `<section class="result-fatal-hit" aria-label="마지막 일격">${portrait}<div><h3>마지막 일격</h3><strong>${escapeHtml(name)}</strong><p>${hit.source!==name?escapeHtml(hit.source)+' · ':''}${hit.floor}층 · −${hit.amount}♥</p></div></section>`;
 }
 
+export function resultRetryMarkup(s){
+ const sameSeed=s.generationVersion>=17&&Number.isInteger(s.seed)&&s.seed>=0&&s.seed<=4294967295;
+ return `<div class="result-retry" role="group" aria-label="다시 도전"><button class="primary" id="retryNew"><strong>새 지도에서 도전</strong><span>새 시드로 처음부터 시작</span></button>${sameSeed?'<button id="retrySeed"><strong>같은 시드로 재도전</strong><span>같은 시드에서 새 빌드로 시작</span></button>':''}</div>`;
+}
+
 export function resultBuildMarkup(s){
  const groups=[['습득 기술',buildEntries(s,'skills')],['획득 유물',buildEntries(s,'relics')],
   ['수집 정수',buildEntries(s,'essences').filter(e=>s.player.essenceCounts?.[e.id]>0)]];
