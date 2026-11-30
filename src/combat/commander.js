@@ -3,9 +3,11 @@ import {seekEnemyShot,clearEnemyShot,enemyShotLane} from './enemy-sightline.js';
 import {pressureBoss,commanderProfile,commanderOffsets} from './boss-pressure.js';
 import {moveBody,safeSpawn,steering} from '../world/terrain.js';
 import {emitShot} from './patterns.js';
+import {openGuard} from './tactics.js';
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export const commanderPhase=e=>e.shadowBoss===1?1:e.hp/e.max>.5?1:2;
+const markReload=(e,time)=>{if(pressureBoss(e)&&e.shadowBoss!==1)openGuard(e,time);};
 export function challengeCommander(s){
  const r=s.floors[s.floor][s.room];
  if(s.campaign!=='expanded'||s.floor!==8||s.key||!r.commanderPending||r.enemies.length)return false;
@@ -35,7 +37,7 @@ export function updateCommander(e,p,r,dt,bullets,hurt){
  c.snipeClock??=5.5;c.strafeClock??=3.5;c.strafeDirection??=1;
  c.blinkFlash=Math.max(0,(c.blinkFlash||0)-dt);
  const phase=commanderPhase(e),q=commanderProfile(e);
- if(phase>c.phase){c.phase=phase;c.transition=1.1;c.volleyClock=1.6;c.blinkClock=Math.max(1.8,c.blinkClock);c.rainClock=Math.max(2.5,c.rainClock);c.snipeClock=Math.max(2,c.snipeClock);delete c.volley;delete c.rain;delete c.blink;delete c.snipe;delete c.ricochet;if(pressureBoss(e)){c.volleyClock=1.3;c.blinkClock=2.4;c.rainClock=Math.max(4,c.rainClock);c.ricochetClock=3;}for(const b of bullets)if(b.enemy)b.life=0;return;}
+ if(phase>c.phase){c.phase=phase;c.transition=1.1;e.opening=0;c.volleyClock=1.6;c.blinkClock=Math.max(1.8,c.blinkClock);c.rainClock=Math.max(2.5,c.rainClock);c.snipeClock=Math.max(2,c.snipeClock);delete c.volley;delete c.rain;delete c.blink;delete c.snipe;delete c.ricochet;if(pressureBoss(e)){c.volleyClock=1.3;c.blinkClock=2.4;c.rainClock=Math.max(4,c.rainClock);c.ricochetClock=3;}for(const b of bullets)if(b.enemy)b.life=0;return;}
  if(c.transition>0){c.transition=Math.max(0,c.transition-dt);return;}
  if(pressureBoss(e)&&!c.rain&&!c.blink&&!c.snipe&&!c.ricochet&&(!c.volley||c.volley.fired===0&&c.volley.time>.15))moveCommander(e,p,r,dt);
  if(pressureBoss(e))c.ricochetClock=Math.max(0,(c.ricochetClock??3)-dt);
@@ -51,9 +53,9 @@ export function updateCommander(e,p,r,dt,bullets,hurt){
  if(c.rainFlash){c.rainFlash.time=Math.max(0,c.rainFlash.time-dt);if(!c.rainFlash.time)delete c.rainFlash;}
  if(c.blink){c.blink.time=Math.max(0,c.blink.time-dt);if(!c.blink.time){e.x=c.blink.x;e.y=c.blink.y;c.blinkFlash=.35;c.blinkClock=q.blink;delete c.blink;if(pressureBoss(e)&&clearEnemyShot(e,p,r.obstacles,650))c.volley={aim:Math.atan2(p.y-e.y,p.x-e.x),count:q.count,time:.55,fired:0};}return;}
  if(c.ricochet&&!enemyShotLane(e,c.ricochet.aim,p,r.obstacles)){delete c.ricochet;c.ricochetClock=.3;}
- if(c.ricochet){const a=c.ricochet;a.time=Math.max(0,a.time-dt);if(!a.time){for(const offset of commanderOffsets(a.count)){emitShot(e,a.aim+offset,q.reflectSpeed,bullets);Object.assign(bullets.at(-1),{ricochet:true,bounces:1,life:5,damage:9,source:'서리군단장 벨카르 반사탄'});}delete c.ricochet;c.volleyClock=Math.max(c.volleyClock,.85);}return;}
+ if(c.ricochet){const a=c.ricochet;a.time=Math.max(0,a.time-dt);if(!a.time){for(const offset of commanderOffsets(a.count)){emitShot(e,a.aim+offset,q.reflectSpeed,bullets);Object.assign(bullets.at(-1),{ricochet:true,bounces:1,life:5,damage:9,source:'서리군단장 벨카르 반사탄'});}delete c.ricochet;c.volleyClock=Math.max(c.volleyClock,.85);markReload(e,.6);}return;}
  if(c.snipe&&!enemyShotLane(e,c.snipe.aim,p,r.obstacles)){delete c.snipe;c.snipeClock=.3;}
- if(c.snipe){c.snipe.time=Math.max(0,c.snipe.time-dt);if(!c.snipe.time){emitShot(e,c.snipe.aim,q.snipeSpeed,bullets);const b=bullets.at(-1);b.damage=11;b.source='서리군단장 벨카르 저격 화살';b.frostArrow=true;delete c.snipe;c.volleyClock=Math.max(c.volleyClock,.9);}return;}
+ if(c.snipe){c.snipe.time=Math.max(0,c.snipe.time-dt);if(!c.snipe.time){emitShot(e,c.snipe.aim,q.snipeSpeed,bullets);const b=bullets.at(-1);b.damage=11;b.source='서리군단장 벨카르 저격 화살';b.frostArrow=true;delete c.snipe;c.volleyClock=Math.max(c.volleyClock,.9);markReload(e,.7);}return;}
  if(!c.rainClock){c.rain={x:clamp(p.x,145,815),y:clamp(p.y,125,415),radius:120,time:q.rainWindup};c.rainClock=q.rain;delete c.volley;return;}
  if(c.volley&&!enemyShotLane(e,c.volley.aim,p,r.obstacles)){delete c.volley;c.volleyClock=.3;}
  if(c.volley){

@@ -35,7 +35,7 @@ import {tickThunder} from '../combat/lightning.js';
 import {observeGrowth,tickBossRecord,completeBossRecord,recordBossResource} from '../progression/growth-records.js';
 import {deployRoom} from '../world/formations.js';
 import {updateUpper,upperTypes,tickUpperState} from '../combat/upper-floors.js';
-import {updateCommander,resetCommanderAttack} from '../combat/commander.js';
+import {updateCommander,resetCommanderAttack,commanderPhase} from '../combat/commander.js';
 import {clearDemonSpecials} from '../combat/demon-specials.js';
 import {updateDemon,resetDemonAttack,advanceDemonPhase} from '../combat/demon.js';
 import {tickRain} from '../combat/abilities.js';
@@ -139,7 +139,7 @@ export function stepRun(s,dt,input={x:0,y:0}){
   const upper=e.variant==='king'||upperTypes.includes(e.type);const transitioning=upper&&tickUpperState(e,p,r,s.entryGrace>0?0:dt,s.projectiles,()=>runRandom(s));if(e.hp<=0||e.frozen>0||transitioning||r.enemies.some(n=>n.variant==='king'&&n.kingTransition>0)){if(transitioning||r.enemies.some(n=>n.kingTransition>0))cancelHighAttack(e);continue;}
   if(e.cd>0)e.cd+=dt*(1-frostAttackRate(e));if(e.jumpCooldown>0)e.jumpCooldown+=dt*(1-frostAttackRate(e));
   if(e.variant==='prism'&&s.entryGrace<=0)updatePrismSummons(e,p,r,dt,()=>runRandom(s));
-  if(e.opening>0){
+  if(e.opening>0&&!(e.variant==='commander'&&commanderPhase(e)>e.commander?.phase)){
    if(!(e.remnantWhole&&r.remnantBattle?.coreChain?.chain==='fists'&&r.remnantBattle.coreChain.stage==='recover'))e.opening=Math.max(0,e.opening-dt);
    continue;
   }

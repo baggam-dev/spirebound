@@ -7,6 +7,23 @@ import {encodeSave,parseSave} from '../../src/persistence/storage.js';
 import {createPractice,practiceBosses} from '../../src/game/boss-practice.js';
 
 function fight(){const s=newRun(123,{campaign:'expanded'});s.generationVersion=30;s.floor=8;s.room=s.floors[8].findIndex(r=>r.type==='boss');s.player.x=480;s.player.y=435;const r=currentRoom(s);assert.equal(challengeCommander(s),true);return {s,r,e:r.enemies[0],p:s.player};}
+test('pressure commander reloads after a heavy shot and phase two takes priority',()=>{
+ const {s,r,e,p}=fight(),c=e.commander;
+ s.generationVersion=35;s.entryGrace=0;s.attack=99;
+ e.bossPressureVersion=1;
+ c.snipe={aim:Math.atan2(p.y-e.y,p.x-e.x),time:.01};
+ stepRun(s,.02);
+ assert.equal(e.opening,.7);
+ assert.equal(s.projectiles.filter(b=>b.frostArrow).length,1);
+ const before=c.blinkClock;
+ stepRun(s,.1);
+ assert.equal(c.blinkClock,before);
+ e.hp=e.max*.49;
+ stepRun(s,.02);
+ assert.equal(e.opening,0);
+ assert.equal(c.phase,2);
+ assert.ok(c.transition>0);
+});
 test('commander challenge is exclusive to expanded ninth floor and survives save',()=>{
  const classic=newRun(123);assert.equal(classic.floors.length,8);
  assert.equal(practiceBosses.some(b=>b.id==='commander'),false);assert.equal(currentRoom(createPractice('commander','frost',123)).enemies[0].variant,'commander');

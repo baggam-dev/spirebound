@@ -22,6 +22,10 @@ export function drawLateBossPhase(c,boss,room){
   title='서리군단장 벨카르';
   phaseLabel=phase+'/2 · '+(phase===1?'빙결 연사':'강화 빙결 연사');
   color='#c5eaf5';thresholds=[.5];
+  if(boss.opening>0){
+   phaseLabel+=' · 재장전 '+boss.opening.toFixed(1)+'초';
+   color='#c7f0c9';
+  }
  }else if(boss.variant==='king'){
   const phase=kingPhase(boss),stages=boss.resurrectionVersion===1?mordoStages:classicKingStages;
   title='타락한 왕, 모르도';
