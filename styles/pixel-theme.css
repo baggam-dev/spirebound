@@ -101,6 +101,18 @@ body:has(.title-art) header{display:none!important}
 .result-journey li.result-journey-done{border-left-color:#a3c294}
 .result-journey span,.result-journey strong{display:block;font-size:11px;line-height:1.4}
 .result-journey span{color:#b0bcb7}.result-journey strong{color:#e9d6bd}.result-journey-done strong{color:#cde1b6}
+.result-fatal-hit{display:flex;align-items:center;gap:12px;margin:8px 0;padding:6px 10px;border:1px solid #865d64;background:#2b2028}
+.result-fatal-hit canvas{display:block;width:64px;height:64px;flex:none;image-rendering:pixelated;background:#171922;border:1px solid #9a768466}
+.result-fatal-hit h3,.result-fatal-hit p{margin:0;font-size:11px;color:#e8bdb6}
+.result-fatal-hit strong{display:block;color:#f5ddd2;font-size:16px;margin:3px 0}
+.result-loot-group+.result-loot-group{margin-top:10px}
+.result-loot-group ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:5px;list-style:none;margin:0;padding:0}
+.result-loot-group li{display:grid;justify-items:center;align-content:start;text-align:center;gap:2px;padding:5px 3px;background:#1b2930;border:1px solid #74868155}
+.result-loot-group .pixel-icon{width:30px;height:30px}
+.result-loot-group .build-crystal{display:block;width:19px;height:27px;margin:1px 0 4px;clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%);background:linear-gradient(120deg,#fff9 18%,currentColor 48%,#1118 85%),currentColor;font-size:0}
+.result-loot-group strong,.result-loot-group small,.result-loot-group p{font-size:10px;line-height:1.35;letter-spacing:0}
+.result-loot-group strong{color:#eadfca}.result-loot-group small,.result-loot-group p{color:#a6b9aa}
+.result-build details{margin-top:10px;color:#d9c8a5;font-size:11px}
 .result-screen .ranking-summary{text-align:left;margin:12px 0;padding:14px 16px;background:#182222;border-color:#c5aa6d88}
 .result-screen .ranking-summary h3{font-size:17px;margin-bottom:6px}.result-screen .ranking-summary p{font-size:11px;line-height:1.5;margin:5px 0}.result-screen .ranking-summary small{font-size:9px;letter-spacing:0;line-height:1.5}
 .result-screen .result-rank{display:block;width:100%;margin:0 0 14px!important}

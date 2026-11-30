@@ -45,9 +45,22 @@ export function observeRoom(s,room){
  for(const e of room.enemies){const key=enemyKey(e);if(!Object.hasOwn(enemyGuide,key))continue;const entry=(s.bestiary??={})[key]??={kills:0,traits:[]};if(e.elite&&!entry.traits.includes(e.elite))entry.traits.push(e.elite);}
 }
 export function recordDefeat(s,e){if(!Object.hasOwn(enemyGuide,enemyKey(e)))return;observeRoom(s,{enemies:[e]});const entry=s.bestiary?.[enemyKey(e)];if(entry)entry.kills++;}
-export function recordHit(s,source,amount,blocked){
+export function hitEnemyKey(hit){
+ if(Object.hasOwn(enemyGuide,hit?.enemy))return hit.enemy;
+ const source=hit?.source;
+ if(typeof source!=='string')return null;
+ const aliases={'프리즘':'prism','꽃봉우리':'flower','잔해의 손':'demon','잔해의 발':'demon','봉인 눈가면':'demon','봉인 코가면':'demon','봉인 입가면':'demon','봉인의 거상':'demon','대악마':'demon','헬 플레임':'demon','서브제로 메테오':'demon'};
+ for(const [key,{name}] of Object.entries(enemyGuide))if(source===name||source.startsWith(name+' '))return key;
+ for(const [name,key] of Object.entries(aliases))if(source===name||source.startsWith(name+' '))return key;
+ return null;
+}
+export function recordHit(s,source,amount,blocked,attacker){
  if(!amount&&!blocked)return;
  const hit={source,time:s.elapsed,floor:s.floor+1,room:s.room,amount,blocked};
+ if(attacker?.type){
+  const key=enemyKey(attacker);
+  if(Object.hasOwn(enemyGuide,key))hit.enemy=key;
+ }
  (s.combatLog??=[]).push(hit);s.combatLog=s.combatLog.slice(-10);
  if(amount){s.lastHit=hit;const totals=s.metrics.floorDamage??=Array(s.floors.length).fill(0);totals[s.floor]=(totals[s.floor]||0)+amount;}
 }

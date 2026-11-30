@@ -3,7 +3,7 @@ import {storyTracesMarkup,enemyLoreMarkup} from './story-lore.js';
 import {storyGuideMarkup,storyGoalText,returnResultText,returnEpilogueMarkup} from './story-copy.js';
 import {ARROW_RAIN_DAMAGE} from '../combat/combat-tuning.js';
 import {growthRecordMarkup} from '../progression/growth-records.js';
-import {enemyGuide,enemyTip} from '../world/expedition.js';
+import {enemyGuide,enemyTip,hitEnemyKey} from '../world/expedition.js';
 import {relics,relicInfo,relicSummary} from '../progression/relics.js';
 import {eliteNames} from '../combat/elites.js';
 import {evolutionSummary} from '../progression/evolutions.js';
@@ -11,7 +11,7 @@ import {safeHistory,RELEASE} from '../persistence/storage.js';
 import {timeString} from '../game/engine.js';
 import {finalEscapeDuration,finalEscapeRequired} from '../world/final-escape.js';
 import {SHADOW_WAVE_TIMES} from '../world/shadow-escape.js';
-import {skills} from '../progression/progression.js';
+import {buildEntries} from './build-window.js';
 export function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
 export function historyMarkup(storage){
  const rows=safeHistory(storage).reverse();
@@ -49,8 +49,17 @@ export function resultOverviewMarkup(s,scene=''){
  return `<div class="result-head"><div class="result-head-copy"><small>${won?'THE WAY HOME':'THE SPIRE REMEMBERS'}</small><h2>${won?'탑에서 탈출했습니다':'도전이 끝났습니다'}</h2><p>${won?escapeHtml(returnResultText(s)):'이번 원정은 끝났지만 기록은 남았습니다.'}</p>${returnEpilogueMarkup(s)}</div>${scene?`<div class="result-scene">${scene}</div>`:''}</div><div class="result-metrics">${stats.map(([label,value])=>`<div><span>${label}</span><strong>${value}</strong></div>`).join('')}</div><ul class="result-journey" aria-label="원정 진행도">${steps.map(([label,value,done])=>`<li${done?' class="result-journey-done"':''}><span>${label}</span><strong>${value}</strong></li>`).join('')}</ul>`;
 }
 
+export function resultFatalHitMarkup(s){
+ if(s.status!=='dead'||!s.lastHit?.amount)return '';
+ const hit=s.lastHit,key=hitEnemyKey(hit),name=key?enemyGuide[key].name:hit.source;
+ const portrait=key?`<canvas width="160" height="160" data-enemy="${key}" aria-hidden="true"></canvas>`:'';
+ return `<section class="result-fatal-hit" aria-label="마지막 일격">${portrait}<div><h3>마지막 일격</h3><strong>${escapeHtml(name)}</strong><p>${hit.source!==name?escapeHtml(hit.source)+' · ':''}${hit.floor}층 · −${hit.amount}♥</p></div></section>`;
+}
+
 export function resultBuildMarkup(s){
- const build=skills.filter(skill=>s.player[skill.id]>0).map(skill=>`${skill.name} ${s.player[skill.id]}`).join(' · ')||'없음';
+ const groups=[['습득 기술',buildEntries(s,'skills')],['획득 유물',buildEntries(s,'relics')],
+  ['수집 정수',buildEntries(s,'essences').filter(e=>s.player.essenceCounts?.[e.id]>0)]];
+ const cards=groups.map(([label,items])=>`<section class="result-loot-group"><h3>${label}</h3>${items.length?`<ul>${items.map(item=>`<li>${item.icon}<strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.tag)}</small></li>`).join('')}</ul>`:'<p>획득 없음</p>'}</section>`).join('');
  const peak=s.metrics?.floorDamage?.some(n=>n>0)?`${s.metrics.floorDamage.indexOf(Math.max(...s.metrics.floorDamage))+1}층`:'없음';
- return `<section class="result-build"><h3>마지막 빌드와 생존 기록</h3><dl><div><dt>최종 기술</dt><dd>${escapeHtml(build)}</dd></div><div><dt>유물</dt><dd>${escapeHtml(relicSummary(s.player))}</dd></div><div><dt>탈출 열쇠</dt><dd>${s.key?'획득':'미획득'}</dd></div><div><dt>받은 피해</dt><dd>${s.metrics?.damageTaken||0}하트 · 보호막 방어 ${s.metrics?.shields||0}회</dd></div><div><dt>최대 피해 층</dt><dd>${peak}</dd></div>${s.metrics?.ultimateDamage!==undefined?`<div><dt>궁극기 기록 피해</dt><dd>${Math.round(s.metrics.ultimateDamage)}</dd></div>`:''}<div><dt>마지막 피격</dt><dd>${s.lastHit?escapeHtml(s.lastHit.source):'피격 기록 없음'}</dd></div></dl></section>`;
+ return `<section class="result-build">${cards}<details><summary>생존 기록</summary><dl><div><dt>받은 피해</dt><dd>${s.metrics?.damageTaken||0}하트 · 보호막 방어 ${s.metrics?.shields||0}회</dd></div><div><dt>최대 피해 층</dt><dd>${peak}</dd></div>${s.metrics?.ultimateDamage!==undefined?`<div><dt>궁극기 기록 피해</dt><dd>${Math.round(s.metrics.ultimateDamage)}</dd></div>`:''}<div><dt>마지막 피격</dt><dd>${s.lastHit?escapeHtml(s.lastHit.source):'피격 기록 없음'}</dd></div></dl></details></section>`;
 }

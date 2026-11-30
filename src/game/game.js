@@ -110,7 +110,7 @@ import {drawRoamingEliteBadge} from '../rendering/special-encounter-visuals.js';
 import {drawCriticalSkillStates} from '../rendering/critical-skill-states.js';
 import {criticalFeedback,limitCriticalFeedback,drawCriticalBurst} from '../rendering/critical-feedback.js';
 import {drawArrowImpact,limitArrowImpacts,drawPrecisionBurst,drawSlashContact} from '../rendering/arrow-impact-visuals.js';
-import {deathSummaryMarkup,resultOverviewMarkup,resultBuildMarkup} from '../ui/ui.js';
+import {deathSummaryMarkup,resultOverviewMarkup,resultBuildMarkup,resultFatalHitMarkup} from '../ui/ui.js';
 import {essenceInfo} from '../progression/essences.js';
 import {mobilePortrait} from '../ui/mobile-ui.js';
 import {createPractice,practiceBosses,practiceCleared} from './boss-practice.js';
@@ -421,7 +421,8 @@ function finish(won){if(s.practice){s.status=won?'won':'dead';practiceResult();r
 function resultPanel(){
  if(s?.practice){practiceResult();return;}
  const won=s.status==='won',rankDraft=rankClient.draft(s);stop('result');
- panel(`<div class="result-screen ${won?'result-win':'result-loss'}">${resultOverviewMarkup(s,won?escapeStoryMarkup():'')}${rankingMarkup(s)}${rankDraft?'<button class="primary result-rank" id="rankRegister">'+(rankDraft.receipt?'등록 결과 보기':'이름 남기기 · 랭킹 등록')+'</button>':''}${won?'':deathSummaryMarkup(s)}<p class="result-save">${endResult.ok?'개인 기록을 저장했습니다.':escapeHtml(endResult.error)}</p><div class="result-actions"><button class="primary" id="again">입구로 돌아가기</button><button id="journal">원정 기록 · 도감</button>${s.generationVersion>=17?'<button id="retrySeed">같은 지도에서 새 도전</button>':''}<button id="export">진단 기록 받기</button></div>${resultBuildMarkup(s)}</div>`);
+ panel(`<div class="result-screen ${won?'result-win':'result-loss'}">${resultOverviewMarkup(s,won?escapeStoryMarkup():'')}${resultFatalHitMarkup(s)}${rankingMarkup(s)}${rankDraft?'<button class="primary result-rank" id="rankRegister">'+(rankDraft.receipt?'등록 결과 보기':'이름 남기기 · 랭킹 등록')+'</button>':''}${won?'':deathSummaryMarkup(s)}<p class="result-save">${endResult.ok?'개인 기록을 저장했습니다.':escapeHtml(endResult.error)}</p><div class="result-actions"><button class="primary" id="again">입구로 돌아가기</button><button id="journal">원정 기록 · 도감</button>${s.generationVersion>=17?'<button id="retrySeed">같은 지도에서 새 도전</button>':''}<button id="export">진단 기록 받기</button></div>${resultBuildMarkup(s)}</div>`);
+ renderJournalPortraits($('overlay'));
  button('rankRegister',()=>rankUI.submission(rankDraft,resultPanel));button('again',title);const retrySeed=s.seed,retryCampaign=s.campaign||'classic';button('retrySeed',()=>start(retrySeed,retryCampaign));button('journal',journalPanel);button('export',exportReport);
 }
 
