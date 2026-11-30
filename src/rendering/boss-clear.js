@@ -1,4 +1,5 @@
 import {drawReferenceEffect,referenceMordoDeathPose,drawReferenceMordoRelease} from './reference-frame-art.js';
+import {drawSoftField} from './ground-visuals.js';
 // Event-only, view-only celebration. Never awards XP, replays on load or blocks input.
 const states=new WeakMap();
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
@@ -7,7 +8,8 @@ export const BOSS_CLEAR_DURATION=1.8;
 export function startBossClear(run,room,origin){
  if(!run||!room||states.get(run)?.room===room||origin?.shadowBoss===1||origin?.split)return false;
  const rewardIds=(room.xpDrops||[]).filter(d=>d.burst==='boss'&&d.born>=(run.elapsed??0)-.1).slice(0,16).map(d=>d.id);
- states.set(run,{room,age:0,x:point(origin?.x,480,25,935),y:point(origin?.y,220,45,500),king:!!origin?.king,warden:origin?.warden===true,prism:origin?.prism===true,slime:origin?.boss===true&&origin?.style==='slime',mordo:!!referenceMordoDeathPose(origin),rewardIds,cues:new Set()});return true;
+ const remnant=room.remnantBattle?.version===2&&room.remnantBattle.stage==='done'&&!!room.remnantSeal&&origin?.remnantPartArt===true;
+ states.set(run,{room,age:0,x:point(origin?.x,480,25,935),y:point(origin?.y,220,45,500),king:!!origin?.king,warden:origin?.warden===true,prism:origin?.prism===true,slime:origin?.boss===true&&origin?.style==='slime',remnant,mordo:!!referenceMordoDeathPose(origin),rewardIds,cues:new Set()});return true;
 }
 export const resetBossClear=run=>{if(run)states.delete(run);};
 export function advanceBossClear(run,room,dt,active=true){
@@ -20,7 +22,7 @@ export function skipBossClear(run){const v=run&&states.get(run);if(v)v.age=BOSS_
 export function takeBossClearCues(run){
  const v=run&&states.get(run);if(!v||v.age>=BOSS_CLEAR_DURATION)return [];
  const out=[];
- for(const [at,window,cue] of [[0,.12,'bossImpact'],[.18,.22,'bossBreak'],[.75,.35,'bossRelease']]){
+ for(const [at,window,cue] of [[0,.12,'bossImpact'],[.18,.22,'bossBreak'],[.75,.35,v.remnant?'remnantClear':'bossRelease']]){
   if(v.age<at||v.cues.has(cue))continue;v.cues.add(cue);
   if(v.age<=at+window)out.push(cue);
  }
@@ -36,10 +38,31 @@ export function bossClearShake(run,{reduced=false}={}){
  const strength=4*(1-age/.2)**2;
  return {x:Math.round(Math.sin(age*99+1)*strength),y:Math.round(Math.cos(age*79)*strength*.6)};
 }
+function drawRemnantClear(c,x,y,t,reduced){
+ const age=clamp((t-.09)/.95);
+ if(t<.09||age>=1)return;
+ c.save();c.globalAlpha*=1-age;
+ drawSoftField(c,x,y,132,'#c08ad9',.52);
+ const rings=reduced?1:2;
+ for(let i=0;i<rings;i++){
+  const radius=25+i*18+(reduced?0:age*85);
+  c.lineWidth=i===0?2:1;
+  c.strokeStyle=i===0?'#dba66f':'#b778d2';
+  for(let n=0;n<8;n++){
+   const a=n*Math.PI/4+i*.13;
+   c.beginPath();c.ellipse(x,y,radius,radius*.61,0,a,a+.37);c.stroke();
+  }
+ }
+ if(!reduced)for(let n=0;n<18;n++){
+  const a=n*2.39996,reach=(34+n%5*12)*age,px=Math.round(x+Math.cos(a)*reach),py=Math.round(y+Math.sin(a)*reach*.58-age*(22+n%6*7));
+  c.fillStyle=n%2?'#e1b477':'#c99be5';c.fillRect(px,py,n%3+1,3);
+ }
+ c.restore();
+}
 export function drawBossClear(c,run,room,{reduced=false,combatActive=false}={}){
  const v=run&&states.get(run);if(!v||v.room!==room||v.age>=BOSS_CLEAR_DURATION)return false;
  const t=v.age,fade=clamp((BOSS_CLEAR_DURATION-t)/.35),power=reduced?.55:1;
- const bodyY=clamp(v.y-25,65,475),color=v.king?'#d1a1df':v.prism?'#91cbe5':v.slime?'#8ccfa8':'#e5b974',light=v.king?'#f3def6':v.prism?'#ddf6ff':v.slime?'#dbffdf':'#fff0cf';
+ const bodyY=clamp(v.y-25,65,475),color=v.king?'#d1a1df':v.prism?'#91cbe5':v.slime?'#8ccfa8':v.remnant?'#b88bd6':'#e5b974',light=v.king?'#f3def6':v.prism?'#ddf6ff':v.slime?'#dbffdf':'#fff0cf';
  c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.setLineDash([]);c.lineCap='butt';const alpha=c.globalAlpha;
  // Local impact and floor fracture, never a full-screen white flash.
  if(t<.12){c.globalAlpha=alpha*(1-t/.12)*(reduced?.3:.8);c.strokeStyle=light;c.lineWidth=reduced?2:4;c.beginPath();c.moveTo(v.x-20,bodyY+26);c.lineTo(v.x+20,bodyY-26);c.moveTo(v.x-17,bodyY-8);c.lineTo(v.x+16,bodyY+8);c.stroke();}
@@ -69,6 +92,7 @@ export function drawBossClear(c,run,room,{reduced=false,combatActive=false}={}){
  }
  // Shafts only mark actual, still-present newly dropped boss XP. Existing XP
  // drawing/attraction handles flight and pickup; no fake items or counters.
+ if(v.remnant){c.globalAlpha=alpha;drawRemnantClear(c,v.x,v.y,t,reduced);}
  if(t>.55){
   const glow=clamp((t-.55)/.2)*fade*(reduced?.2:.45),ids=reduced?v.rewardIds.slice(0,6):v.rewardIds;
   for(const id of ids){const drop=room.xpDrops?.find(d=>d.id===id);if(!drop||drop.attract)continue;
@@ -80,9 +104,9 @@ export function drawBossClear(c,run,room,{reduced=false,combatActive=false}={}){
  // Active enemies/projectiles keep their visual space; only a local burst then.
  if(!combatActive&&t>=.55){
   c.save();const a=clamp((t-.55)/.15)*fade;c.globalAlpha*=a;c.textAlign='center';c.font='bold 24px Galmuri, monospace';c.lineWidth=4;c.strokeStyle='#16191f';c.fillStyle=light;
-  const title=v.king?'타락한 왕 격파':v.warden?'수문장 격파':v.prism?'프리즘 격파':v.slime?'슬라임 군체 격파':'보스 격파';c.strokeText(title,480,110);c.fillText(title,480,110);
+  const title=v.king?'타락한 왕 격파':v.warden?'수문장 격파':v.prism?'프리즘 격파':v.slime?'슬라임 군체 격파':v.remnant?'봉인의 잔해 격파':'보스 격파';c.strokeText(title,480,110);c.fillText(title,480,110);
   c.globalAlpha*=.65;c.fillStyle=color;c.fillRect(405,124,150,2);
-  if((v.warden||v.prism||v.slime)&&t>=.75&&!run.practice&&!run.key&&room.used){
+  if((v.warden||v.prism||v.slime||v.remnant)&&t>=.75&&!run.practice&&!run.key&&room.used){
    const hasRelic=room.relicOffers?.length&&!room.relicClaimed;
    const hasStairs=room.type==='boss'&&run.floor+1<run.floors?.length;
    const hint=hasRelic

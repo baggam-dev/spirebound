@@ -2,6 +2,7 @@
 export const SETTINGS_KEY='spirebound.settings.v1';
 export const DEFAULT_SETTINGS=Object.freeze({muted:false,volume:.5,reducedEffects:false});
 const CUES={
+ remnantClear:{gap:.9,bus:'world',priority:5,notes:[[0,130,.22,'triangle',.022,80],[.07,293,.31,'sine',.017],[.14,440,.32,'sine',.012],[.25,659,.27,'triangle',.006,587]]},
  remnantSeal:{gap:.7,bus:'combat',priority:3,notes:[[0,147,.19,'triangle',.019,102],[.06,440,.24,'sine',.011,330],[.13,660,.15,'sine',.006]]},
  remnantWake:{gap:.6,bus:'combat',priority:4,notes:[[0,68,.24,'triangle',.029,42],[.032,378,.11,'triangle',.012,260],[.082,760,.12,'sine',.008,520]]},
  remnantSplit:{gap:.85,bus:'alert',priority:5,duck:.24,notes:[[0,79,.29,'triangle',.035,36],[.018,620,.085,'sawtooth',.006,205],[.06,413,.26,'sine',.014,304],[.17,813,.19,'triangle',.008,540]]},
