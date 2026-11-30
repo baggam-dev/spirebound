@@ -1,3 +1,4 @@
+import {strokeWarning} from './threat-contours.js';
 import {bossAtlas} from './boss-atlas.js';
 import {remnantMotion} from './boss-motion.js';
 const atlas=bossAtlas('sealed-remnant-parts-v1.png',[[110,84],[100,84],[120,76],[110,72],[120,76],[290,185]]);
@@ -36,7 +37,7 @@ export function drawRemnant(c,e,time=0,{attack=null,reduced=false,staticPose=fal
   c.translate(0,-22);
  }else{c.rotate(reduced||staticPose?0:attack?.06*progress:0);c.drawImage(f,-f.width/2,22-f.height);}
  if(!staticPose&&e.part==='mouth'&&attack?.kind==='mouthTongue'){
-  c.strokeStyle='#c6a45f';c.lineWidth=5.6;c.setLineDash([9,4]);c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(attack.aim)*Math.min(100,progress*120),Math.sin(attack.aim)*Math.min(100,progress*120));c.stroke();
+  c.strokeStyle='#c6a45f';c.lineWidth=5.6;c.setLineDash([9,4]);c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(attack.aim)*Math.min(100,progress*120),Math.sin(attack.aim)*Math.min(100,progress*120));strokeWarning(c);
  }c.restore();return true;
 }
 export function drawRemnantDeath(c,f,options={}){

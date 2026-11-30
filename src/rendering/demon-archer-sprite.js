@@ -1,3 +1,4 @@
+import {strokeWarning} from './threat-contours.js';
 import {DeferredImage} from './asset-requests.js';
 import {characterSizes} from './character-sizes.js';
 const frames=[],motion=new WeakMap(),scale=characterSizes.grunt/470;
@@ -38,6 +39,6 @@ export function drawDemonArcherWarning(c,e){
  if(e.type!=='demonArcher'||e.attackPhase!=='warning'||!Number.isFinite(e.aim))return;
  // Direction cues only; 230px is not an attack range or a wall intersection.
  c.save();c.translate(e.x,e.y);c.strokeStyle='#dbbca2';c.lineWidth=.8;c.globalAlpha=.55;c.setLineDash([5,5]);
- for(const offset of [-.14,.14]){const a=e.aim+offset;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*230,Math.sin(a)*230);c.stroke();}
+ for(const offset of [-.14,.14]){const a=e.aim+offset;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*230,Math.sin(a)*230);strokeWarning(c);}
  c.restore();
 }

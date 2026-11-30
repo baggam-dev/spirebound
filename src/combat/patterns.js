@@ -1,3 +1,4 @@
+import {strokeWarning} from '../rendering/threat-contours.js';
 import {movementSlowFactor} from './frost.js';
 import {seekEnemyShot,enemyShotLane} from './enemy-sightline.js';
 import {enhancedWarden,WARDEN_ATTACKS,startWardenMelee,updateWardenMelee} from './warden-attacks.js';
@@ -60,7 +61,7 @@ export function drawPattern(ctx,e,time=0,reduced=false){
    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,WARDEN_ATTACKS.slashRadius,-WARDEN_ATTACKS.halfAngle,WARDEN_ATTACKS.halfAngle);ctx.closePath();ctx.fill();ctx.stroke();
    if(e.attackPhase==='firing'){ctx.strokeStyle='#f0d2a5';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,60,-WARDEN_ATTACKS.halfAngle,WARDEN_ATTACKS.halfAngle);ctx.stroke();}
   }else if(e.pattern==='charge'&&['warning','dash'].includes(e.attackPhase)){
-   ctx.setLineDash([7,5]);ctx.strokeRect(0,-32,WARDEN_ATTACKS.chargeSpeed*WARDEN_ATTACKS.chargeDuration,64);
+   ctx.setLineDash([7,5]);ctx.beginPath();ctx.rect(0,-32,WARDEN_ATTACKS.chargeSpeed*WARDEN_ATTACKS.chargeDuration,64);strokeWarning(ctx);
    ctx.beginPath();ctx.moveTo(110,-9);ctx.lineTo(125,0);ctx.lineTo(110,9);ctx.stroke();
   }
   ctx.restore();ctx.save();ctx.font='11px Galmuri, monospace';ctx.textAlign='center';ctx.fillStyle='#e4c39c';ctx.fillText(e.attackPhase==='recover'?'빈틈!':e.pattern==='cleave'?'전방 베기':'돌진',e.x,e.y-wardenLabelOffset());ctx.restore();return;
@@ -68,7 +69,7 @@ export function drawPattern(ctx,e,time=0,reduced=false){
  ctx.save();ctx.lineWidth=.8;ctx.globalAlpha=e.attackTime<.25?.75:.5;
  if(e.pattern==='slam')drawEnemyLanding(ctx,e,time,{air:e.attackPhase==='leap',recover:e.attackPhase==='recover',radius:85,reduced});
  if(e.pattern==='slam'&&['warning','leap'].includes(e.attackPhase)){drawEnemyField(ctx,e.targetX,e.targetY,85,{time,reduced,progress:1-Math.min(1,e.attackTime)});}
- else if(e.attackPhase==='warning'){ctx.strokeStyle=e.type==='boss'?'#f1b76c':'#dcaa84';ctx.setLineDash([6,5]);const count=e.pattern==='spiral'?4:e.pattern==='ring'?12:1;for(let i=0;i<count;i++){const a=e.patternAim+i*Math.PI*2/count;ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.x+Math.cos(a)*100,e.y+Math.sin(a)*100);ctx.stroke();}}
+ else if(e.attackPhase==='warning'){ctx.strokeStyle=e.type==='boss'?'#f1b76c':'#dcaa84';ctx.setLineDash([6,5]);const count=e.pattern==='spiral'?4:e.pattern==='ring'?12:1;for(let i=0;i<count;i++){const a=e.patternAim+i*Math.PI*2/count;ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.x+Math.cos(a)*100,e.y+Math.sin(a)*100);strokeWarning(ctx);}}
  if(e.pattern!=='slam'&&['warning','firing'].includes(e.attackPhase))drawEnemyMuzzle(ctx,e.x+Math.cos(e.patternAim)*20,e.y+Math.sin(e.patternAim)*20,e.patternAim,{active:e.attackPhase==='firing',progress:1-Math.min(1,e.attackTime/.7),reduced});
  if(e.type==='boss'){ctx.setLineDash([]);ctx.font='11px Galmuri, monospace';ctx.textAlign='center';ctx.fillStyle=e.attackPhase==='recover'?'#a8d5b1':'#efd7a4';ctx.fillText(e.attackPhase==='recover'?'빈틈!':({ring:'원형 탄막',slam:'내려찍기',fan:'교차 부채꼴',spiral:'회전 탄막',cross:'회전 십자포화',pincer:'협공 탄막'})[e.pattern],e.x,e.y-(!e.variant||e.variant==='warden'?wardenLabelOffset():57));}
  ctx.restore();
