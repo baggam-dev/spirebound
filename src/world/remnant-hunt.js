@@ -53,6 +53,7 @@ function pairedPart(part,stage,points,firstId){
  const count=remnantPartCount(part);
  return points.slice(0,count).map(([x,y],i)=>{
   const e=remnantActor(part,firstId+i,stage,x,y);
+  e.remnantPartArt=true;
   if(count===2)e.hp=e.max=i===0?Math.ceil(e.max/2):Math.floor(e.max/2);
   return e;
  });

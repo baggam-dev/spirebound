@@ -4,7 +4,7 @@ export const assetFiles={
  "support-sprites":["ossuary-summoner-atlas-v1.png","choir-cantor-atlas-v1.png","ossuary-minion-atlas-v1.png"],
  "pursuer-sprite":["pursuer-atlas-v1.png"],
  "resurrected-king" : ["king-resurrection-poses-v1.png"],
- "remnant-sprite" : ["sealed-remnant-parts-v1.png","sealed-remnant-whole-v2.png"],
+ "remnant-sprite" : ["sealed-remnant-parts-v1.png","sealed-remnant-whole-v2.png","sealed-remnant-fragments-v2.png"],
  "crossbow-art":["crossbow-poses-v2.png"],
  "vera-sprite":["vera-royal-eye-atlas-v1.png"],
  "enemy-melee-art":["enemy-melee-poses-v1.png"],

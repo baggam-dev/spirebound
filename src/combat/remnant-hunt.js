@@ -36,6 +36,7 @@ export function updateRemnantHunt(s,r,p,dt,bullets,hurt){
  const living=r.enemies.filter(e=>e.remnantHuntVersion===1&&e.hp>0);d.attacks=d.attacks.filter(a=>living.some(e=>remnantOwnsAttack(e,a)));
  if(d.version===2)tickRemnantPartEffects(s,r,p,living,dt,hurt);
  for(const e of living){
+  if(d.version===2&&e.part!=='core')e.remnantPartArt=true;
   const active=d.attacks.some(a=>remnantOwnsAttack(e,a)),key=remnantOwnerKey(d,e);if(e.frozen>0)continue;
   d.partClocks[key]=Math.max(0,(d.partClocks[key]??(d.version===2?1+(e.id%2)*.34:1))-dt*frostAttackRate(e));
   const v2=d.version===2,near=e.part==='core'?140:v2&&e.part==='mouth'?70:180;

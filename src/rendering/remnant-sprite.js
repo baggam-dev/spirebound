@@ -2,9 +2,11 @@ import {strokeWarning} from './threat-contours.js';
 import {bossAtlas} from './boss-atlas.js';
 import {remnantMotion} from './boss-motion.js';
 import {remnantSplitProgress} from './remnant-split-reveal.js';
+import {remnantOwnsAttack} from '../world/remnant-hunt.js';
 const atlas=bossAtlas('sealed-remnant-parts-v1.png',[[110,84],[100,84],[120,76],[110,72],[120,76],[290,185]]);
 const wholeAtlas=bossAtlas('sealed-remnant-whole-v2.png',[[145,146],[145,144],[145,148],[145,145],[145,148],[145,116]]);
-export const remnantSpriteReady=Promise.all([atlas.ready,wholeAtlas.ready]).then(()=>true);
+const fragmentAtlas=bossAtlas('sealed-remnant-fragments-v2.png',[[108,84],[99,84],[105,76],[92,73],[111,76],[99,83]]);
+export const remnantSpriteReady=Promise.all([atlas.ready,wholeAtlas.ready,fragmentAtlas.ready]).then(()=>true);
 export const remnantSpriteState=atlas.state;
 const parts=['hand','foot','eye','nose','mouth','core'];
 const wholePoses={coreStomp:1,coreGaze:2,coreDraw:3,corePulse:3,coreFistLeft:4,coreFistRight:4};
@@ -26,7 +28,11 @@ function drawWholeRemnant(c,e,room,reduced,staticPose){
 
 export function drawRemnant(c,e,time=0,{attack=null,reduced=false,staticPose=false,room=null}={}){
  if(e.remnantVersion!==1||atlas.frames.length!==6)return false;
- const index=parts.indexOf(e.part),f=atlas.frames[index];if(!f)return false;
+ const index=parts.indexOf(e.part),battle=room?.remnantBattle;
+ const fragment=index>=0&&index<5&&(battle?.version===2||e.remnantPartArt===true);
+ const poseAttack=attack??battle?.flashes?.findLast(a=>remnantOwnsAttack(e,a));
+ const fist=fragment&&!staticPose&&e.part==='hand'&&poseAttack?.kind==='fistDash';
+ const f=(fragment?fragmentAtlas.frames[fist?5:index]:null)??atlas.frames[index];if(!f)return false;
  const core=index===5,m=remnantMotion(e,room,attack,{reduced,staticPose}),progress=attack?Math.min(1,1-attack.time/1.1):0;
  if(core&&e.remnantHuntVersion===1){
   if(drawWholeRemnant(c,e,room,reduced,staticPose))return true;
@@ -38,7 +44,7 @@ export function drawRemnant(c,e,time=0,{attack=null,reduced=false,staticPose=fal
  c.save();c.translate(Math.round(e.x),Math.round(e.y));c.imageSmoothingEnabled=false;
  const reveal=room?.remnantBattle?.splitReveal;
  if(reveal&&!reduced&&!staticPose)c.globalAlpha*=Math.min(1,.52+remnantSplitProgress(reveal)*.68);
- if(room?.remnantBattle?.version===2&&['hand','foot','eye'].includes(e.part)&&e.id%2===1)c.scale(-1,1);
+ if(fragment&&['hand','foot','eye'].includes(e.part)&&e.id%2===1)c.scale(-1,1);
  if(!reduced&&!staticPose&&attack?.duration){
   const phase=Math.max(0,1-attack.time/attack.duration);
   if(attack.kind==='footStamp')m.lift+=Math.round(Math.sin(phase*Math.PI)*57);
@@ -72,5 +78,5 @@ export function drawRemnant(c,e,time=0,{attack=null,reduced=false,staticPose=fal
  }c.restore();return true;
 }
 export function drawRemnantDeath(c,f,options={}){
- if(!f.remnant)return false;c.save();const age=1-f.t/f.duration;c.globalAlpha*=1-age;c.translate(0,options.reduced?0:age*14);const ok=drawRemnant(c,{variant:'demon',remnantVersion:1,remnantHuntVersion:f.remnantHuntVersion,remnantWhole:f.remnantWhole,part:f.bodyPart,x:f.x,y:f.y},0,{...options,staticPose:true});c.restore();return ok;
+ if(!f.remnant)return false;c.save();const age=1-f.t/f.duration;c.globalAlpha*=1-age;c.translate(0,options.reduced?0:age*14);const ok=drawRemnant(c,{variant:'demon',id:f.enemyId,remnantVersion:1,remnantHuntVersion:f.remnantHuntVersion,remnantWhole:f.remnantWhole,remnantPartArt:f.remnantPartArt,part:f.bodyPart,x:f.x,y:f.y},0,{...options,staticPose:true});c.restore();return ok;
 }
