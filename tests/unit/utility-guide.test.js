@@ -39,5 +39,5 @@ test('all six build guides use the same skill rules and actual relic cooldown wi
 });
 test('pause does not claim an owned skill can be pressed until play resumes; absent skills get acquisition guidance',()=>{
  const s=setup('frostWave');assert.equal(utilityGuide(s,{paused:true}).short,'일시정지');assert.match(utilityGuide(s,{paused:true}).status,/재개/);
- assert.equal(utilityGuide(s).short,'준비');delete s.player.utility;assert.equal(utilityUseState(s).code,'unowned');assert.match(utilityGuide(s).tip,/룰렛/);
+ assert.equal(utilityGuide(s).short,'준비');delete s.player.utility;assert.equal(utilityUseState(s).code,'unowned');assert.match(utilityGuide(s).tip,/3층.*4층.*기록관/);
 });

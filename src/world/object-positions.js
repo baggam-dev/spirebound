@@ -9,7 +9,7 @@ export function utilityKeeperPoint(room){
  const stairs=objectPoint(room);
  for(const [dx,dy] of keeperOffsets){
   const spot={x:stairs.x+dx,y:stairs.y+dy};
-  if(!blocked(spot.x,spot.y,28,room.obstacles)&&!segmentBlocked(stairs,spot,16,room.obstacles))return spot;
+  if(!blocked(spot.x,spot.y,28,room.obstacles)&&!segmentBlocked(stairs,spot,room.obstacles,16))return spot;
  }
  return stairs;
 }
