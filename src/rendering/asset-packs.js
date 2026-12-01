@@ -1,4 +1,5 @@
 import {assetFiles} from './asset-manifest.js';
+import {conservatoryPlateFiles} from './conservatory-room-plates.js';
 import {activateAssetFiles} from './asset-requests.js';
 const common=['hero-sprite','grunt-sprite','companion-roll-art','skill-icons','relic-icons','xp-shards','spectral-blade','crossbow-art'];
 const early=['enemy-melee-art','chaser-walk','chaser-slash','archer-walk','charger-walk','scatter-walk','ricochet-walk','laser-walk','brute-walk'];
@@ -41,7 +42,7 @@ export function floorAssetPlan(floor,{returning=false,enemies=[]}={}){
  // chest bosses are taken from the real floor/room roster rather than floor number.
  if(returning&&floor===0)modules.push('demon-bat-sprite','demon-soldier-sprite','demon-archer-sprite','demon-captain-sprite');
  for(const key of enemies){const extra=actorPlan(key);modules.push(...extra.modules);feedback.push(...extra.feedback);}
- return {modules:[...new Set(modules)],feedback:[...new Set(feedback)],extra:['environment-hall-atlas-v1.png','environment-stone-reference-v1.png',halls[floor],...(floor===4?['conservatory-architecture-v1.png','conservatory-decor-v1.png']:[]),...(floor===9?['royal-reliquary-v1.png']:[]),...(floor>=6?['high-hall-atlas-v2.png']:[])].filter(Boolean)};
+ return {modules:[...new Set(modules)],feedback:[...new Set(feedback)],extra:['environment-hall-atlas-v1.png','environment-stone-reference-v1.png',halls[floor],...(floor===4?['conservatory-architecture-v1.png','conservatory-decor-v1.png',...conservatoryPlateFiles]:[]),...(floor===9?['royal-reliquary-v1.png']:[]),...(floor>=6?['high-hall-atlas-v2.png']:[])].filter(Boolean)};
 }
 export function portraitAssetPlan(key){
  if(['ossuarySummoner','choirCantor','ossuaryMinion'].includes(key))return {modules:['support-sprites'],feedback:[],extra:[]};

@@ -15,7 +15,7 @@ export function roomTorchAnchors(room){
 }
 
 // Approved stone / iron / rune treatments. View only; entry geometry and RNG are untouched.
-export function drawReadableDoors(c,room,{floor=0,locked=false,sealed=false,doors=[]}={}){
+export function drawReadableDoors(c,room,{floor=0,locked=false,sealed=false,doors=[],plate=false}={}){
  const style=floor===2?'archive':floor===3?'prism':[1,6,7,8,9].includes(floor)?'iron':'stone';
  const palette={stone:['#a49b83','#dbca8c'],archive:['#9889a4','#dfcbef'],prism:['#73949a','#a2e4de'],iron:['#9b7c7a','#e5b481']}[style];
  c.save();try{c.imageSmoothingEnabled=false;
@@ -26,7 +26,7 @@ export function drawReadableDoors(c,room,{floor=0,locked=false,sealed=false,door
     else if(d===1){c.translate(p.x+29,p.y);c.rotate(Math.PI/2);}
     else if(d===2){c.translate(p.x+80,p.y+35);c.rotate(Math.PI);}
     else{c.translate(p.x,p.y+70);c.rotate(-Math.PI/2);}
-    if(floor===4&&paintConservatoryDoor(c,w,h,locked,sealed))continue;
+    if(floor===4&&paintConservatoryDoor(c,w,h,locked,sealed,plate&&d===0?19:0))continue;
     const [material,edge]=palette;
     c.fillStyle='#121a20';c.fillRect(0,0,w,h);
     c.fillStyle=material;c.fillRect(0,0,9,h);c.fillRect(w-9,0,9,h);c.fillRect(0,0,w,6);

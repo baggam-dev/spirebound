@@ -52,7 +52,7 @@ export function paintConservatoryWalls(c,walls){
 }
 
 // Called in the passage's own coordinate system for every door direction.
-export function paintConservatoryDoor(c,w,h,locked,sealed){
+export function paintConservatoryDoor(c,w,h,locked,sealed,depth=0){
  if(!conservatoryReady())return false;
  c.fillStyle='#15121a';c.fillRect(0,0,w,h);
  c.save();c.beginPath();c.rect(0,0,w,7);c.rect(0,0,13,h);c.rect(w-13,0,13,h);
@@ -65,6 +65,14 @@ export function paintConservatoryDoor(c,w,h,locked,sealed){
  }
  c.fillStyle='#a2815b';c.fillRect(w/2-4,4,8,4);
  c.fillStyle='#74644d';c.fillRect(11,h-5,w-22,5);
+ if(depth>0){
+  c.save();
+  const step=c.createLinearGradient(0,h,0,h+depth);
+  step.addColorStop(0,'#45372d');step.addColorStop(.53,'#4d4034');step.addColorStop(1,'#4d403400');
+  c.fillStyle=step;c.fillRect(12,h,w-24,depth);
+  c.fillStyle='#d2aa723b';c.fillRect(13,h+4,w-26,1);c.fillRect(14,h+10,w-28,1);
+  c.restore();
+ }
  if(locked){
   c.fillStyle='#2f2325';c.fillRect(12,8,w-24,h-13);
   c.fillStyle='#5c4641';for(let x=16;x<w-11;x+=7)c.fillRect(x,9,2,h-15);
