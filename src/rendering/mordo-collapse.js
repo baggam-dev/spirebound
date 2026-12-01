@@ -1,5 +1,6 @@
 // Presentation only: deterministic room details, no gameplay RNG or saved state.
 import {drawReferenceMordoSlash} from './reference-frame-art.js';
+import {roomDoorFrame,roomGeometry} from '../world/room-geometry.js';
 export const MORDO_COLLAPSE_SECONDS=2.4;
 export function collapseShake(token,reduced=false){
  if(reduced||token?.kind!=='return'||(!token.fresh||!token.mordo))return {x:0,y:0};
@@ -18,17 +19,21 @@ export function drawMordoCollapse(c,token,reduced=false){
 export function drawCollapseEnvironment(c,s,r,reduced=false){
  if(!s?.key||s.practice||s.bossLayoutVersion===1&&s.campaign!=='expanded')return;
  const seed=(s.floor+1)*71+(r.x||0)*37+(r.y||0)*101,t=s.elapsed||0;
- c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.setLineDash([]);
+ const {frame,footprint}=roomGeometry(r),bounds=footprint||frame;
+ const doorZones=(r.doorPositions||[]).flatMap((at,d)=>at===null?[]:[{...roomDoorFrame(r,d),w:d%2?29:80,h:d%2?70:61}]);
+ const byDoor=(x,y)=>doorZones.some(p=>x>=p.x-30&&x<=p.x+p.w+30&&y>=p.y-30&&y<=p.y+p.h+30);
+ const seam=s.floor===3||s.floor===6||s.floor===8?'#8a688988':s.floor===7?'#a3709988':'#b95b3e88';
+ c.save();c.beginPath();c.rect(bounds.x+25,bounds.y+45,bounds.width-50,bounds.height-85);c.clip();c.setLineDash([]);
  // Sparse floor fissures stay away from the central path and door centres.
  for(let i=0;i<14;i++){
   const x=65+(seed+i*149)%825,y=85+(seed*3+i*89)%370;
-  if(Math.abs(x-480)<90||Math.abs(y-270)<45)continue;
+  if(Math.abs(x-480)<90||Math.abs(y-270)<45||byDoor(x,y))continue;
   c.strokeStyle='#120f16';c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.lineTo(x+12,y+8);c.lineTo(x+7,y+20);c.lineTo(x+22,y+30);c.stroke();
-  c.strokeStyle='#b95b3e88';c.lineWidth=1;c.stroke();
+  c.strokeStyle=seam;c.lineWidth=1;c.stroke();
  }
  for(let i=0;i<12;i++){
   const side=i%4,u=80+(seed+i*113)%(side<2?350:780),x=side===0?36:side===1?916:u,y=side<2?u:side===2?54:481;
-  if(Math.abs(x-480)<65||Math.abs(y-270)<60)continue;
+  if(Math.abs(x-480)<65||Math.abs(y-270)<60||byDoor(x,y))continue;
   c.strokeStyle='#b75d4380';c.lineWidth=2;c.beginPath();c.moveTo(x-6,y-10);c.lineTo(x+3,y);c.lineTo(x-4,y+12);c.stroke();
   const flicker=reduced?0:Math.sin(t*5+i)*2;c.fillStyle='#ce692e99';c.fillRect(x,y-7-flicker,4,10+flicker);c.fillStyle='#efbd6388';c.fillRect(x+1,y-3,2,5);
  }

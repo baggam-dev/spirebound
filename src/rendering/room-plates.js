@@ -6,6 +6,9 @@ const floors={
   {file:'forgotten-room-hall-v1.png',role:'hall',doors:15,lamps:[[176,27],[480,27],[785,27]]},
   {file:'forgotten-room-first-v1.png',role:'first',doors:15,lamps:[[69,29],[893,29]]},
  ],
+ 1:[{file:'warden-room-hall-v1.png',role:'hall',doors:15,northDoorHeight:61,lamps:[[150,42],[810,42]],light:'#ffb668'}],
+ 2:[{file:'archive-room-hall-v1.png',role:'hall',doors:15,northDoorHeight:61,lamps:[[150,42],[810,42]],light:'#f4bd7c'}],
+ 3:[{file:'prism-room-hall-v1.png',role:'hall',doors:15,northDoorHeight:61,lamps:[[150,42],[810,42]],light:'#96e5ed'}],
  4:[
   {file:'conservatory-room-root-v1.png',role:'hall',doors:15,lamps:[[190,28],[480,28],[770,28],[30,150],[928,150]]},
   {file:'conservatory-room-moss-v1.png',role:'hall',doors:15,lamps:[]},
@@ -28,6 +31,10 @@ const floors={
  8:[
   {file:'commander-room-hall-v1.png',role:'hall',doors:15,northDoorHeight:61,lamps:[[161,45],[800,45]],light:'#a4d7ff'},
   {file:'commander-room-boss-v1.png',role:'boss',doors:15,northDoorHeight:61,lamps:[[166,43],[795,43]],light:'#b5dfff'},
+ ],
+ 9:[
+  {file:'eternal-room-sanctuary-v1.png',role:'hall',doors:15,northDoorHeight:61,lamps:[[150,42],[810,42]],light:'#ff947b'},
+  {file:'eternal-room-throne-v1.png',role:'throne',doors:15,northDoorHeight:61,lamps:[[150,42],[810,42]],light:'#ff947b'},
  ],
 };
 export const roomPlateFiles=floor=>(floors[floor]||[]).map(({file})=>file);
@@ -54,6 +61,7 @@ export function roomPlate(run,room){
  const mask=(room.doorPositions??[0,0,0,0]).reduce((m,at,d)=>at===null?m:m|1<<d,0);
  const matching=plates.filter(p=>images.has(p.file)&&(p.doors&mask)===mask);
  const role=run.floor===0?(room.tutorial?'first':'hall'):
+  run.floor===9?(room.type==='boss'?'throne':'hall'):
   run.floor===8?(room.type==='boss'?'boss':'hall'):
   run.floor===7?(room.type==='boss'?'core':room.remnantPart?'vault':'hall'):
   run.floor===6?(room.gate?'gate':'hall'):

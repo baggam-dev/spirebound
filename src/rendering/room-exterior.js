@@ -16,8 +16,8 @@ export function roomTorchAnchors(room){
 
 // Approved stone / iron / rune treatments. View only; entry geometry and RNG are untouched.
 export function drawReadableDoors(c,room,{floor=0,locked=false,sealed=false,doors=[],plate=false}={}){
- const style=floor===0&&plate?'slate':floor===5&&plate?'brass':floor===6&&plate?'observatory':floor===7&&plate?'basalt':floor===8&&plate?'frost':floor===2?'archive':floor===3?'prism':[1,6,7,8,9].includes(floor)?'iron':'stone';
- const palette={frost:['#586c7e','#b4d3e9'],basalt:['#66536b','#cbacd8'],observatory:['#687489','#a6c5e1'],brass:['#976a4c','#efb57d'],slate:['#637081','#c1a67d'],stone:['#a49b83','#dbca8c'],archive:['#9889a4','#dfcbef'],prism:['#73949a','#a2e4de'],iron:['#9b7c7a','#e5b481']}[style];
+ const style=floor===0&&plate?'slate':floor===5&&plate?'brass':floor===6&&plate?'observatory':floor===7&&plate?'basalt':floor===8&&plate?'frost':floor===9&&plate?'throne':floor===2?'archive':floor===3?'prism':[1,6,7,8,9].includes(floor)?'iron':'stone';
+ const palette={throne:['#765548','#edbd83'],frost:['#586c7e','#b4d3e9'],basalt:['#66536b','#cbacd8'],observatory:['#687489','#a6c5e1'],brass:['#976a4c','#efb57d'],slate:['#637081','#c1a67d'],stone:['#a49b83','#dbca8c'],archive:['#9889a4','#dfcbef'],prism:['#73949a','#a2e4de'],iron:['#9b7c7a','#e5b481']}[style];
  c.save();try{c.imageSmoothingEnabled=false;
   for(let d=0;d<4;d++)if(doors[d]){
    const p=roomDoorFrame(room,d),w=d%2?70:80,h=d%2?29:d===0?(plate?.northDoorHeight??35):35;

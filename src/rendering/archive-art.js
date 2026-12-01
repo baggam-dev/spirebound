@@ -1,3 +1,4 @@
+import {roomPlate} from './room-plates.js';
 import {DeferredImage} from './asset-requests.js';
 import {environmentMaterial,environmentSurface,environmentReferenceReady} from './environment-material.js';
 // Approved floor 3 archive materials. All caches live outside run/save/game RNG state.
@@ -64,7 +65,7 @@ function tablePage(c,o,t,reduced){
  for(let i=0;i<4;i++){const sy=Math.floor(i*f.height/4),end=Math.floor((i+1)*f.height/4),shift=!reduced&&i===3?Math.round(Math.sin(t*1.4+o.x*.03)):0;c.drawImage(f,0,sy,f.width,end-sy,x+shift,y+i*2,12,2);}c.restore();
 }
 export function drawArchiveDetails(c,s,r,reduced=false){
- if(s.floor!==2)return;if(!archiveLoaded()){loadArchiveArt();return;}const seed=roomSeed(s,r),t=reduced?0:s.elapsed;c.save();
+ if(s.floor!==2||roomPlate(s,r))return;if(!archiveLoaded()){loadArchiveArt();return;}const seed=roomSeed(s,r),t=reduced?0:s.elapsed;c.save();
  // Wall bookcases never masquerade as new blockers on a traversal lane.
  drawArchiveProp(c,6,seed%2?190:770,41,Math.min(59,31*frames[6].width/frames[6].height));drawArchiveProp(c,8,seed%2?770:190,42,Math.min(39,26*frames[8].width/frames[8].height));
  for(const x of [125,835])drawArchiveProp(c,9,x,35,21);

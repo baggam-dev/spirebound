@@ -1,3 +1,4 @@
+import {roomPlate} from './room-plates.js';
 import {DeferredImage} from './asset-requests.js';
 import {environmentMaterial,environmentSurface,environmentReferenceReady} from './environment-material.js';
 // Approved floor 4 prism materials. All caches live outside run/save/game RNG state.
@@ -64,7 +65,7 @@ function glimmer(c,x,y,t,phase,reduced){
  c.save();c.globalAlpha*=strength;c.fillStyle='#b9dbed';c.fillRect(Math.round(x),Math.round(y),2,2);c.restore();
 }
 export function drawPrismHallDetails(c,s,r,reduced=false){
- if(s.floor!==3)return;if(!prismHallLoaded()){loadPrismHallArt();return;}const seed=roomSeed(s,r),t=reduced?0:s.elapsed;c.save();
+ if(s.floor!==3||roomPlate(s,r))return;if(!prismHallLoaded()){loadPrismHallArt();return;}const seed=roomSeed(s,r),t=reduced?0:s.elapsed;c.save();
  // All new static dressings stay within the pre-existing wall strips.
  for(const x of [125,835])drawPrismHallProp(c,9,x,35,Math.min(22,29*frames[9].width/frames[9].height));
  for(const [x,index] of [[190,6],[770,8]])drawPrismHallProp(c,index,x,42,Math.min(42,30*frames[index].width/frames[index].height));

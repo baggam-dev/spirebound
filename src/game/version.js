@@ -1,1 +1,1 @@
-export const RELEASE='0.70.0-prebeta';
+export const RELEASE='0.71.0-prebeta';

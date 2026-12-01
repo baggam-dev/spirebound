@@ -1,3 +1,4 @@
+import {roomPlate} from './room-plates.js';
 import {DeferredImage} from './asset-requests.js';
 import {drawWardenRoom} from './warden-room-art.js';
 import {environmentMaterial,environmentSurface,environmentReferenceReady} from './environment-material.js';
@@ -53,7 +54,7 @@ function banner(c,x,top,t,reduced){
  drawGuardProp(c,9,x,top+1,25);c.restore();
 }
 export function drawGuardHallDetails(c,s,r,reduced=false){
- if(s.floor!==1)return;if(!guardHallLoaded()){loadGuardHallArt();return;}const seed=roomSeed(s,r),t=reduced?0:s.elapsed;c.save();
+ if(s.floor!==1)return;if(roomPlate(s,r)){drawWardenRoom(c,s,r);return;}if(!guardHallLoaded()){loadGuardHallArt();return;}const seed=roomSeed(s,r),t=reduced?0:s.elapsed;c.save();
  // Wall-mounted dressings remain wholly inside the existing upper wall, away from offset doors.
  for(const x of [160,800])banner(c,x,12,t,reduced);
  for(const x of [125,835])drawGuardProp(c,10,x,35,17);
