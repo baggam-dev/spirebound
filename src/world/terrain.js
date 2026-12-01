@@ -81,8 +81,8 @@ function drawBasicObstacle(ctx,o){
  }
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(entry.image,o.x-3,o.y-2,entry.w,entry.h);ctx.restore();
 }
-export function drawObstacles(ctx,obstacles=[],floor=0,drawOverride=null,plateBounds=null){
- drawStoneWalls(ctx,obstacles,floor,plateBounds);
+export function drawObstacles(ctx,obstacles=[],floor=0,drawOverride=null,plateBounds=null,texture=null){
+ drawStoneWalls(ctx,obstacles,floor,plateBounds,texture);
  for(const o of obstacles){
   if(o.type==='wall'||o.demonHole||o.demonBolt||o.remnantFootprint)continue;
   if(drawOverride?.(ctx,o))continue;

@@ -39,6 +39,7 @@ const floors={
 };
 export const roomPlateFiles=floor=>(floors[floor]||[]).map(({file})=>file);
 const images=new Map(),pending=new Map();
+export const roomPlateTexture=plate=>plate?images.get(plate.file):undefined;
 
 export function loadRoomPlates(floor){
  if(pending.has(floor))return pending.get(floor);

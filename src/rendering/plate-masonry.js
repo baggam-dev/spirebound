@@ -7,7 +7,16 @@ const materials=[
  ['#324252','#202d3c','#151e2a','#536879'],['#473734','#2c2021','#1f1619','#735442'],
 ];
 
-function paintWallBond(c,{side,axis,start,end},cap,face,mortar,highlight){
+function paintStoneTexture(c,texture,n,x,y,w,h,opacity){
+ if(!texture)return;
+ // Sample the authored perimeter, below the playable floor and clear of animated doors.
+ const sx=46+n%838,sy=509+(n>>>10)%10;
+ c.globalAlpha=opacity;
+ c.drawImage(texture,sx,sy,34,16,x,y,w,h);
+ c.globalAlpha=1;
+}
+
+function paintWallBond(c,{side,axis,start,end},cap,face,mortar,highlight,texture){
  const span=end-start;
  if(span<18)return;
  const horizontal=side==='top'||side==='bottom',inward=side==='top'||side==='left'?1:-1;
@@ -23,6 +32,7 @@ function paintWallBond(c,{side,axis,start,end},cap,face,mortar,highlight){
   const depth=i%2?14:20;
   c.fillStyle=mortar;c.fillRect(x-2,-outside,width+4,outside+depth+3);
   c.fillStyle=cap;c.fillRect(x,-outside,width,outside+depth);
+  paintStoneTexture(c,texture,(Math.imul(x,2246822519)^Math.imul(axis,1597334677))>>>0,x,-outside,width,outside+depth,.79);
   c.fillStyle=highlight;c.globalAlpha=.6;c.fillRect(x+1,-outside+1,width-2,2);
   c.fillRect(x+2,4,width-4,1);c.globalAlpha=1;
   c.fillStyle=face;c.fillRect(x,depth-4,width,4);
@@ -31,7 +41,7 @@ function paintWallBond(c,{side,axis,start,end},cap,face,mortar,highlight){
  c.restore();
 }
 
-export function paintPlateMasonry(c,walls,edges,floor,bounds){
+export function paintPlateMasonry(c,walls,edges,floor,bounds,texture){
  const [cap,face,mortar,highlight]=materials[floor]??materials[0];
  const exposed=[],attached=[];
  for(const edge of edges){
@@ -42,6 +52,7 @@ export function paintPlateMasonry(c,walls,edges,floor,bounds){
   (joins?attached:exposed).push(edge);
  }
  c.save();
+ c.imageSmoothingEnabled=false;
  // Cast shadows outward. The masonry itself stays inside the collision silhouette.
  for(const {side,axis,start,end} of exposed){
   if(side!=='bottom'&&side!=='right')continue;
@@ -60,11 +71,12 @@ export function paintPlateMasonry(c,walls,edges,floor,bounds){
    const id=row*64+col;if(tiles.has(id))continue;tiles.add(id);
    const bx=col*36+shift,n=(Math.imul(row+41,2654435761)^Math.imul(col+71,1597334677))>>>0;
    c.fillStyle=cap;c.fillRect(bx+1,by+1,34,16);
+   paintStoneTexture(c,texture,n,bx+1,by+1,34,16,.82);
    c.fillStyle=n&1?'#0b101621':'#d2c2ae0c';c.fillRect(bx+1,by+1,34,16);
    c.fillStyle='#050a1440';c.fillRect(bx+3,by+14,30,2);
    c.fillStyle=highlight;c.globalAlpha=.40;c.fillRect(bx+3,by+2,12+n%16,1);c.globalAlpha=1;
    // Pixel clusters break up the cap without changing its silhouette.
-   for(let i=0;i<16;i++){
+   for(let i=0;i<(texture?4:16);i++){
     const detail=(Math.imul(n^i,2246822519)>>>0),dx=2+detail%29,dy=3+(detail>>>12)%11;
     c.fillStyle=i%3?'#0b111b27':'#b9b7ab22';
     c.fillRect(bx+dx,by+dy,1+(detail>>>21)%4,1+(detail>>>26)%2);
@@ -90,5 +102,5 @@ export function paintPlateMasonry(c,walls,edges,floor,bounds){
   }
  }
  c.restore();
- for(const edge of attached)paintWallBond(c,edge,cap,face,mortar,highlight);
+ for(const edge of attached)paintWallBond(c,edge,cap,face,mortar,highlight,texture);
 }

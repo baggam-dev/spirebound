@@ -101,18 +101,18 @@ export function paintStoneWalls(ctx,obstacles,floor=0){
  }
  ctx.restore();
 }
-export function drawStoneWalls(ctx,obstacles,floor=0,plateBounds=null){
+export function drawStoneWalls(ctx,obstacles,floor=0,plateBounds=null,texture=null){
  if(!obstacles.some(o=>o.type==='wall'))return;
  const art=plateBounds?[plateBounds.x,plateBounds.y,plateBounds.width,plateBounds.height].join(','):
   floor===0?environmentArtVersion():floor===1?guardHallVersion():floor===2?archiveVersion():floor===3?prismHallVersion():isInfestedFloor(floor)?infestedHallVersion():isUpperHallFloor(floor)?upperHallVersion(floor):0;
  const key=floor+':'+art+':'+stamp(obstacles);let entry=surfaces.get(obstacles);
- if(!entry||entry.key!==key){
+ if(!entry||entry.key!==key||entry.texture!==texture){
   const canvas=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(960,540):typeof document!=='undefined'?document.createElement('canvas'):null;
   if(canvas){canvas.width=960;canvas.height=540;}
   const layer=canvas?.getContext('2d');
   if(plateBounds){
    const walls=obstacles.filter(o=>o.type==='wall').flatMap(stoneFragments);
-   paintPlateMasonry(layer||ctx,walls,stoneWallEdges(walls),floor,plateBounds);
+   paintPlateMasonry(layer||ctx,walls,stoneWallEdges(walls),floor,plateBounds,texture);
    if(!layer)return;
    entry={key,canvas};
   }else{
@@ -120,6 +120,7 @@ export function drawStoneWalls(ctx,obstacles,floor=0,plateBounds=null){
    paintStoneWalls(layer,obstacles,floor);paintBrokenFaces(layer,obstacles,floor);const walls=obstacles.filter(o=>o.type==='wall'),x=Math.max(0,Math.floor(Math.min(...walls.map(o=>o.x)))),y=Math.max(0,Math.floor(Math.min(...walls.map(o=>o.y)))),w=Math.min(960,Math.ceil(Math.max(...walls.map(o=>o.x+o.w))))-x,h=Math.min(540,Math.ceil(Math.max(...walls.map(o=>o.y+o.h))))-y;entry={key,canvas:environmentSurface(canvas),x,y,w,h};
   }
  }
+ entry.texture=texture;
  surfaces.delete(obstacles);surfaces.set(obstacles,entry);
  while(surfaces.size>4)surfaces.delete(surfaces.keys().next().value);
  if(plateBounds){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(entry.canvas,0,0);ctx.restore();return;}
