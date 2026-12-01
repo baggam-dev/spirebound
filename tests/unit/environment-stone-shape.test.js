@@ -17,6 +17,17 @@ test('broken stone corners are deterministic, bounded and do not modify saved ge
 });
 test('upper room wall blocks at y40 also have visible broken corners',()=>{assert.ok(stoneFragments({type:'wall',x:25,y:40,w:155,h:180}).length>1);});
 
+test('asymmetric buttresses keep a solid perimeter and open a deep interior corner',()=>{
+ for(const o of [{type:'wall',x:25,y:40,w:155,h:180},{type:'wall',x:780,y:315,w:155,h:180}]){
+  const left=o.x===25,perimeter=left?o.x+1:o.x+o.w-1;
+  const cut={x:left?o.x+o.w-9:o.x+9,y:o.y+8};
+  assert.ok(blocked(perimeter,cut.y,0,[o]));
+  assert.ok(!blocked(cut.x,cut.y,0,[o]));
+  assert.ok(!segmentBlocked(cut,{x:cut.x+(left?1:-1)*60,y:cut.y},[o]));
+  assert.ok(blocked(o.x+o.w/2,o.y+o.h/2,14,[o]));
+ }
+});
+
 test('point, segment and demon ray collision agree with the visible stone pieces',()=>{
  const o={type:'wall',x:260,y:180,w:80,h:60},parts=stoneFragments(o);
  for(let y=o.y+.5;y<o.y+o.h;y+=2)for(let x=o.x+.5;x<o.x+o.w;x+=2){

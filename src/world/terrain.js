@@ -67,6 +67,37 @@ export function navigationRoute(body,target,obstacles=[],radius=18){
 export function steering(body,target,obstacles=[],radius=18){return navigationRoute(body,enemyNavigationTarget(body,target),obstacles,radius).angle;}
 function paintBasicObstacle(ctx,o,grounded=false){
  const {x,y,w,h}=o;
+ if(grounded){
+  ctx.save();ctx.translate(x,y);ctx.scale(w/72,h/48);
+  if(o.type==='bones'){
+   ctx.fillStyle='#b5a88e';
+   for(const [bx,by,a,len] of [[10,16,-.6,23],[25,25,.7,27],[17,36,-.24,21],[43,30,-.55,20],[37,8,.58,19]]){
+    ctx.save();ctx.translate(bx,by);ctx.rotate(a);ctx.fillRect(2,0,len-4,3);
+    ctx.fillRect(0,-1,5,5);ctx.fillRect(len-5,-1,5,5);ctx.restore();
+   }
+   ctx.fillStyle='#d4c5a8';ctx.fillRect(49,12,17,15);ctx.fillRect(53,25,10,5);
+   ctx.fillStyle='#453c37';ctx.fillRect(51,19,4,4);ctx.fillRect(60,19,4,4);
+  }else{
+   ctx.fillStyle='#30231f';ctx.fillRect(2,9,68,o.type==='table'?27:37);
+   ctx.fillRect(5,34,8,12);ctx.fillRect(58,34,8,12);
+   ctx.fillStyle='#674c37';ctx.fillRect(2,2,68,12);
+   ctx.fillStyle='#a07850';ctx.fillRect(4,2,64,2);
+   if(o.type==='bookshelf'){
+    for(let row=0;row<2;row++){
+     const sy=15+row*13;
+     for(let i=0;i<8;i++){ctx.fillStyle=['#a27859','#6d827b','#997b64'][(i+row)%3];ctx.fillRect(7+i*7,sy+i%3,4,9-i%3);}
+     ctx.fillStyle='#73523a';ctx.fillRect(4,sy+9,64,3);
+    }
+   }else{
+    ctx.fillStyle='#836144';ctx.fillRect(3,4,66,27);
+    ctx.fillStyle='#513827';for(const sy of [10,18,26])ctx.fillRect(4,sy,64,1);
+    ctx.fillStyle='#b5a17d';ctx.fillRect(46,9,12,9);
+    ctx.fillStyle='#2c261e';ctx.fillRect(16,12,6,9);
+   }
+   ctx.fillStyle='#9c7857';ctx.fillRect(5,34,61,1);
+  }
+  ctx.restore();return;
+ }
  if(!grounded){ctx.fillStyle='#0007';ctx.fillRect(x-3,y+7,w+6,h);ctx.fillStyle='#17201e';ctx.fillRect(x-2,y-2,w+4,h+4);}
  if(o.type==='rock'){ctx.fillStyle='#647169';ctx.fillRect(x+8,y,w-16,h);ctx.fillRect(x,y+10,w,h-20);ctx.fillStyle='#8c9480';ctx.fillRect(x+12,y+5,w-30,7);ctx.fillStyle='#414e49';ctx.fillRect(x+20,y+22,5,h-27);}
  if(o.type==='bookshelf'){ctx.fillStyle='#685239';ctx.fillRect(x,y,w,h);for(let row=0;row<2;row++){ctx.fillStyle='#282b25';ctx.fillRect(x+5,y+6+row*23,w-10,18);for(let i=0;i<Math.floor((w-12)/10);i++){ctx.fillStyle=['#9b6e58','#708980','#aea071'][i%3];ctx.fillRect(x+8+i*10,y+8+row*23,6,14);}}}
