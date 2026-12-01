@@ -9,16 +9,43 @@ test('elite blast emits one burst at the unchanged damage time',()=>{
  assert.equal(effects[0].hostileBurst,true);
  tickBlasts(room,1,{x:100,y:100},n=>hits.push(n),effects);assert.equal(effects.length,1);
 });
-test('hostile fields clip edge notches and fade at the real radius',()=>{
- const radii=[],stops=[],segments=[];let clips=0,from;
- const c={globalAlpha:1,save(){},restore(){},setLineDash(){},createRadialGradient(x,y,a,b,d,r){radii.push(r);return {addColorStop(at,color){stops.push([at,color]);}};},beginPath(){},arc(){},clip(){clips++;},fillRect(){},moveTo(x,y){from={x,y};},lineTo(x,y){segments.push([from,{x,y}]);},stroke(){}};
+function fieldRecorder(){
+ const radii=[],stops=[],arcs=[],bubbles=[],points=[];
+ let clips=0;
+ const c={
+  globalAlpha:1,save(){},restore(){},setLineDash(){},getLineDash(){return [];},
+  createRadialGradient(x,y,a,b,d,r){radii.push(r);return {addColorStop(at,color){stops.push([at,color]);}};},
+  beginPath(){},arc(...args){arcs.push(args);},ellipse(...args){bubbles.push(args);},
+  clip(){clips++;},fillRect(){},moveTo(x,y){points.push({x,y});},lineTo(x,y){points.push({x,y});},stroke(){}
+ };
+ return {c,radii,stops,arcs,bubbles,points,clips:()=>clips};
+}
+test('hostile pools and warning fields clip to the real radius and fade at the edge',()=>{
  const z=Object.freeze({x:100,y:100,r:85,time:.4});
- for(const kind of ['hostile','warning','blast']){radii.length=0;segments.length=0;drawGroundField(c,z,kind,1);assert.equal(radii[0],85);assert.deepEqual(stops.at(-1),[1,'#00000000']);assert.ok(segments.length>=8);for(const pair of segments)for(const p of pair)assert.ok(Math.hypot(p.x-100,p.y-100)<=85);}
- // Both sparse fill and the new contour clip to the same tested real radius.
- assert.equal(clips,6);
+ for(const kind of ['hostile','warning','blast']){
+  const f=fieldRecorder();drawGroundField(f.c,z,kind,1);
+  assert.equal(f.radii[0],85);
+  assert.deepEqual(f.stops.at(-1),[1,'#00000000']);
+  assert.ok(f.arcs.some(a=>a[2]===85&&a[4]===Math.PI*2));
+  assert.ok(f.clips()>0);
+  if(kind==='hostile')assert.ok(f.bubbles.length>0);
+  else{
+   assert.ok(f.points.length>=8);
+   assert.ok(f.points.every(p=>Math.hypot(p.x-100,p.y-100)<=85));
+  }
+ }
 });
-test('fields fade to transparent at the real radius without outlines',()=>{
- const radii=[],stops=[];const c={globalAlpha:1,save(){},restore(){},createRadialGradient(x,y,a,b,d,r){radii.push(r);return {addColorStop(at,color){stops.push([at,color]);}};},beginPath(){},arc(){},clip(){},fillRect(){},stroke(){throw Error('circular outline');}};
- const z=Object.freeze({x:100,y:100,r:85,time:.4});for(const kind of ['fire','gas']){radii.length=0;drawGroundField(c,z,kind,1);assert.equal(radii[0],85);assert.deepEqual(stops.at(-1),[1,kind==='fire'?'#f7a45c00':kind==='hostile'?'#d6a1ef00':kind==='gas'?'#9bd78800':'#f2a08d00']);}
- radii.length=0;drawAuraField(c,z,90,1,true);assert.deepEqual(radii,[90,29]);
+test('fire and gas fade at the real radius while gas uses only broken rim accents',()=>{
+ const z=Object.freeze({x:100,y:100,r:85,time:.4});
+ for(const [kind,edge] of [['fire','#f7a45c00'],['gas','#00000000']]){
+  const f=fieldRecorder();drawGroundField(f.c,z,kind,1);
+  assert.equal(f.radii[0],85);
+  assert.deepEqual(f.stops.at(-1),[1,edge]);
+  if(kind==='gas'){
+   assert.ok(f.bubbles.length>0);
+   assert.equal(f.arcs.filter(a=>a[4]-a[3]===Math.PI*2).length,1);
+  }
+ }
+ const aura=fieldRecorder();drawAuraField(aura.c,z,90,1,true);
+ assert.deepEqual(aura.radii,[90,29]);
 });

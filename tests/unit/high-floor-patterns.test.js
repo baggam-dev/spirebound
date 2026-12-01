@@ -52,7 +52,7 @@ test('every produced stage is serializable and pending combos retain the shared 
  const s=scene('royalGuard');s.tick();s.e.highAttack.kind='cross';assert.throws(()=>validateHighFloorEnemy(s.e,check,number));
 });
 test('renderer leaves actors and combat data unchanged and high-floor art is not in the first-floor pack',()=>{
- const c=new Proxy({},{get:(t,k)=>k in t?t[k]:(()=>{}),set:(t,k,v)=>(t[k]=v,true)});
+ const c=new Proxy({getLineDash:()=>[],createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(t,k)=>k in t?t[k]:(()=>{}),set:(t,k,v)=>(t[k]=v,true)});
  for(const type of Object.keys(highFloorKinds)){const s=scene(type);s.tick();const before=JSON.stringify(s);drawHighFloorGround(c,s.e,s.room,{reduced:true});assert.equal(JSON.stringify(s),before);}
  assert.ok(assetPlanFiles(floorAssetPlan(6)).includes('high-hall-atlas-v2.png'));assert.equal(assetPlanFiles(floorAssetPlan(0)).includes('high-hall-atlas-v2.png'),false);
 });

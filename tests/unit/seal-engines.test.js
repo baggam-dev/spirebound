@@ -33,5 +33,5 @@ test('device state survives return regeneration and malformed state is rejected'
  for(const field of ['time','disarm']){const bad=structuredClone(s),device=bad.floors.flat().find(r=>r.sealEngine).sealEngine;device[field]=99;assert.throws(()=>encodeSave(bad));}const bad=structuredClone(s);bad.floors.flat().find(r=>r.sealEngine).sealEngine.rewarded=false;assert.throws(()=>encodeSave(bad));
 });
 test('body and reduced warning rendering preserve simulation state and readable contours',()=>{
- const {s,r,d}=fixture();d.phase='warning';const before=JSON.stringify(r),calls=[],ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:(...args)=>calls.push([k,...args]),set:(t,k,v)=>(t[k]=v,true)});drawSealEngine(ctx,r);drawSealEngineWarning(ctx,r,{reduced:true,player:s.player});assert.equal(JSON.stringify(r),before);assert.ok(calls.some(c=>c[0]==='strokeRect'));assert.ok(calls.some(c=>c[0]==='fillText'&&c[1]==='석궁 발사'));
+ const {s,r,d}=fixture();d.phase='warning';const before=JSON.stringify(r),calls=[],ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(t,k)=>k in t?t[k]:(...args)=>calls.push([k,...args]),set:(t,k,v)=>(t[k]=v,true)});drawSealEngine(ctx,r);drawSealEngineWarning(ctx,r,{reduced:true,player:s.player});assert.equal(JSON.stringify(r),before);assert.ok(calls.some(c=>c[0]==='strokeRect'));assert.ok(calls.some(c=>c[0]==='fillText'&&c[1]==='석궁 발사'));
 });

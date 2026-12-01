@@ -8,7 +8,8 @@ await mkdir(output,{recursive:true});
 const browser=await chromium.launch({channel:'msedge',headless:true}),errors=[],results=[];
 try{
  for(const [width,height,mobile] of [[1280,800,false],[844,390,true],[390,844,true],[667,375,true]]){
-  const context=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile});
+  const gameplayViewport=width<height?{width:height,height:width}:{width,height};
+  const context=await browser.newContext({viewport:gameplayViewport,isMobile:mobile,hasTouch:mobile});
   for(const kind of ['win','death','expanded']){
    const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(base);
    await page.evaluate(async kind=>{
@@ -24,6 +25,7 @@ try{
    await page.reload();await page.locator('#continue').click();
    if(kind==='death')await page.locator('.result-loss').waitFor({timeout:8000});
    else{await page.locator('#interact').click();await page.locator('.result-win').waitFor();}
+   if(width<height)await page.setViewportSize({width,height});
    const check=await page.evaluate(kind=>{
     const panel=document.querySelector('#overlay .panel'),root=document.querySelector('.result-screen'),box=panel.getBoundingClientRect(),buttons=[...root.querySelectorAll('button')];
     if(!root||!root.querySelector('.result-metrics')||!root.querySelector('.result-build')||!root.querySelector('.result-actions'))throw Error('Missing result hierarchy');

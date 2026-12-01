@@ -7,7 +7,7 @@ import {hitEnemy} from '../../src/progression/progression.js';
 import {fireArrow,stepRun,enterRoom} from '../../src/game/simulation.js';
 import {castUltimate} from '../../src/combat/abilities.js';
 import {promoteElite,updateElites,eliteDeath,tickBlasts} from '../../src/combat/elites.js';
-import {returnRoutes} from '../../src/world/routes.js';
+import {returnRoutes,returnRouteSummary} from '../../src/world/routes.js';
 import {encodeSave,parseSave} from '../../src/persistence/storage.js';
 function at(type){const s=newRun(312);s.player.critChance=0;s.floor=type==='event'?2:0;s.room=s.floors[s.floor].findIndex(r=>r.type===type);currentRoom(s).enemies=[];currentRoom(s).seen=true;return s;}
 test('treasure grants one fixed random reward and rejects repeats or occupied rooms',()=>{const s=at('treasure');currentRoom(s).chestReward={id:'attack3'};assert.ok(claimTreasure(s));assert.equal(s.player.damage,20);assert.equal(claimTreasure(s),false);const t=at('treasure');currentRoom(t).enemies=[{}];assert.equal(claimTreasure(t),false);});
@@ -40,8 +40,25 @@ test('guardian protection ends with its owner; explosive elite detonates only af
 test('volley elite warns for a full interval and locks aim before its added shots',()=>{
  const e={x:200,y:200,hp:100,max:100,type:'chaser'},r={enemies:[e]},b=[];promoteElite(e,'volley');e.eliteCooldown=0;updateElites(r,.01,b,{x:400,y:200});for(let i=0;i<70;i++)updateElites(r,.01,b,{x:200,y:400});assert.equal(b.length,0);for(let i=0;i<11;i++)updateElites(r,.01,b,{x:200,y:400});assert.equal(b.length,3);assert.equal(b[1].vy,0);
 });
-test('return paths offer distinct routes in new maps and never reveal unseen rooms',()=>{
- for(let seed=0;seed<40;seed++){const s=newRun(seed);enrage(s);for(let f=0;f<6;f++){s.floor=f;s.floors[f].forEach(r=>r.seen=true);s.room=s.floors[f].findIndex(r=>r.type==='up'||r.type==='boss');const paths=returnRoutes(s);assert.ok(paths.short.length&&paths.safe.length);assert.notDeepEqual(paths.short,paths.safe);assert.ok(paths.safe.filter(i=>s.floors[s.floor][i].returnRisk==='high').length<paths.short.filter(i=>s.floors[s.floor][i].returnRisk==='high').length);s.floors[s.floor][1].seen=false;assert.ok(returnRoutes(s).safe.every(i=>s.floors[s.floor][i].seen));}}
+test('return routes minimize their respective costs without revealing unseen rooms',()=>{
+ const cost=({moves,sealed,engine,high})=>moves+sealed*5+engine*2+high*3;
+ let detours=0;
+ for(let seed=0;seed<40;seed++){
+  const s=newRun(seed);enrage(s);
+  for(let f=0;f<6;f++){
+   s.floor=f;const rooms=s.floors[f];rooms.forEach(r=>r.seen=true);
+   s.room=rooms.findIndex(r=>r.type==='up'||r.type==='boss');
+   const {short,safe}=returnRoutes(s);
+   assert.ok(short.length&&safe.length);
+   assert.ok(short.length<=safe.length);
+   const shortCost=cost(returnRouteSummary(rooms,short)),safeCost=cost(returnRouteSummary(rooms,safe));
+   assert.ok(safeCost<=shortCost);
+   if(safeCost<shortCost)detours++;
+   rooms[1].seen=false;
+   for(const path of Object.values(returnRoutes(s)))assert.ok(path.every(i=>rooms[i].seen));
+  }
+ }
+ assert.ok(detours>0);
 });
 test('new choice and hazard state is validated rather than silently accepting invalid ids',()=>{
  const s=newRun(3);s.player.evolutions={chain:'invalid'};assert.throws(()=>encodeSave(s));delete s.player.evolutions;s.routePreference='teleport';assert.throws(()=>encodeSave(s));

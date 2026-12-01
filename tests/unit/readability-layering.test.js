@@ -6,9 +6,9 @@ import {drawHighFloorGround} from '../../src/rendering/high-floor-vfx.js';
 import {drawUpperThreatContours} from '../../src/rendering/upper-visuals.js';
 function recorder(){const calls=[],state={globalAlpha:1,lineWidth:1,strokeStyle:'#fff'};const c=new Proxy(state,{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?(...a)=>{calls.push([k,...a]);return {addColorStop:(...b)=>calls.push(['stop',...b])};}:(...a)=>calls.push([k,...a]),set:(t,k,v)=>(t[k]=v,true)});return {c,calls};}
 
-test('all live field contours keep their real radii and warning/active styles without mutating hazards',()=>{
+test('only warning fields retain their real contour radii without mutating hazards',()=>{
  const room={hazards:Array.from({length:30},(_,i)=>({x:100+i*3,y:200,r:40+i,phase:i%2?'warning':'active'}))},before=JSON.stringify(room),{c,calls}=recorder();
- drawHazardContours(c,room);const clips=calls.filter(a=>a[0]==='arc'&&Number.isInteger(a[3]));assert.equal(clips.length,30);assert.deepEqual(clips.map(a=>a[3]),room.hazards.map(h=>h.r));assert.equal(JSON.stringify(room),before);assert.equal(calls.filter(a=>a[0]==='fill').length,0);
+ drawHazardContours(c,room);const clips=calls.filter(a=>a[0]==='arc'&&Number.isInteger(a[3]));assert.equal(clips.length,15);assert.deepEqual(clips.map(a=>a[3]),room.hazards.filter(h=>h.phase==='warning').map(h=>h.r));assert.equal(JSON.stringify(room),before);assert.equal(calls.filter(a=>a[0]==='fill').length,0);
 });
 test('reduced ally ground rendering is static while normal ground continues to animate',()=>{
  const room={fireZones:[{x:200,y:200,r:80}],enemies:[{x:300,y:200,poisonRadius:60,poisonStacks:[{},{}]}]},before=JSON.stringify(room);
