@@ -11,6 +11,19 @@ export const PREVIOUS_EXPANDED_SEASON='ASCENT-3';
 export const PREVIOUS_EXPANDED_RULES='ranking-v4';
 export const EXPANDED_ARCHIVES=[{seasonId:LEGACY_EXPANDED_SEASON,rulesVersion:LEGACY_EXPANDED_RULES},{seasonId:'ASCENT-2',rulesVersion:'ranking-v3'},{seasonId:PREVIOUS_EXPANDED_SEASON,rulesVersion:PREVIOUS_EXPANDED_RULES},{seasonId:'ASCENT-4',rulesVersion:'ranking-v6'},{seasonId:'ASCENT-5',rulesVersion:'ranking-v8'},{seasonId:'ASCENT-6',rulesVersion:'ranking-v10'},{seasonId:'ASCENT-7',rulesVersion:'ranking-v12'}];
 export const rankingSeason=()=>RANKING_SEASON;
+export function rankingSubmissionStatus(s){
+ const q=s.ranking;
+ if(q&&q.seasonId!==rankingSeason(s.campaign))return 'closed';
+ if(!q?.online||q.online.runId!==s.runId)return 'offline';
+ return q.gameVersion===RELEASE?'eligible':'version';
+}
+const submissionNotes={
+ closed:'이전 시즌 도전입니다. 완주 결과는 개인 기록에 저장됩니다.',
+ offline:'로컬 도전 · 온라인 시작 정보가 없어 순위에 등록되지 않습니다.',
+ version:'이전 게임 버전에서 시작한 도전입니다. 완주 결과는 개인 기록에 저장됩니다.',
+ eligible:'탈출 기록에 이름을 남겨 순위에 등록할 수 있습니다.'
+};
+export const rankingSubmissionNote=s=>submissionNotes[rankingSubmissionStatus(s)];
 export function startRanking(s){
  s.ranking={rulesVersion:s.campaign==='expanded'?EXPANDED_RULES:RANKING_RULES,seasonId:rankingSeason(s.campaign),gameVersion:RELEASE,totalRooms:s.floors.flat().length,visited:['0:0'],defeated:[],nextEnemyId:0};
  return s;
@@ -60,5 +73,5 @@ export function rankingMarkup(s){
  if(s.practice||s.status!=='won')return '';
  const r=s.ranking?.result;
  if(!r)return '<p>이전 버전에서 시작한 도전으로 점수 집계 대상이 아닙니다.</p>';
- return `<section class="ranking-summary"><h3>탈출 점수 · ${r.total.toLocaleString('ko-KR')}점</h3><p>탈출 ${r.escape.toLocaleString('ko-KR')} · 처치 ${r.combat.toLocaleString('ko-KR')}<br>탐험 ${r.exploration.toLocaleString('ko-KR')} · 시간 ${r.time.toLocaleString('ko-KR')}</p><p>유효 처치 ${r.kills} · 방문 ${r.visited}/${r.totalRooms}방</p><small>${s.ranking.seasonId!==rankingSeason(s.campaign)?'이전 시즌 도전은 로컬에서 이어갈 수 있지만 종료된 순위에 새로 등록할 수 없습니다.':s.ranking.online?'탈출 기록에 이름을 남겨 순위에 등록할 수 있습니다.':'로컬 도전 · 온라인 시작 정보가 없어 순위에 등록되지 않습니다.'}</small></section>`;
+ return `<section class="ranking-summary"><h3>탈출 점수 · ${r.total.toLocaleString('ko-KR')}점</h3><p>탈출 ${r.escape.toLocaleString('ko-KR')} · 처치 ${r.combat.toLocaleString('ko-KR')}<br>탐험 ${r.exploration.toLocaleString('ko-KR')} · 시간 ${r.time.toLocaleString('ko-KR')}</p><p>유효 처치 ${r.kills} · 방문 ${r.visited}/${r.totalRooms}방</p><small>${rankingSubmissionNote(s)}</small></section>`;
 }

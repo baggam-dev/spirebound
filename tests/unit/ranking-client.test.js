@@ -2,12 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {RankingClient,SUBMISSIONS_KEY,normalizeNickname,rankingError} from '../../src/ranking/ranking-client.js';
 import {newRun} from '../../src/game/engine.js';
-import {finishRanking} from '../../src/ranking/ranking.js';
+import {finishRanking,rankingMarkup,rankingSubmissionStatus} from '../../src/ranking/ranking.js';
 import {encodeSave,parseSave} from '../../src/persistence/storage.js';
 import {rankRow} from '../../src/ranking/ranking-ui.js';
 const memory=()=>{const data=new Map();return {getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};};
 const response=data=>({ok:true,json:async()=>data});
 function winner(){const s=newRun(1);s.key=true;s.status='won';s.player.mainSkill='fire';s.floors[0][0].finalEscape={elapsed:36,wave:3,ready:true};s.ranking.online={runId:s.runId,startedAt:100};finishRanking(s);return s;}
+test('results explain why an older online run has no registration action',()=>{
+ const client=new RankingClient(memory()),s=winner();
+ assert.equal(rankingSubmissionStatus(s),'eligible');
+ assert.ok(client.draft(s));
+ s.ranking.gameVersion='0.34.0-prebeta';
+ assert.equal(rankingSubmissionStatus(s),'version');
+ assert.match(rankingMarkup(s),/이전 게임 버전.*개인 기록/);
+ assert.equal(client.draft(s),null);
+});
 test('online start issues session before run and survives save continuation',async()=>{
  const calls=[],s=newRun(1),client=new RankingClient(memory(),async(path,options)=>{calls.push([path,options]);return response(path.endsWith('session')?{active:true}:{runId:s.runId,seasonId:s.ranking.seasonId,startedAt:123});});
  await client.start(s);assert.deepEqual(calls.map(c=>c[0]),['/api/session','/api/runs']);assert.equal(calls[0][1].credentials,'same-origin');assert.deepEqual(JSON.parse(calls[1][1].body).roomCounts,s.floors.map(r=>r.length));assert.deepEqual(parseSave(encodeSave(s)).ranking.online,s.ranking.online);
