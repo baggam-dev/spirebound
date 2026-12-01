@@ -1,0 +1,67 @@
+// Cap, shadow face, mortar and warm/cool edge accents for the ten room illustrations.
+const materials=[
+ ['#394451','#202a36','#171d26','#5d6b77'],['#484039','#2f2623','#211a19','#71604b'],
+ ['#4d4236','#32271f','#231c18','#77614a'],['#34464f','#1d3039','#15232b','#58717a'],
+ ['#434638','#292f23','#1c231a','#686e54'],['#4c3730','#32231e','#241815','#74503f'],
+ ['#394255','#262e40','#191e2c','#5d6980'],['#433749','#292131','#1b1622','#685470'],
+ ['#324252','#202d3c','#151e2a','#536879'],['#473734','#2c2021','#1f1619','#735442'],
+];
+
+export function paintPlateMasonry(c,walls,edges,floor,bounds){
+ const [cap,face,mortar,highlight]=materials[floor]??materials[0];
+ const exposed=edges.filter(({side,axis})=>{
+  if(side==='top')return axis>bounds.y+48;
+  if(side==='bottom')return axis<bounds.y+bounds.height-33;
+  if(side==='left')return axis>bounds.x+27;
+  return axis<bounds.x+bounds.width-27;
+ });
+ c.save();
+ // Cast shadows outward. The masonry itself stays inside the collision silhouette.
+ for(const {side,axis,start,end} of exposed){
+  if(side!=='bottom'&&side!=='right')continue;
+  for(let n=0;n<8;n+=2){
+   c.fillStyle=n<2?'#0b0d1280':n<4?'#0b0d1250':'#0b0d1226';
+   if(side==='bottom')c.fillRect(start,axis+n,end-start,2);
+   else c.fillRect(axis+n,start,2,end-start);
+  }
+ }
+ c.beginPath();for(const p of walls)c.rect(p.x,p.y,p.w,p.h);c.clip();
+ c.fillStyle=mortar;for(const p of walls)c.fillRect(p.x,p.y,p.w,p.h);
+ const tiles=new Set();
+ for(const {x,y,w,h} of walls)for(let row=Math.floor(y/18);row*18<y+h;row++){
+  const shift=(row&1)*18,by=row*18;
+  for(let col=Math.floor((x-shift)/36);col*36+shift<x+w;col++){
+   const id=row*64+col;if(tiles.has(id))continue;tiles.add(id);
+   const bx=col*36+shift,n=(Math.imul(row+41,2654435761)^Math.imul(col+71,1597334677))>>>0;
+   c.fillStyle=cap;c.fillRect(bx+1,by+1,34,16);
+   c.fillStyle=n&1?'#0b101621':'#d2c2ae0c';c.fillRect(bx+1,by+1,34,16);
+   c.fillStyle='#050a1440';c.fillRect(bx+3,by+14,30,2);
+   c.fillStyle=highlight;c.globalAlpha=.40;c.fillRect(bx+3,by+2,12+n%16,1);c.globalAlpha=1;
+   // Pixel clusters break up the cap without changing its silhouette.
+   for(let i=0;i<16;i++){
+    const detail=(Math.imul(n^i,2246822519)>>>0),dx=2+detail%29,dy=3+(detail>>>12)%11;
+    c.fillStyle=i%3?'#0b111b27':'#b9b7ab22';
+    c.fillRect(bx+dx,by+dy,1+(detail>>>21)%4,1+(detail>>>26)%2);
+   }
+   c.fillStyle=mortar;c.fillRect(bx+1,by+1,2+n%4,1);c.fillRect(bx+32,by+14,3,3);
+  }
+ }
+ for(const {side,axis,start,end} of exposed){
+  const span=end-start,horizontal=side==='top'||side==='bottom';
+  if(side==='bottom'||side==='right'){
+   const depth=Math.min(side==='bottom'?12:6,Math.max(2,span));
+   c.globalAlpha=.55;c.fillStyle=face;
+   if(horizontal)c.fillRect(start,axis-depth,span,depth);
+   else c.fillRect(axis-depth,start,depth,span);
+   c.globalAlpha=1;c.fillStyle='#090d166c';
+   if(horizontal)c.fillRect(start,axis-2,span,2);
+   else c.fillRect(axis-2,start,2,span);
+  }else{
+   c.fillStyle=highlight;c.globalAlpha=.48;
+   if(horizontal)c.fillRect(start,axis,span,2);
+   else c.fillRect(axis,start,2,span);
+   c.globalAlpha=1;
+  }
+ }
+ c.restore();
+}

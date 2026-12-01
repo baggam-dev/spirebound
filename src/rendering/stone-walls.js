@@ -6,6 +6,7 @@ import {paintPrismHallWalls,prismHallVersion} from './prism-hall-art.js';
 import {paintArchiveWalls,archiveVersion} from './archive-art.js';
 import {paintGuardHallWalls,guardHallVersion} from './guard-hall-art.js';
 import {paintHallWalls,environmentArtVersion} from './environment-art.js';
+import {paintPlateMasonry} from './plate-masonry.js';
 export function stoneWallEdges(walls){
  const edges=[];
  for(const wall of walls){
@@ -100,15 +101,27 @@ export function paintStoneWalls(ctx,obstacles,floor=0){
  }
  ctx.restore();
 }
-export function drawStoneWalls(ctx,obstacles,floor=0){
+export function drawStoneWalls(ctx,obstacles,floor=0,plateBounds=null){
  if(!obstacles.some(o=>o.type==='wall'))return;
- const key=floor+':'+(floor===0?environmentArtVersion():floor===1?guardHallVersion():floor===2?archiveVersion():floor===3?prismHallVersion():isInfestedFloor(floor)?infestedHallVersion():isUpperHallFloor(floor)?upperHallVersion(floor):0)+':'+stamp(obstacles);let entry=surfaces.get(obstacles);
+ const art=plateBounds?[plateBounds.x,plateBounds.y,plateBounds.width,plateBounds.height].join(','):
+  floor===0?environmentArtVersion():floor===1?guardHallVersion():floor===2?archiveVersion():floor===3?prismHallVersion():isInfestedFloor(floor)?infestedHallVersion():isUpperHallFloor(floor)?upperHallVersion(floor):0;
+ const key=floor+':'+art+':'+stamp(obstacles);let entry=surfaces.get(obstacles);
  if(!entry||entry.key!==key){
   const canvas=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(960,540):typeof document!=='undefined'?document.createElement('canvas'):null;
-  if(!canvas){paintStoneWalls(ctx,obstacles,floor);return;}
-  canvas.width=960;canvas.height=540;const layer=canvas.getContext('2d');if(!layer){paintStoneWalls(ctx,obstacles,floor);return;}
-  paintStoneWalls(layer,obstacles,floor);paintBrokenFaces(layer,obstacles,floor);const walls=obstacles.filter(o=>o.type==='wall'),x=Math.max(0,Math.floor(Math.min(...walls.map(o=>o.x)))),y=Math.max(0,Math.floor(Math.min(...walls.map(o=>o.y)))),w=Math.min(960,Math.ceil(Math.max(...walls.map(o=>o.x+o.w))))-x,h=Math.min(540,Math.ceil(Math.max(...walls.map(o=>o.y+o.h))))-y;entry={key,canvas:environmentSurface(canvas),x,y,w,h};surfaces.delete(obstacles);surfaces.set(obstacles,entry);
-  while(surfaces.size>4)surfaces.delete(surfaces.keys().next().value);
- }else{surfaces.delete(obstacles);surfaces.set(obstacles,entry);}
+  if(canvas){canvas.width=960;canvas.height=540;}
+  const layer=canvas?.getContext('2d');
+  if(plateBounds){
+   const walls=obstacles.filter(o=>o.type==='wall').flatMap(stoneFragments);
+   paintPlateMasonry(layer||ctx,walls,stoneWallEdges(walls),floor,plateBounds);
+   if(!layer)return;
+   entry={key,canvas};
+  }else{
+   if(!layer){paintStoneWalls(ctx,obstacles,floor);return;}
+   paintStoneWalls(layer,obstacles,floor);paintBrokenFaces(layer,obstacles,floor);const walls=obstacles.filter(o=>o.type==='wall'),x=Math.max(0,Math.floor(Math.min(...walls.map(o=>o.x)))),y=Math.max(0,Math.floor(Math.min(...walls.map(o=>o.y)))),w=Math.min(960,Math.ceil(Math.max(...walls.map(o=>o.x+o.w))))-x,h=Math.min(540,Math.ceil(Math.max(...walls.map(o=>o.y+o.h))))-y;entry={key,canvas:environmentSurface(canvas),x,y,w,h};
+  }
+ }
+ surfaces.delete(obstacles);surfaces.set(obstacles,entry);
+ while(surfaces.size>4)surfaces.delete(surfaces.keys().next().value);
+ if(plateBounds){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(entry.canvas,0,0);ctx.restore();return;}
  const {canvas,x,y,w,h}=entry;if(w>0&&h>0){paintCornerRubble(ctx,obstacles.filter(o=>o.type==='wall'),floor);ctx.save();ctx.beginPath();for(const o of obstacles.filter(o=>o.type==='wall'))for(const p of stoneFragments(o))ctx.rect(p.x,p.y,p.w,p.h);ctx.clip();ctx.imageSmoothingEnabled=false;ctx.drawImage(canvas,x,y,w,h,x,y,w,h);ctx.restore();}
 }
