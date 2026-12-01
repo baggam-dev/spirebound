@@ -7,14 +7,40 @@ const materials=[
  ['#324252','#202d3c','#151e2a','#536879'],['#473734','#2c2021','#1f1619','#735442'],
 ];
 
+function paintWallBond(c,{side,axis,start,end},cap,face,mortar,highlight){
+ const span=end-start;
+ if(span<18)return;
+ const horizontal=side==='top'||side==='bottom',inward=side==='top'||side==='left'?1:-1;
+ c.save();
+ c.transform(horizontal?1:0,horizontal?0:1,horizontal?0:inward,horizontal?inward:0,horizontal?0:axis,horizontal?axis:0);
+ // A recessed bed crosses the joint. Wide individual stones alternate with the narrower wall courses.
+ const outside=side==='bottom'?16:10;
+ c.fillStyle=face;c.fillRect(start,-outside,span,outside+7);
+ c.fillStyle=highlight;c.globalAlpha=.55;c.fillRect(start,5,span,2);c.globalAlpha=1;
+ const count=Math.max(1,Math.round(span/44));
+ for(let i=0;i<count;i++){
+  const width=Math.min(24,Math.floor(span/count)-6),x=Math.round(start+(i+.5)*span/count-width/2);
+  const depth=i%2?14:20;
+  c.fillStyle=mortar;c.fillRect(x-2,-outside,width+4,outside+depth+3);
+  c.fillStyle=cap;c.fillRect(x,-outside,width,outside+depth);
+  c.fillStyle=highlight;c.globalAlpha=.6;c.fillRect(x+1,-outside+1,width-2,2);
+  c.fillRect(x+2,4,width-4,1);c.globalAlpha=1;
+  c.fillStyle=face;c.fillRect(x,depth-4,width,4);
+  c.fillStyle='#070c1428';c.fillRect(x+3,-2,width-6,2);
+ }
+ c.restore();
+}
+
 export function paintPlateMasonry(c,walls,edges,floor,bounds){
  const [cap,face,mortar,highlight]=materials[floor]??materials[0];
- const exposed=edges.filter(({side,axis})=>{
-  if(side==='top')return axis>bounds.y+48;
-  if(side==='bottom')return axis<bounds.y+bounds.height-33;
-  if(side==='left')return axis>bounds.x+27;
-  return axis<bounds.x+bounds.width-27;
- });
+ const exposed=[],attached=[];
+ for(const edge of edges){
+  const {side,axis}=edge;
+  const joins=side==='top'?axis<=bounds.y+48:
+   side==='bottom'?axis>=bounds.y+bounds.height-41:
+   side==='left'?axis<=bounds.x+27:axis>=bounds.x+bounds.width-27;
+  (joins?attached:exposed).push(edge);
+ }
  c.save();
  // Cast shadows outward. The masonry itself stays inside the collision silhouette.
  for(const {side,axis,start,end} of exposed){
@@ -64,4 +90,5 @@ export function paintPlateMasonry(c,walls,edges,floor,bounds){
   }
  }
  c.restore();
+ for(const edge of attached)paintWallBond(c,edge,cap,face,mortar,highlight);
 }
