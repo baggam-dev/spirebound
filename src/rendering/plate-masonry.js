@@ -16,6 +16,27 @@ function paintStoneTexture(c,texture,n,x,y,w,h,opacity){
  c.globalAlpha=1;
 }
 
+export function drawPlateRock(c,o,floor,texture){
+ const [cap,face,mortar,highlight]=materials[floor]??materials[0];
+ const {x,y,w,h}=o,n=(Math.imul(Math.round(x),2246822519)^Math.imul(Math.round(y),1597334677))>>>0;
+ const cut=5+n%7,ridge=Math.round(h*(.59+(n%5)*.035)),split=Math.round(w*(.42+(n%7)*.03));
+ c.save();c.translate(x,y);c.imageSmoothingEnabled=false;
+ c.fillStyle='#0a0b1270';c.fillRect(4,h-4,w-3,6);
+ c.fillStyle='#0a0b1230';c.fillRect(7,h+2,w-7,3);
+ c.beginPath();c.moveTo(0,cut);c.lineTo(cut,1);c.lineTo(w-2*cut,0);c.lineTo(w,cut);
+ c.lineTo(w,h-cut);c.lineTo(w-cut,h);c.lineTo(cut,h);c.lineTo(0,h-cut/2);c.closePath();c.clip();
+ c.fillStyle=cap;c.fillRect(0,0,w,h);
+ for(let dy=0;dy<h;dy+=16)for(let dx=0;dx<w;dx+=34){
+  paintStoneTexture(c,texture,(n+dx*13417+dy*3719)>>>0,dx,dy,34,16,.52);
+ }
+ c.fillStyle=face;c.globalAlpha=.74;
+ c.beginPath();c.moveTo(0,ridge-4);c.lineTo(split,ridge+2);c.lineTo(w,ridge-5);c.lineTo(w,h);c.lineTo(0,h);c.closePath();c.fill();
+ c.globalAlpha=1;c.strokeStyle=mortar;c.lineWidth=2;
+ c.beginPath();c.moveTo(split+5,0);c.lineTo(split-3,ridge*.46);c.lineTo(split,ridge+2);c.lineTo(split+6,h);c.stroke();
+ c.strokeStyle=highlight;c.lineWidth=1;c.beginPath();c.moveTo(1,ridge-5);c.lineTo(split-5,ridge+1);c.moveTo(split+4,ridge);c.lineTo(w-1,ridge-6);c.stroke();
+ c.restore();
+}
+
 function paintWallBond(c,{side,axis,start,end},cap,face,mortar,highlight,texture){
  const span=end-start;
  if(span<18)return;
