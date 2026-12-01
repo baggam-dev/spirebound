@@ -23,6 +23,8 @@ const CUES={
  bossBreak:{gap:.5,bus:'world',priority:4,notes:[[0,140,.16,'triangle',.018,50],[.025,900,.045,'square',.004,280]]},
  bossRelease:{gap:.6,bus:'world',priority:4,notes:[[0,196,.18,'sine',.012],[.06,392,.22,'sine',.011],[.11,587,.25,'triangle',.006]]},
  rollRush:{gap:.25,group:'motion',priority:1,notes:[[0,500,.09,'triangle',.009,120],[.015,1100,.045,'sine',.003,400]]},
+ utilityDrawFlip:{gap:.35,group:'utility-draw',priority:2,notes:[[0,180,.14,'triangle',.013,290],[.09,455,.14,'sine',.012,670]]},
+ utilityDrawWin:{gap:.45,group:'utility-draw',priority:4,notes:[[0,180,.17,'triangle',.02,95],[.04,523,.22,'sine',.018],[.11,659,.24,'sine',.014],[.19,1047,.26,'triangle',.009,880]]},
  utilityFocus:{gap:.35,group:'utility',priority:3,notes:[[0,95,.16,'triangle',.024,45],[.025,660,.1,'sine',.009,330]]},
  utilityBlood:{gap:.35,group:'utility',priority:3,notes:[[0,165,.16,'triangle',.016,110],[.05,330,.18,'sine',.009]]},
  utilityGuardian:{gap:.35,group:'utility',priority:3,notes:[[0,196,.15,'triangle',.018],[.025,784,.22,'sine',.011]]},

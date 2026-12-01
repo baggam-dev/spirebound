@@ -16,10 +16,14 @@ export function prepareUtilityDraft(s,{fromKeeper=false}={}){
  const winner=offers[Math.floor(random()*3)];
  s.utilityDraft={version:fromKeeper?2:1,offers,winner,status:'prepared'};return s.utilityDraft;
 }
-export function revealUtilityDraft(s){
+export function revealUtilityDraft(s,card){
  const q=s.utilityDraft;if(s.practice||s.status!=='playing'||!q||!utilityAvailable(s))return false;
  if(q.status==='revealed')return true;
  if(q.status!=='prepared'||s.player.utility)return false;
+ if(card!==undefined){
+  if(!Number.isInteger(card)||!q.offers[card])return false;
+  q.winner=q.offers[card];
+ }
  q.status='revealed';return true;
 }
 export function claimUtilityDraft(s){

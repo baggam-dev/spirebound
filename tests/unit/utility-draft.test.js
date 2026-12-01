@@ -50,9 +50,12 @@ test('the staircase keeper requires a cleared third-floor room and preserves the
  assert.equal(s.player.level,1);
  s=parseSave(encodeSave(s));
  assert.deepEqual(start(),original);
- assert.ok(revealUtilityDraft(s));
+ const card=(original.offers.indexOf(original.winner)+1)%3;
+ assert.equal(revealUtilityDraft(s,3),false);
+ assert.ok(revealUtilityDraft(s,card));
  s=parseSave(encodeSave(s));
+ assert.equal(s.utilityDraft.winner,original.offers[card]);
  assert.ok(claimUtilityDraft(s));
- assert.equal(s.player.utility,original.winner);
+ assert.equal(s.player.utility,original.offers[card]);
  assert.equal(parseSave(encodeSave(s)).utilityDraft.status,'claimed');
 });
