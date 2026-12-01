@@ -1,4 +1,5 @@
 import {roomGeometry,roomDoorCenter,roomDoorFrame} from '../world/room-geometry.js';
+import {paintConservatoryDoor} from './conservatory-architecture.js';
 const legacyTorches=Object.freeze([{x:85,y:82},{x:875,y:82},{x:85,y:455},{x:875,y:455}].map(Object.freeze));
 export function roomTorchAnchors(room){
  const f=roomGeometry(room).footprint||{x:0,y:0,width:960,height:540};
@@ -25,6 +26,7 @@ export function drawReadableDoors(c,room,{floor=0,locked=false,sealed=false,door
     else if(d===1){c.translate(p.x+29,p.y);c.rotate(Math.PI/2);}
     else if(d===2){c.translate(p.x+80,p.y+35);c.rotate(Math.PI);}
     else{c.translate(p.x,p.y+70);c.rotate(-Math.PI/2);}
+    if(floor===4&&paintConservatoryDoor(c,w,h,locked,sealed))continue;
     const [material,edge]=palette;
     c.fillStyle='#121a20';c.fillRect(0,0,w,h);
     c.fillStyle=material;c.fillRect(0,0,9,h);c.fillRect(w-9,0,9,h);c.fillRect(0,0,w,6);

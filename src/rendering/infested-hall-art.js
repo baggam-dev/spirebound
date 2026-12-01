@@ -1,5 +1,6 @@
 import {DeferredImage} from './asset-requests.js';
 import {environmentMaterial,environmentSurface,environmentReferenceReady} from './environment-material.js';
+import {conservatoryReady,loadConservatoryArchitecture,paintConservatoryFloor,paintConservatoryWalls} from './conservatory-architecture.js';
 // Approved shared floors 5-6 conservatory materials. All caches live outside run/save/game RNG state.
 let frames=[],epoch=0,pending;
 const floors=new Map();
@@ -11,7 +12,7 @@ const regions=[
  [0,.71,.34,.29],[.365,.71,.19,.29],[.6,.71,.12,.29],[.81,.71,.14,.29]
 ];
 export const infestedHallLoaded=()=>frames.length===12;
-export const infestedHallVersion=()=>epoch;
+export const infestedHallVersion=()=>epoch*2+Number(conservatoryReady());
 export const isInfestedFloor=floor=>floor===4||floor===5;
 export function loadInfestedHallArt(){
  if(pending)return pending;
@@ -31,19 +32,24 @@ export function loadInfestedHallArt(){
   }catch{resolve(false);}};image.onerror=()=>resolve(false);image.src=new URL('../../assets/images/infested-hall-atlas-v1.png',import.meta.url).href;
  });return pending;
 }
+export async function loadConservatoryHallArt(){
+ const [hall]=await Promise.all([loadInfestedHallArt(),loadConservatoryArchitecture()]);
+ return hall;
+}
 const roomSeed=(s,r)=>((s.seed||0)^Math.imul((r.x||0)+31,73856093)^Math.imul((r.y||0)+43,19349663))>>>0;
 export function drawInfestedHallProp(c,index,x,feet,width){
  const f=frames[index];if(!f)return false;const height=width*f.height/f.width;c.save();c.imageSmoothingEnabled=false;c.drawImage(f,Math.round(x-width/2),Math.round(feet-height),width,height);c.restore();return true;
 }
 export function drawInfestedHallFloor(c,s,r){
- if(!infestedHallLoaded()){loadInfestedHallArt();return false;}const seed=roomSeed(s,r),key=[seed,s.floor,r.type,epoch].join(':');let layer=floors.get(r);
+ if(!infestedHallLoaded()){loadInfestedHallArt();return false;}const seed=roomSeed(s,r),key=[seed,s.floor,r.type,infestedHallVersion()].join(':');let layer=floors.get(r);
  if(!layer||layer.key!==key){const canvas=document.createElement('canvas');canvas.width=960;canvas.height=540;const cc=canvas.getContext('2d');cc.imageSmoothingEnabled=false;cc.fillStyle='#3b3e32';cc.fillRect(0,0,960,540);
-  for(let row=0;row<6;row++)for(let col=0;col<8;col++){const x=col*144-(row%2?72:0),y=row*96,h=(seed+Math.imul(row+5,7919)+Math.imul(col+11,17389))>>>0;cc.save();cc.translate(x+72,y+48);cc.rotate((h>>>5)%2*Math.PI);cc.drawImage(frames[h%3],-72,-48,144,96);cc.restore();}
+  if(!(s.floor===4&&paintConservatoryFloor(cc,seed)))for(let row=0;row<6;row++)for(let col=0;col<8;col++){const x=col*144-(row%2?72:0),y=row*96,h=(seed+Math.imul(row+5,7919)+Math.imul(col+11,17389))>>>0;cc.save();cc.translate(x+72,y+48);cc.rotate((h>>>5)%2*Math.PI);cc.drawImage(frames[h%3],-72,-48,144,96);cc.restore();}
   const shade=cc.createRadialGradient(480,270,100,480,270,540);shade.addColorStop(0,'#343b2d24');shade.addColorStop(1,'#191e1670');cc.fillStyle=shade;cc.fillRect(0,0,960,540);layer={key,canvas:environmentSurface(canvas)};floors.set(r,layer);while(floors.size>3)floors.delete(floors.keys().next().value);
  }
  c.save();c.beginPath();c.rect(26,45,908,455);c.clip();c.imageSmoothingEnabled=false;c.drawImage(layer.canvas,0,0);c.restore();return true;
 }
 export function paintInfestedHallWalls(c,walls,edges,floor=4){
+ if(floor===4&&paintConservatoryWalls(c,walls))return true;
  if(!infestedHallLoaded()){loadInfestedHallArt();return false;}c.save();c.imageSmoothingEnabled=false;const covered=new Set();
  for(const o of walls)for(let y=Math.floor(o.y/40)*40;y<o.y+o.h;y+=40)for(let x=Math.floor(o.x/80)*80;x<o.x+o.w;x+=80){const key=x+':'+y;if(covered.has(key))continue;covered.add(key);c.drawImage(frames[3],x,y,80,40);}
  // Same wall material on both floors; deeper roots stay clipped to existing walls.

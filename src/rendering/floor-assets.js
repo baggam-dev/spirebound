@@ -5,12 +5,12 @@ import {environmentReferenceReady} from './environment-material.js';
 import {loadGuardHallArt} from './guard-hall-art.js';
 import {loadArchiveArt} from './archive-art.js';
 import {loadPrismHallArt} from './prism-hall-art.js';
-import {loadInfestedHallArt} from './infested-hall-art.js';
+import {loadInfestedHallArt,loadConservatoryHallArt} from './infested-hall-art.js';
 import {loadRoyalHallArt,loadInfernalHallArt} from './upper-hall-art.js';
 
 const readyHalls=new Set(),readyModules=new Set(),readyFeedback=new Set(),pending=new Map();
 export const floorAssetsLoaded=(floor,options)=>{const p=floorAssetPlan(floor,options);return readyHalls.has(floor)&&p.modules.every(m=>readyModules.has(m))&&p.feedback.every(g=>readyFeedback.has(g));};
-export const floorHallLoader=floor=>floor===1?loadGuardHallArt:floor===2?loadArchiveArt:floor===3?loadPrismHallArt:floor===4||floor===5?loadInfestedHallArt:floor===6||floor===7?loadRoyalHallArt:floor>=8?loadInfernalHallArt:null;
+export const floorHallLoader=floor=>floor===1?loadGuardHallArt:floor===2?loadArchiveArt:floor===3?loadPrismHallArt:floor===4?loadConservatoryHallArt:floor===5?loadInfestedHallArt:floor===6||floor===7?loadRoyalHallArt:floor>=8?loadInfernalHallArt:null;
 async function moduleReady(name){
  const module=await import(`./${name}.js`);
  const waits=Object.entries(module).filter(([key])=>key.endsWith('Ready')).map(([,value])=>value);

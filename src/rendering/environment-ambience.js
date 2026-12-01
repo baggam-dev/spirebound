@@ -28,6 +28,14 @@ export function environmentPlan(s,r){
 }
 // Shared floor-decals replace the old floor-1 puddle/chip pass without stacking budgets.
 export function drawEnvironmentFloorLife(c,s,r,reduced=false){drawFloorDecals(c,s,r);}
+function drawConservatoryLantern(c,x,y){
+ c.fillStyle='#191522';c.fillRect(x-7,y-22,14,22);
+ c.fillStyle='#826343';c.fillRect(x-5,y-19,10,16);c.fillRect(x-6,y-20,12,2);
+ c.fillStyle='#c6a26c';c.fillRect(x-4,y-18,1,13);c.fillRect(x+3,y-18,1,13);
+ c.fillStyle='#362931';c.fillRect(x-3,y-16,6,12);
+ c.fillStyle='#9a754a';c.fillRect(x-6,y-3,12,2);
+}
+
 export function drawEnvironmentTorches(c,s,r,reduced=false){
  const candle=s.floor===2&&archiveLoaded(),t=reduced?0:s.elapsed;c.save();c.beginPath();c.rect(25,44,910,464);c.clip();
  for(const [i,p] of roomTorchAnchors(r).entries()){
@@ -35,11 +43,12 @@ export function drawEnvironmentTorches(c,s,r,reduced=false){
   if(s.floor===0&&environmentArtLoaded())drawEnvironmentProp(c,15,p.x,p.y+17,16);
   else if(s.floor===1&&guardHallLoaded())drawGuardProp(c,11,p.x+3,p.y+1,16);
   else if(candle)drawArchiveProp(c,10,p.x,p.y+17,12);
+  else if(s.floor===4)drawConservatoryLantern(c,p.x,p.y);
   else if(isInfestedFloor(s.floor)&&infestedHallLoaded())drawInfestedHallProp(c,10,p.x,p.y+17,16);
   else if(isUpperHallFloor(s.floor)&&upperHallLoaded(s.floor))drawUpperHallProp(c,s.floor,10,p.x,p.y+17,16);
   else{c.fillStyle='#111720';c.fillRect(p.x-10,p.y+12,20,5);c.fillStyle=s.floor>=8?'#4c414a':'#756b55';c.fillRect(p.x-6,p.y-3,12,15);c.fillStyle=s.floor>=8?'#9b7172':'#b49d6c';c.fillRect(p.x-5,p.y,10,3);}
   const fire=s.floor>=9?'#c58bb8':s.floor===8?'#e28564':'#ffbf65',pulse=reduced?1:.9+.08*Math.sin(t*8+i*1.7)+.04*Math.sin(t*17+i);
-  c.save();c.translate(p.x,p.y-9);c.globalAlpha=.12*pulse;const light=c.createRadialGradient(0,0,2,0,0,candle?30:44);light.addColorStop(0,fire);light.addColorStop(1,fire+'00');c.fillStyle=light;c.fillRect(-44,-44,88,88);c.globalAlpha=1;
+  c.save();c.translate(p.x,p.y-9);c.globalAlpha=(s.floor===4?.2:.12)*pulse;const light=c.createRadialGradient(0,0,2,0,0,candle?30:44);light.addColorStop(0,fire);light.addColorStop(1,fire+'00');c.fillStyle=light;c.fillRect(-44,-44,88,88);c.globalAlpha=1;
   c.fillStyle=fire;c.fillRect(candle?-2:-3,-(candle?4:6)*pulse,candle?4:6,(candle?7:10)*pulse);c.fillStyle='#fff1bd';c.fillRect(candle?0:-1,-3*pulse,candle?1:2,(candle?4:6)*pulse);
   if(!reduced)for(let j=0;j<(candle?2:4);j++){const age=((t*(.48+j*.09)+i*.21+j*.25)%1+1)%1;c.globalAlpha=Math.sin(age*Math.PI)*.65;c.fillStyle=j%2?'#e5a360':'#f1ce8c';c.fillRect(Math.round(Math.sin(age*5+i+j)*5+age*(j%2?5:-3)),Math.round(-9-age*27),j===0?2:1,2);}
   c.restore();
