@@ -28,6 +28,7 @@ export function iconSVG(id){
   case 'lens':circle(6,6,4,1,true);circle(6,6,3,2);line(9,9,13,13);line(10,9,14,13);put(5,4,3);break;
   case 'boots':rect(4,2,5,8);rect(4,10,8,3);rect(3,13,10,1,2);rect(5,4,4,1,3);break;
   case 'iron':line(3,3,12,3);line(3,3,4,10);line(12,3,11,10);line(4,10,8,14);line(11,10,8,14);rect(7,5,2,5,2);rect(5,7,6,1,3);break;
+  case 'defenseStance':line(3,13,11,2,2);line(4,13,12,2,3);line(3,9,8,13);line(10,8,14,8,3);line(12,6,12,10,3);break;
   case 'ember':rect(4,5,8,8);rect(6,2,4,1,2);line(4,5,6,2);line(12,5,10,2);rect(6,7,4,4,2);rect(7,8,2,3,3);break;
   case 'rain':circle(8,6,4,1,true);rect(4,6,9,4);rect(2,10,12,2,2);rect(7,12,2,2,3);break;
   case 'fang':rect(5,2,7,3);rect(5,5,6,2);rect(6,7,4,3);rect(7,10,2,2);put(8,12);line(6,3,7,8,3);break;

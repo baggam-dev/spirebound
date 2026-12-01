@@ -3,7 +3,7 @@ import {fairyTrio} from './skill-overhaul.js';
 import {synergyIds,synergyAllowed,shardMultiplier} from './synergies.js';
 import {runRandom} from '../game/random.js';
 export const mainSkills=['fire','frost','poison','chain','precision'];
-export const supportSkills=['split','pierce','haste','power','repeat','aura','homing','ultimate','weakpoint','finisher','rollMastery','sunFairy','snowFairy','stormFairy','fairyKing',...synergyIds,...criticalSkillIds];
+export const supportSkills=['split','pierce','haste','power','repeat','aura','homing','ultimate','weakpoint','finisher','rollMastery','defenseStance','sunFairy','snowFairy','stormFairy','fairyKing',...synergyIds,...criticalSkillIds];
 export const skillIds=[...mainSkills,...supportSkills];
 export const skillPoints=p=>skillIds.reduce((n,id)=>n+(p[id]||0),0);
 export const allowedSkill=(p,id)=>id==='ultimate'?false:id==='fairyKing'?fairyTrio(p):criticalSkillAllowed(p,id)&&synergyAllowed(p,id)&&(id!=='rollMastery'||!p.rollMastery||p.evolutions?.rollMastery==='slash')&&(!mainSkills.includes(id)||!p.mainSkill||p.mainSkill===id);

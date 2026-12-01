@@ -1,6 +1,7 @@
 import {DeferredImage} from './asset-requests.js';
 import {isSkeleton,SKELETON,skeletonPortalRole} from '../combat/skeleton-profile.js';
 import {skeletonPortalClear} from '../combat/mordo-summons.js';
+import {strokeWarning} from './threat-contours.js';
 const art={warrior:[],archer:[],fx:[]};
 function load(family,i){return typeof Image==='undefined'?Promise.resolve(false):new Promise(resolve=>{const im=new DeferredImage();im.onload=()=>{const expected=family==='fx'?[96,96]:[144,128];if(im.naturalWidth===expected[0]&&im.naturalHeight===expected[1]){art[family][i]=im;resolve(true);}else resolve(false);};im.onerror=()=>resolve(false);im.src=new URL(`../../assets/images/skeleton-${family}-${i}.png`,import.meta.url).href;});}
 export const skeletonArtReady=Promise.all(['warrior','archer','fx'].flatMap(f=>Array.from({length:f==='fx'?6:8},(_,i)=>load(f,i))));
@@ -34,9 +35,9 @@ export function drawSkeletonWarnings(c,r,time=0,reduced=false,player=null){
   }
   const a=e.skeletonAttack;if(!isSkeleton(e)||e.hp<=0||a?.stage!=='windup')continue;
   c.strokeStyle=a.kind==='dash'?'#e3a17b':a.kind==='ricochet'?'#d2b0ef':'#e2c9a2';c.lineWidth=1.6;
-  if(a.kind==='dash'){const reach=SKELETON.dashSpeed*SKELETON.dashDuration,rad=SKELETON.dashRadius;c.save();c.translate(e.x,e.y);c.rotate(a.aim);c.fillStyle='#e3a17b22';c.fillRect(-rad,-rad,reach+2*rad,2*rad);c.strokeRect(-rad,-rad,reach+2*rad,2*rad);c.restore();}
-  if(a.kind==='slash'){c.save();c.fillStyle='#e2c9a222';c.strokeStyle='#e2c9a244';c.lineWidth=22.4;c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,SKELETON.slashRange,a.aim-SKELETON.slashHalfAngle,a.aim+SKELETON.slashHalfAngle);c.closePath();c.fill();c.stroke();c.restore();}
-  for(const offset of a.kind==='fan'?[-.3,0,.3]:[0]){const aim=a.aim+offset,length=a.kind==='dash'?145:a.kind==='slash'?68:260;c.beginPath();c.moveTo(e.x,e.y);c.lineTo(e.x+Math.cos(aim)*length,e.y+Math.sin(aim)*length);c.stroke();}
+  if(a.kind==='dash'){const reach=SKELETON.dashSpeed*SKELETON.dashDuration,rad=SKELETON.dashRadius;c.save();c.translate(e.x,e.y);c.rotate(a.aim);c.fillStyle='#e3a17b0d';c.beginPath();c.rect(-rad,-rad,reach+2*rad,2*rad);c.fill();strokeWarning(c);c.restore();}
+  if(a.kind==='slash'){c.save();c.fillStyle='#e2c9a20d';c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,SKELETON.slashRange,a.aim-SKELETON.slashHalfAngle,a.aim+SKELETON.slashHalfAngle);c.closePath();c.fill();strokeWarning(c);c.restore();}
+  for(const offset of a.kind==='fan'?[-.3,0,.3]:[0]){const aim=a.aim+offset,length=a.kind==='dash'?145:a.kind==='slash'?68:260;c.beginPath();c.moveTo(e.x,e.y);c.lineTo(e.x+Math.cos(aim)*length,e.y+Math.sin(aim)*length);strokeWarning(c);}
   c.font='10px Galmuri,monospace';c.textAlign='center';c.fillStyle='#e8d1aa';c.fillText(({dash:'대시 베기',slash:'베기',fan:'부채꼴',ricochet:'반사탄',burst:'3연사'})[a.kind],e.x,e.y-72);
  }
  c.restore();

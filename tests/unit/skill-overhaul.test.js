@@ -9,8 +9,32 @@ import {encodeSave,parseSave} from '../../src/persistence/storage.js';
 import {tickFairyKing} from '../../src/combat/fairy-king.js';
 import {castUltimate,tickRain} from '../../src/combat/abilities.js';
 import {grantRelic,offerRelics} from '../../src/progression/relics.js';
+import {takeDamage} from '../../src/combat/survival.js';
 const fight=()=>{const s=newRun(85);currentRoom(s).enemies=[];currentRoom(s).obstacles=[];s.attack=99;s.entryGrace=0;return s;};
 const cleared=(s,n)=>{for(const f of s.floors.filter(f=>f.some(r=>r.type==='boss')).slice(0,n))f.find(r=>r.type==='boss').used=true;};
+
+test('defense stance is a one-rank level skill and rolls only after existing shields',()=>{
+ let s=fight();
+ assert.ok(skills.some(k=>k.id==='defenseStance'&&k.name==='방어 자세'));
+ assert.ok(applySkill(s.player,'defenseStance'));
+ assert.equal(applySkill(s.player,'defenseStance'),false);
+ s.randomState=1972;s.player.armor=2;
+ assert.equal(takeDamage(s,20),'blocked');
+ assert.equal(s.randomState,1972);
+ assert.equal(s.defenseStanceCooldown,undefined);
+ advanceClock(s,1,false);
+ assert.equal(takeDamage(s,20),'defenseStance');
+ assert.equal(s.player.hp,5);
+ s=parseSave(encodeSave(s));
+ assert.equal(s.defenseStanceCooldown,8);
+ advanceClock(s,1,false);
+ s.randomState=1972;
+ assert.equal(takeDamage(s,20),'hurt');
+ assert.equal(s.randomState,1972);
+ advanceClock(s,7,false);
+ assert.equal(s.defenseStanceCooldown,0);
+ assert.equal(takeDamage(s,20),'defenseStance');
+});
 
 test('mines detonate at one second, keep their damage, and legacy remaining time caps once',()=>{
  const s=fight(),r=currentRoom(s);s.player.critChance=0;s.player.rollMastery=1;s.player.evolutions={rollMastery:'mines'};castRoll(s,{x:1,y:0});tickRoll(s,r,.01,[]);
@@ -29,7 +53,7 @@ test('only fairy acquisition weights decrease slightly while the king and owned 
 });
 test('roll travels continuously, freezes with pause, survives save, ends at140 and does not create post-roll immunity',()=>{let s=fight();assert.ok(castRoll(s,{x:1,y:0}));assert.equal(s.player.x,480);assert.equal(s.dodge,4);tickRoll(s,currentRoom(s),.14,[]);assert.equal(s.player.x,550);assert.ok(rollImmune(s));const paused=JSON.stringify(s.roll);advanceClock(s,1,true);assert.equal(JSON.stringify(s.roll),paused);s=parseSave(encodeSave(s));tickRoll(s,currentRoom(s),.14,[]);assert.equal(s.player.x,620);assert.equal(s.roll,undefined);assert.equal(s.invulnerable,0);assert.equal(castRoll(s,{x:1,y:0}),false);});
 test('roll avoids a live projectile and checks walls for every movement segment',()=>{const s=fight(),r=currentRoom(s);r.obstacles=[{x:540,y:200,w:20,h:200,type:'rock'}];s.projectiles=[{x:490,y:300,vx:0,vy:0,life:1,hit:[],enemy:true}];castRoll(s,{x:1,y:0});for(let i=0;i<20;i++)stepRun(s,1/60);assert.equal(s.player.hp,5);assert.ok(s.player.x<=526);assert.equal(s.roll,undefined);});
-test('roll branches deal once and place timed mines only in their own room',()=>{for(const kind of ['mines','slash','swift']){const s=fight(),r=currentRoom(s);s.player.rollMastery=1;s.player.evolutions={rollMastery:kind};r.enemies=[{id:0,type:'archer',x:540,y:300,hp:1000,max:1000,cd:99,balanceVersion:1}];castRoll(s,{x:1,y:0});for(let i=0;i<20;i++)tickRoll(s,r,1/60,[]);if(kind==='mines'){assert.equal(r.rollMines.length,3);assert.ok(r.rollMines[2].x>r.rollMines[1].x);enterRoom(s);assert.equal(r.rollMines.length,0);}if(kind==='slash')assert.equal(r.enemies[0].hp,949);if(kind==='swift')assert.equal(s.dodge,3.5);assert.doesNotThrow(()=>parseSave(encodeSave(s)));}});
+test('roll branches deal once and place timed mines only in their own room',()=>{for(const kind of ['mines','slash','swift']){const s=fight(),r=currentRoom(s);s.player.rollMastery=1;s.player.evolutions={rollMastery:kind};r.enemies=[{id:0,type:'archer',x:540,y:300,hp:1000,max:1000,cd:99,balanceVersion:1}];castRoll(s,{x:1,y:0});for(let i=0;i<20;i++)tickRoll(s,r,1/60,[]);if(kind==='mines'){assert.equal(r.rollMines.length,3);assert.ok(r.rollMines[2].x>r.rollMines[1].x);enterRoom(s);assert.equal(r.rollMines.length,0);}if(kind==='slash')assert.equal(r.enemies[0].hp,936.25);if(kind==='swift')assert.equal(s.dodge,3.5);assert.doesNotThrow(()=>parseSave(encodeSave(s)));}});
 test('roll action follows learned evolution immediately and after saved-run resume',()=>{
  let s=fight();assert.equal(rollAction(s.player).name,'구르기');assert.equal(rollAction(s.player).icon,'roll');
  for(const [kind,name] of [['slash','일섬'],['mines','잔영 지뢰'],['swift','질풍 회피']]){s.player.rollMastery=1;s.player.evolutions={rollMastery:kind};delete s.slashCharges;delete s.slashChargeRank;s=parseSave(encodeSave(s));assert.equal(rollAction(s.player).name,name);assert.equal(rollAction(s.player).icon,'rollMastery:'+kind);assert.equal(rollProfile(s.player).kind,kind);}

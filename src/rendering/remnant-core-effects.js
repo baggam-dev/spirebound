@@ -2,6 +2,7 @@ import {coreDurations,coreGazeAngles} from '../combat/remnant-core-attacks.js';
 import {drawEnemyBeam,drawEnemyImpact,drawEnemySector} from './enemy-attack-vfx.js';
 import {drawSoftField} from './ground-visuals.js';
 import {rayEnd} from './remnant-part-effects.js';
+import {strokeWarning} from './threat-contours.js';
 
 const TAU=Math.PI*2;
 const labels={coreStomp:'지진 충격파',coreGaze:'쌍안 광선',coreDraw:'흡기',corePulse:'턱 맥동',coreFistLeft:'왼손 내려치기',coreFistRight:'오른손 내려치기'};
@@ -19,7 +20,7 @@ function wave(c,a,progress,flash){
  c.strokeStyle=stomp?'#e8aa71':'#e192cd';c.lineWidth=flash?3:1.5;
  for(let i=0;i<13;i++){
   const start=from+i*(to-from)/13;
-  c.beginPath();c.arc(a.x,a.y,reach,start,start+.15+(i%3)*.035);c.stroke();
+  c.beginPath();c.arc(a.x,a.y,reach,start,start+.15+(i%3)*.035);if(flash)c.stroke();else strokeWarning(c);
  }
 }
 

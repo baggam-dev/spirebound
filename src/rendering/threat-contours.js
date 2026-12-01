@@ -1,16 +1,15 @@
 export function strokeWarning(c){
- c.save();c.lineWidth*=.8;c.globalAlpha*=.55;c.stroke();c.restore();
+ c.save();c.lineWidth=Math.min(1,c.lineWidth*.68);c.globalAlpha*=.36;c.stroke();c.restore();
 }
 
 // Draw the dark backing and colored edge on the same path.
 export function strokeThreat(c){
  const color=c.strokeStyle,width=c.lineWidth,alpha=c.globalAlpha;
- const dashed=!!c.getLineDash?.().length,scale=dashed?.64:.8;
+ if(c.getLineDash?.().length){strokeWarning(c);return;}
+ const scale=.8;
  c.strokeStyle='#15131c';c.lineWidth=(width+2)*scale;
- if(dashed)c.globalAlpha=alpha*.35;
  c.stroke();
  c.strokeStyle=color;c.lineWidth=width*scale;
- if(dashed)c.globalAlpha=alpha*.55;
  c.stroke();c.lineWidth=width;c.globalAlpha=alpha;
 }
 export function drawThreatCircle(c,x,y,r,{warning=false,progress=0,opacity=1}={}){

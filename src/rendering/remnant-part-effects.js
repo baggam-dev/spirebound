@@ -3,6 +3,7 @@ import {drawPoisonPool} from './poison-pool-art.js';
 import {drawSoftField} from './ground-visuals.js';
 import {fingerOffsets,remnantRayOffsets} from '../combat/remnant-part-attacks.js';
 import {segmentBlocked} from '../world/terrain.js';
+import {strokeWarning} from './threat-contours.js';
 
 const TAU=Math.PI*2;
 const colors={hand:'#d5a1ee',foot:'#e2b477',eye:'#e7a4f1',nose:'#7ed4ae',mouth:'#d387ab'};
@@ -19,13 +20,13 @@ export function rayEnd(from,aim,obstacles){
 }
 
 function pulse(c,x,y,r,color,progress,flash,reduced){
- drawSoftField(c,x,y,r,color,flash?.8:.45);
+ drawSoftField(c,x,y,r,color,flash?.8:.2);
  const rr=r*(reduced?.86:.35+.65*progress);
  c.save();
  c.globalAlpha*=flash?.85:.48;
  c.strokeStyle=color;c.lineWidth=flash?3:1.5;
  for(let i=0;i<7;i++){
-  const a=i*TAU/7;c.beginPath();c.arc(x,y,rr,a,a+.42);c.stroke();
+  const a=i*TAU/7;c.beginPath();c.arc(x,y,rr,a,a+.42);if(flash)c.stroke();else strokeWarning(c);
  }
  c.restore();
 }

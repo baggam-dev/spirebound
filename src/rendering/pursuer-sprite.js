@@ -1,5 +1,6 @@
 import {DeferredImage} from './asset-requests.js';
 import {PURSUER} from '../combat/pursuer.js';
+import {strokeWarning} from './threat-contours.js';
 import {drawSlashRibbon} from './arrow-impact-visuals.js';
 let loadError=null;
 const frames=[],motion=new WeakMap(),scale=PURSUER.height/261;
@@ -42,10 +43,10 @@ export function drawPursuerDeath(c,f,{reduced=false}={}){
 export function drawPursuerWarning(c,e,reduced=false){
  if(e.type!=='pursuer'||e.hp<=0)return;c.save();c.beginPath();c.rect(25,45,910,455);c.clip();c.lineWidth=1.6;c.strokeStyle='#edb4b5';c.fillStyle='#ce74751f';c.setLineDash([]);
  if(e.attackPhase==='warning'||e.attackPhase==='dash'){
-  const x=e.x,y=e.y,a=e.aim,r=PURSUER.radius,length=PURSUER.distance*(e.attackPhase==='dash'?e.attackTime/PURSUER.dash:1),toX=x+Math.cos(a)*length,toY=y+Math.sin(a)*length;c.beginPath();for(const sign of [-1,1]){c.moveTo(x-Math.sin(a)*r*sign,y+Math.cos(a)*r*sign);c.lineTo(toX-Math.sin(a)*r*sign,toY+Math.cos(a)*r*sign);}c.stroke();
-  c.beginPath();c.moveTo(toX-Math.sin(a)*r,toY+Math.cos(a)*r);c.lineTo(toX+Math.sin(a)*r,toY-Math.cos(a)*r);c.stroke();
+  const warning=e.attackPhase==='warning';const x=e.x,y=e.y,a=e.aim,r=PURSUER.radius,length=PURSUER.distance*(e.attackPhase==='dash'?e.attackTime/PURSUER.dash:1),toX=x+Math.cos(a)*length,toY=y+Math.sin(a)*length;c.beginPath();for(const sign of [-1,1]){c.moveTo(x-Math.sin(a)*r*sign,y+Math.cos(a)*r*sign);c.lineTo(toX-Math.sin(a)*r*sign,toY+Math.cos(a)*r*sign);}if(warning)strokeWarning(c);else c.stroke();
+  c.beginPath();c.moveTo(toX-Math.sin(a)*r,toY+Math.cos(a)*r);c.lineTo(toX+Math.sin(a)*r,toY-Math.cos(a)*r);if(warning)strokeWarning(c);else c.stroke();
  }else if(e.attackPhase==='cleaveWarning'||e.attackPhase==='cleave'){
-  c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,PURSUER.reach,e.aim-PURSUER.halfAngle,e.aim+PURSUER.halfAngle);c.closePath();if(!reduced)c.fill();c.stroke();c.font='bold 13px Galmuri, monospace';c.textAlign='center';c.fillStyle='#ffe0b3';c.fillText('!! 2♥',e.x+Math.cos(e.aim)*60,e.y+Math.sin(e.aim)*60-8);
+  c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,PURSUER.reach,e.aim-PURSUER.halfAngle,e.aim+PURSUER.halfAngle);c.closePath();if(!reduced){if(e.attackPhase==='cleaveWarning')c.fillStyle='#ce74750d';c.fill();}if(e.attackPhase==='cleaveWarning')strokeWarning(c);else c.stroke();c.font='bold 13px Galmuri, monospace';c.textAlign='center';c.fillStyle='#ffe0b3';c.fillText('!! 2♥',e.x+Math.cos(e.aim)*60,e.y+Math.sin(e.aim)*60-8);
  }else if(e.attackPhase==='recover'){c.font='11px Galmuri, monospace';c.textAlign='center';c.fillStyle='#c0dcb9';c.fillText('빈틈!',e.x,Math.max(63,e.y-81));}
  c.restore();
 }

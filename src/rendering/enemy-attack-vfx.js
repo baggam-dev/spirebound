@@ -9,7 +9,7 @@ export function drawEnemyField(c,x,y,r,{kind='warning',time=0,reduced=false,prog
  const warning=kind==='warning',gravity=kind==='gravity',color=accent||(gravity?'#be9be2':warning?'#e9b278':'#bfa0cf');
  const halo=c.createRadialGradient(x,y,0,x,y,r);halo.addColorStop(0,warning?'#b47c5320':gravity?'#764e9a18':'#422c4c50');halo.addColorStop(.78,warning?'#b47c530c':'#59455d28');halo.addColorStop(1,'#00000000');c.fillStyle=halo;c.fillRect(x-r,y-r,r*2,r*2);
  const ticks=warning?12:8,phase=reduced?0:time*.7;
- for(let i=0;i<ticks;i++){const a=i*TAU/ticks,rr=r-2;c.strokeStyle=color;c.lineWidth=warning?1.04:1;c.globalAlpha=alpha*(warning?.62+.22*clamp(progress):.4);c.beginPath();c.moveTo(x+Math.cos(a)*(rr-3),y+Math.sin(a)*(rr-3));c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);c.stroke();}
+ for(let i=0;i<ticks;i++){const a=i*TAU/ticks,rr=r-2;c.strokeStyle=color;c.lineWidth=warning?.75:1;c.globalAlpha=alpha*(warning?.24+.12*clamp(progress):.4);c.beginPath();c.moveTo(x+Math.cos(a)*(rr-3),y+Math.sin(a)*(rr-3));c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);c.stroke();}
  c.globalAlpha=alpha;
  drawThreatCircle(c,x,y,r,{warning,progress,opacity:.8});
  if(warning){dot(c,x-1,y-8,2,7,'#f4d19a');dot(c,x-1,y+2,2,2,'#f4d19a');return c.restore();}
@@ -36,20 +36,13 @@ export function drawEnemyBeam(c,a,b,{active=false,width=30,color='#ed9988',progr
  if(active){c.setLineDash([]);c.strokeStyle='#28212e';c.lineWidth=width;c.beginPath();c.moveTo(0,0);c.lineTo(length,0);c.stroke();c.strokeStyle=color;c.lineWidth=Math.max(2,width*.6);c.globalAlpha*=.75;c.stroke();c.globalAlpha=alpha;c.strokeStyle='#fff0df';c.lineWidth=2;c.stroke();if(!reduced)for(let x=12;x<length;x+=64)dot(c,x,-2,3,4,'#fff3dc');}
  else{
   const phase=clamp(progress);
-  const warningWidth=width*.85*.8;
-  const band=c.createLinearGradient(0,-warningWidth/2,0,warningWidth/2);
-  band.addColorStop(0,color+'00');band.addColorStop(.24,color+'29');
-  band.addColorStop(.5,color+'a8');band.addColorStop(.76,color+'29');band.addColorStop(1,color+'00');
-  c.fillStyle=band;c.globalAlpha=alpha*(.67+phase*.28);c.fillRect(0,-warningWidth/2,length,warningWidth);
+  c.fillStyle=color;c.globalAlpha=alpha*.025;c.fillRect(0,-width/2,length,width);
+  c.globalAlpha=alpha*(.23+phase*.12);c.fillRect(0,-.5,length,1);
   if(!reduced){
-   // The soft band reveals the whole lane while the brighter front travels through it.
    const head=length*(.04+.96*(1-(1-phase)**2)),tail=head-Math.min(110,length*.48);
    const light=c.createLinearGradient(tail,0,head,0);
-   light.addColorStop(0,color+'00');light.addColorStop(.6,color+'48');
-   light.addColorStop(.83,'#fff1dcbd');light.addColorStop(1,color+'00');
-   c.globalAlpha=alpha;c.fillStyle=light;c.beginPath();
-   c.moveTo(tail,0);c.quadraticCurveTo(head-warningWidth*.4,-warningWidth*.36,head,0);
-   c.quadraticCurveTo(head-warningWidth*.4,warningWidth*.36,tail,0);c.fill();
+   light.addColorStop(0,color+'00');light.addColorStop(.78,'#fff1dc78');light.addColorStop(1,color+'00');
+   c.globalAlpha=alpha*.75;c.fillStyle=light;c.fillRect(tail,-.75,head-tail,1.5);
   }
  }
  c.restore();

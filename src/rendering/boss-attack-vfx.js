@@ -1,5 +1,5 @@
 import {drawEnemyBeam} from './enemy-attack-vfx.js';
-import {strokeThreat} from './threat-contours.js';
+import {strokeThreat,strokeWarning} from './threat-contours.js';
 const TAU=Math.PI*2,clamp=n=>Math.max(0,Math.min(1,n));
 const prismHistory=new WeakMap();
 function pixel(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);}
@@ -31,10 +31,10 @@ export function drawJudgmentStripe(c,z,{flash=false,remaining=.18,progress=0,red
   c.strokeStyle=secondary?'#aaa6b0':'#e7b87e';c.lineWidth=secondary?1:1.5;c.setLineDash(secondary?[3,9]:[5,4]);c.beginPath();c.rect(1,1,length-2,width-2);strokeThreat(c);c.restore();return;
  }
  if(!flash){
-  c.fillStyle='#9b73551a';c.fillRect(0,0,length,width);
+  c.fillStyle='#9b73550a';c.fillRect(0,0,length,width);
   c.strokeStyle='#e7b87e';c.lineWidth=.8;c.globalAlpha*=.6+.3*clamp(progress);
-  for(let x=3;x<length;x+=18){c.beginPath();c.moveTo(x,2);c.lineTo(Math.min(length,x+7),2);c.moveTo(x,width-2);c.lineTo(Math.min(length,x+7),width-2);c.stroke();}
-  for(let x=32;x<length;x+=reduced?150:90){c.beginPath();c.moveTo(x-3,width/2-4);c.lineTo(x+1,width/2);c.lineTo(x-3,width/2+4);c.stroke();}
+  for(let x=3;x<length;x+=18){c.beginPath();c.moveTo(x,2);c.lineTo(Math.min(length,x+7),2);c.moveTo(x,width-2);c.lineTo(Math.min(length,x+7),width-2);strokeWarning(c);}
+  for(let x=32;x<length;x+=reduced?150:90){c.beginPath();c.moveTo(x-3,width/2-4);c.lineTo(x+1,width/2);c.lineTo(x-3,width/2+4);strokeWarning(c);}
  }else{
   c.globalAlpha*=impact?(reduced?.35:.6):.25*(1-age);
   if(impact){c.fillStyle='#9f7db5';c.fillRect(0,0,length,width);c.fillStyle='#f4d5a0';c.fillRect(0,width/2-2,length,4);}

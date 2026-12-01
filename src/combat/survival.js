@@ -1,6 +1,7 @@
 import {relicStat,hasRelic} from '../progression/relics.js';
 import {damageHearts,heal} from './health.js';
 import {essences} from '../progression/essences.js';
+import {runRandom} from '../game/random.js';
 export function monsterPotionReward(s,room,position=s.player,random=Math.random){
  if(s.player.potions>=5){if(random()<.2){(room.essences??=[]).push({id:essences[Math.min(4,Math.floor(random()*5))].id,x:position.x,y:position.y});return 'essence';}return null;}
  s.player.potions++;room.battlePotions=(room.battlePotions||0)+1;return 'potion';
@@ -11,6 +12,10 @@ export function takeDamage(s,raw,kind=null){
  s.invulnerable=.65;
  if(s.player.legacyAuraGuard&&!(s.auraShield>0)){s.auraShield=60-relicStat(s.player,'auraShield');return 'blocked';}
  if(s.player.armor>0&&!(s.shield>0)){s.shield=shieldCooldown(s.player);return 'blocked';}
+ if(s.player.defenseStance&&!(s.defenseStanceCooldown>0)&&runRandom(s)<.15){
+  s.defenseStanceCooldown=8;
+  return 'defenseStance';
+ }
  s.player.hp=Math.max(0,s.player.hp-(['laser','bruteJump','pursuerHeavy'].includes(kind)?2:s.key?1:damageHearts(raw)));return 'hurt';
 }
 export function killRecovery(s,room,boss,random=Math.random,position=s.player){

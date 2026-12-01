@@ -58,11 +58,11 @@ export function drawPattern(ctx,e,time=0,reduced=false){
  if(enhancedWarden(e)&&['cleave','charge'].includes(e.pattern)){
   ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.patternAim);ctx.lineWidth=1.6;ctx.strokeStyle='#e9b883';ctx.fillStyle='#b96d3933';
   if(e.pattern==='cleave'&&['warning','firing'].includes(e.attackPhase)){
-   ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,WARDEN_ATTACKS.slashRadius,-WARDEN_ATTACKS.halfAngle,WARDEN_ATTACKS.halfAngle);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,WARDEN_ATTACKS.slashRadius,-WARDEN_ATTACKS.halfAngle,WARDEN_ATTACKS.halfAngle);ctx.closePath();if(e.attackPhase==='warning'){ctx.fillStyle='#b96d3910';ctx.fill();strokeWarning(ctx);}else{ctx.fill();ctx.stroke();}
    if(e.attackPhase==='firing'){ctx.strokeStyle='#f0d2a5';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,60,-WARDEN_ATTACKS.halfAngle,WARDEN_ATTACKS.halfAngle);ctx.stroke();}
   }else if(e.pattern==='charge'&&['warning','dash'].includes(e.attackPhase)){
    ctx.setLineDash([7,5]);ctx.beginPath();ctx.rect(0,-32,WARDEN_ATTACKS.chargeSpeed*WARDEN_ATTACKS.chargeDuration,64);strokeWarning(ctx);
-   ctx.beginPath();ctx.moveTo(110,-9);ctx.lineTo(125,0);ctx.lineTo(110,9);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(110,-9);ctx.lineTo(125,0);ctx.lineTo(110,9);if(e.attackPhase==='warning')strokeWarning(ctx);else ctx.stroke();
   }
   ctx.restore();ctx.save();ctx.font='11px Galmuri, monospace';ctx.textAlign='center';ctx.fillStyle='#e4c39c';ctx.fillText(e.attackPhase==='recover'?'빈틈!':e.pattern==='cleave'?'전방 베기':'돌진',e.x,e.y-wardenLabelOffset());ctx.restore();return;
  }

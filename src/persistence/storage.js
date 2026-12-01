@@ -129,6 +129,8 @@ export function validateRun(s){
  if(p.legacyAuraGuard!==undefined)check(typeof p.legacyAuraGuard==='boolean');
  if(p.evolutions!==undefined){check(p.evolutions&&typeof p.evolutions==='object'&&!Array.isArray(p.evolutions));for(const [k,id] of Object.entries(p.evolutions))check(evolutions[k]?.some(e=>e.id===id)||!s.skillOverhaulVersion&&legacyEvolution(k,id)||!s.upgrade21&&k==='ultimate'&&id==='field');}
  for(const k of ['level','xp','potions','food','weapon','armor'])check(Number.isInteger(p[k])&&p[k]>=0&&p[k]<100000);check(p.level>=1);
+ if(p.defenseStance!==undefined)check(p.defenseStance===0||p.defenseStance===1);
+ if(s.defenseStanceCooldown!==undefined)check(number(s.defenseStanceCooldown,0,8)&&(!s.defenseStanceCooldown||p.defenseStance===1));
  for(const k of skillIds)if(p[k]!==undefined)check(Number.isInteger(p[k])&&p[k]>=0&&p[k]<=20);
  check(number(s.elapsed,0,1e9)&&Number.isInteger(s.pendingLevels)&&s.pendingLevels>=0&&s.pendingLevels<100&&Number.isInteger(s.kills)&&s.kills>=0);
  for(const k of ['attack','dodge','skill','invulnerable','shield','auraShield','bladeCooldown','potionCooldown'])if(s[k]!==undefined)check(number(s[k],0,1000));

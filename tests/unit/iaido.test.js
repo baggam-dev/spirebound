@@ -16,7 +16,7 @@ test('three separately aimed fast cuts spend three charges, hit once per cut and
  for(let i=0;i<3;i++){
   assert.ok(castRoll(s,{x:i%2?-1:1,y:0}));assert.ok(rollImmune(s));assert.equal(rollAvailable(s),false);
   for(let j=0;j<8;j++)tickRoll(s,r,.01,effects);
-  assert.equal(s.roll,undefined);assert.equal(rollImmune(s),false);assert.equal(rollCharges(s),2-i);assert.equal(r.enemies[0].hp,1000-51*(i+1));
+  assert.equal(s.roll,undefined);assert.equal(rollImmune(s),false);assert.equal(rollCharges(s),2-i);assert.equal(r.enemies[0].hp,1000-63.75*(i+1));
  }
  assert.equal(castRoll(s,{x:1,y:0}),false);assert.equal(effects.filter(f=>f.iaidoKind==='cut').length,3);
  advanceClock(s,s.dodge,false);tickRoll(s,r,0,[]);assert.equal(rollCharges(s),3);assert.ok(rollAvailable(s));
@@ -25,6 +25,19 @@ test('reload retains spent charges and cooldown but never replays an in-flight s
  const {s,r}=setup();castRoll(s,{x:1,y:0});tickRoll(s,r,.02,[]);const position=s.player.x,cooldown=s.dodge;
  const loaded=parseSave(encodeSave(s));assert.equal(loaded.roll,undefined);assert.equal(loaded.player.x,position);assert.equal(loaded.dodge,cooldown);assert.equal(rollCharges(loaded),2);
  const again=parseSave(encodeSave(loaded));assert.equal(rollCharges(again),2);assert.equal(again.player.x,position);
+});
+test('the first direct kill per dash reduces remaining charge time by sixty percent',()=>{
+ const {s,r}=setup(),effects=[];
+ r.enemies=[520,565].map((x,id)=>({id,type:'archer',x,y:300,hp:10,max:10,cd:99,balanceVersion:1}));
+ assert.ok(castRoll(s,{x:1,y:0}));
+ const cooldown=s.dodge;
+ tickRoll(s,r,.08,effects);
+ assert.ok(r.enemies.every(e=>e.hp<=0));
+ assert.equal(s.dodge,cooldown*.4);
+ assert.equal(effects.filter(f=>f.text==='일섬 재충전').length,1);
+ assert.ok(effects.some(f=>f.iaidoKind==='path'));
+ assert.ok(castRoll(s,{x:-1,y:0}));
+ assert.equal(s.dodge,cooldown*.4);
 });
 test('legacy cooling-down iaido loads at rank one without a free reset',()=>{
  const {s}=setup(1);s.dodge=2;delete s.slashCharges;delete s.slashChargeRank;
