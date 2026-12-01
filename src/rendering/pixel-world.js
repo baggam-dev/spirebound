@@ -9,6 +9,7 @@ import {archiveLoaded,drawArchiveDoor,isArchiveObstacle} from './archive-art.js'
 import {guardHallLoaded,drawGuardHallDoor} from './guard-hall-art.js';
 import {environmentArtLoaded,drawHallDoor,drawEnvironmentProp} from './environment-art.js';
 import {drawEnvironmentFacilities} from './environment-ambience.js';
+import {drawTrialKeeper} from './trial-keeper.js';
 import {DeferredImage} from './asset-requests.js';
 import {drawAmbusherSprite} from './ambusher-sprite.js';
 import {drawRingcasterSprite} from './ringcaster-sprite.js';
@@ -171,6 +172,7 @@ export function drawObjectDetails(c,s,r,reduced=false,transition=null){c.save();
  for(const o of r.obstacles||[]){if(o.type==='wall'||s.floor===2&&archiveLoaded()&&isArchiveObstacle(o)||s.floor===3&&prismHallLoaded()&&isPrismHallObstacle(o)||isInfestedFloor(s.floor)&&infestedHallLoaded()&&isInfestedHallObstacle(o)||isUpperHallFloor(s.floor)&&upperHallLoaded(s.floor)&&isUpperHallObstacle(o))continue;const {x,y,w,h}=o;box(c,x+3,y+h-3,w-6,2,'#141c2580');if(o.type==='rock'){box(c,x+9,y+9,Math.max(3,w-23),2,'#cad1af77');line(c,[[x+w*.6,y+8],[x+w*.5,y+h*.4],[x+w*.65,y+h*.6]],'#283b37',2);box(c,x+3,y+h-11,9,5,'#4a624a');}if(o.type==='bookshelf'){for(let row=0;row<2;row++)for(let j=0;j<Math.floor((w-12)/10);j++)box(c,x+9+j*10,y+11+row*23,4,2,'#d7bd7e');}if(o.type==='table'){box(c,x+w/2+2,y+14,8,1,'#6a6557');box(c,x+10,y+8,5,9,'#d8c39a');box(c,x+11,y+5,3,4,'#ffcf7b');}}
  const royal=royalReliquaryRoom(s,r);
  if(royal)drawRoyalReliquary(c,r,reduced,transition);
+ if(r.type==='event')drawTrialKeeper(c,objectPoint(r).x,objectPoint(r).y,r,t,reduced);
  if(drawEnvironmentFacilities(c,s,r,reduced,royal)){c.restore();return;}
  if(!royal&&s.key&&s.campaign==='expanded'&&s.floor===s.floors.length-1&&r.type==='boss'&&r.used&&r.relicOffers?.length&&!r.relicClaimed){
   const point=objectPoint(r);
@@ -179,7 +181,7 @@ export function drawObjectDetails(c,s,r,reduced=false,transition=null){c.save();
  if(r.hasChest){const q=objectPoint(r,true);chest(c,q.x,q.y-20,r.chestUsed,interactionAge(s,r,'chest'));}
  const q=objectPoint(r);c.translate(q.x-480,q.y-115);
  if(r.type==='treasure')chest(c,480,95,r.used,interactionAge(s,r,'chest'));
- if(r.type==='shrine'||r.type==='event'){box(c,457,121,46,7,'#242532');box(c,460,119,40,3,'#a396a0');box(c,472,92,3,23,'#ffffff25');diamond(c,480,102,6,r.used?'#726c81':'#d3adf0');diamond(c,480,101,2,'#f2dbff');for(const x of [458,502]){box(c,x-2,108,4,12,'#d8c59e');if(!r.used)box(c,x-1,103-Math.floor(t*5)%2,2,5,'#e9a7ff');}}
+ if(r.type==='shrine'){box(c,457,121,46,7,'#242532');box(c,460,119,40,3,'#a396a0');box(c,472,92,3,23,'#ffffff25');diamond(c,480,102,6,r.used?'#726c81':'#d3adf0');diamond(c,480,101,2,'#f2dbff');for(const x of [458,502]){box(c,x-2,108,4,12,'#d8c59e');if(!r.used)box(c,x-1,103-Math.floor(t*5)%2,2,5,'#e9a7ff');}}
  if(r.type==='fountain'){box(c,456,121,48,4,'#384e59');box(c,462,102,36,2,r.used?'#526565':'#afd8d2');if(!r.used){for(let i=0;i<3;i++){const x=465+(i*11+Math.floor(t*9))%30;box(c,x,109+i%2*5,6,1,'#ceeee3');}box(c,478,89,4,15,'#78bdbd');box(c,479,88,2,12,'#d3f5ed');}}
  if(['up','down','exit'].includes(r.type)){for(let i=0;i<5;i++){box(c,458+i*3,90+i*7,43-i*6,1,'#d6ceb077');box(c,455+i*3,91+i*7,2,4,'#273735');}box(c,451,87,4,39,'#4e5d58');box(c,505,87,4,39,'#4e5d58');box(c,450,85,6,3,'#a5ac8c');box(c,504,85,6,3,'#a5ac8c');}
  c.restore();}

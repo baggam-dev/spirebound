@@ -32,6 +32,15 @@ export function drawLoot(p,random,positive=false,excluded=[],trial=false){
 const lootRandom=(s,salt=0)=>seededRandom(((s.seed??1)^((s.floor+1)*99173)^((s.room+1)*51787)^salt)>>>0);
 export function prepareChest(s){const r=roomOf(s);if((r.type==='treasure'||r.hasChest)&&!(r.hasChest?r.chestUsed:r.used))r.chestReward??=drawLoot(s.player,lootRandom(s));return r.chestReward;}
 export function prepareTrialLoot(s){const r=roomOf(s);if(r.trialState!=='reward'||r.enemies.length)return [];if(!r.trialOffers){const random=lootRandom(s,17417);r.trialOffers=[];for(let i=0;i<3;i++)r.trialOffers.push(drawLoot(s.player,random,true,r.trialOffers.map(k=>k.id),true));}return r.trialOffers;}
+export function previewTrialLoot(s,offers){
+ // Deferred offers may resolve to a different reward once a stat or skill is capped.
+ return offers.map(item=>{
+  const floors=[];
+  floors[s.floor]=[];
+  floors[s.floor][s.room]={};
+  return applyLoot({seed:s.seed,floor:s.floor,room:s.room,floors,player:structuredClone(s.player)},item);
+ });
+}
 export function lootLabel(item){return (item.relic?'유물 · '+relicInfo(item.relic)?.name:lootInfo(item.id)?.name||'보상')+(item.skill?' · '+skills.find(k=>k.id===item.skill)?.name:'');}
 export function applyLoot(s,item){
  const p=s.player,r=roomOf(s);let reward=item;

@@ -41,3 +41,29 @@ body:has(.relic-panel)>header{display:none!important}
  .relic-panel .relic-card>.relic-select{padding:0;min-height:44px;gap:3px}
  .relic-select>.relic-art{width:34px;height:34px}.relic-select>b{font-size:14px}
 }
+#overlay .panel:has(.trial-rewards){width:min(760px,96%);max-width:none;max-height:96%;padding:clamp(8px,2vh,18px) clamp(10px,2vw,20px);border:3px double #887159;border-radius:3px;background:radial-gradient(ellipse at top,#392541,#16151d 70%);color:#f5ebd6}
+.trial-rewards{display:grid;gap:clamp(5px,1.5vh,12px);min-height:0}
+.trial-rewards header{display:block;height:auto;padding:0;text-align:center}
+.trial-rewards header h2,.trial-rewards header p{margin:2px 0}
+.trial-rewards header p{color:#cbbdd3}
+.trial-offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.4vw,12px)}
+.trial-offer{min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);border:1px solid #64536a;background:linear-gradient(#2f2538,#201b28)}
+.trial-offer:has(button[aria-pressed="true"]){border-color:#eac995;box-shadow:inset 0 0 0 1px #9e784b,0 0 12px #f3bd5b22}
+.trial-rewards .trial-offer>button{display:grid;justify-items:center;align-content:start;gap:3px;width:100%;min-height:44px;margin:0;padding:7px 3px;background:none;color:#f6e8d1;border:0;border-radius:0;box-shadow:none;text-align:center}
+.trial-rewards .trial-offer>button:hover,.trial-rewards .trial-offer>button[aria-pressed="true"]{background:#8e6b4c35}
+.trial-offer>button:focus-visible,.trial-offer-detail:focus-visible,.trial-rewards footer button:focus-visible{outline:2px solid #f9e0ac;outline-offset:-2px}
+.trial-offer>button .pixel-icon{width:clamp(28px,14vh,54px);height:clamp(28px,14vh,54px);color:#e3c89c}
+.trial-offer>button small{color:#d7b892;font-size:10px}
+.trial-offer>button b{font-size:clamp(12px,2.2vw,17px);line-height:1.2;overflow-wrap:anywhere}
+.trial-offer-detail{padding:5px 7px 8px;min-height:3.2em;max-height:clamp(50px,20vh,120px);overflow:auto;overscroll-behavior:contain;text-align:center;font-size:clamp(11px,1.8vw,14px);color:#e1d5e5;line-height:1.4}
+.trial-delta{padding-top:5px;color:#f4d198;font-weight:bold}
+.trial-delta .skill-preview>span{display:block}
+.trial-delta .skill-preview strong{margin-left:5px}
+.trial-rewards footer{display:flex;justify-content:space-between;gap:6px;margin:0}
+.trial-rewards footer button{min-height:44px;margin:0;padding:4px 12px}
+.trial-rewards #claimTrialReward:not(:disabled){background:#dbc191;color:#241a22}
+@media(orientation:landscape) and (max-height:550px){
+ #overlay:has(.trial-rewards){position:fixed;inset:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));z-index:30;background:#0a0b10c9}
+ .trial-rewards header h2{font-size:20px}
+ .trial-rewards header p{font-size:12px}
+}

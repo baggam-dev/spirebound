@@ -55,12 +55,11 @@ export function drawEnvironmentFacilities(c,s,r,reduced=false,royalReliquary=fal
  if(r.hasChest){const p=objectPoint(r,true);drawEnvironmentProp(c,r.chestUsed?5:4,p.x,p.y+7,52);}
  if(r.type==='treasure')drawEnvironmentProp(c,r.used?5:4,q.x,q.y+7,52);
  if(r.type==='shrine')drawEnvironmentProp(c,r.used?9:8,q.x,q.y+11,51);
- if(r.type==='event')drawEnvironmentProp(c,r.used?11:10,q.x,q.y+11,49);
  if(r.type==='fountain')fountain(c,q,!r.used,t,reduced);
  const relic=r.relicOffers?.length&&!r.relicClaimed;
  const bossFacility=!royalReliquary&&r.type==='boss'&&r.used&&(s.floor<s.floors.length-1||s.key&&s.campaign==='expanded'&&relic);
  if(['up','down','exit'].includes(r.type)||bossFacility)drawEnvironmentProp(c,relic?4:r.type==='exit'?14:r.type==='down'?13:12,q.x,q.y+12,r.type==='exit'?52:60);
  if(typeof r.fountainReady==='boolean')fountain(c,fountainPoint(r),r.fountainReady,t,reduced);
- if(!reduced&&['shrine','event'].includes(r.type)&&!r.used){c.fillStyle=r.type==='shrine'?'#bca6cf':'#b39591';for(let i=0;i<2;i++){const age=(t*.3+i*.5)%1;c.globalAlpha=Math.sin(age*Math.PI)*.3;c.fillRect(q.x-10+i*20+Math.sin(age*4)*3,q.y-17-age*17,1,2);}}
+ if(!reduced&&r.type==='shrine'&&!r.used){c.fillStyle='#e8d1a2';for(let i=0;i<2;i++){const age=(t*.3+i*.5)%1;c.globalAlpha=Math.sin(age*Math.PI)*.3;c.fillRect(q.x-10+i*20+Math.sin(age*4)*3,q.y-17-age*17,1,2);}}
  c.restore();return true;
 }
