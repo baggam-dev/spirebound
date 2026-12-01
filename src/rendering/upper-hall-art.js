@@ -67,8 +67,8 @@ export function drawUpperHallDoor(c,x,y,side,locked,floor){
  if(locked)c.drawImage(f,0,0,w,h);else{const strip=Math.round(f.width*.24);c.drawImage(f,0,0,strip,f.height,0,0,w*.24,h);c.drawImage(f,f.width-strip,0,strip,f.height,w*.76,0,w*.24,h);c.drawImage(f,0,0,f.width,Math.round(f.height*.18),0,0,w,h*.18);}c.restore();return true;
 }
 export const isUpperHallObstacle=o=>['bookshelf','table','rock','bones'].includes(o.type);
-export function drawUpperHallObstacle(c,o,floor){
- const p=pack(floor);if(!p||!isUpperHallObstacle(o))return false;if(p.frames.length!==12){load(p);return false;}const f=p.frames[o.type==='bookshelf'?6:o.type==='table'?7:8];c.save();c.fillStyle='#0005';c.fillRect(o.x-2,o.y+5,o.w+4,o.h);c.beginPath();c.rect(o.x,o.y,o.w,o.h);c.clip();c.fillStyle='#25252c';c.fillRect(o.x,o.y,o.w,o.h);c.imageSmoothingEnabled=false;c.drawImage(f,o.x,o.y,o.w,o.h);c.restore();return true;
+export function drawUpperHallObstacle(c,o,floor,grounded=false){
+ const p=pack(floor);if(!p||!isUpperHallObstacle(o))return false;if(p.frames.length!==12){load(p);return false;}const f=p.frames[o.type==='bookshelf'?6:o.type==='table'?7:8];c.save();if(!grounded){c.fillStyle='#0005';c.fillRect(o.x-2,o.y+5,o.w+4,o.h);}c.beginPath();c.rect(o.x,o.y,o.w,o.h);c.clip();if(!grounded){c.fillStyle='#25252c';c.fillRect(o.x,o.y,o.w,o.h);}c.imageSmoothingEnabled=false;c.drawImage(f,o.x,o.y,o.w,o.h);c.restore();return true;
 }
 function cloth(c,x,t,reduced){
  const f=royal.frames[11];c.save();c.imageSmoothingEnabled=false;for(let i=0;i<9;i++){const sy=Math.floor(i*f.height/9),end=Math.floor((i+1)*f.height/9),shift=reduced?0:Math.round(Math.sin(t*1.6+i*.4+x*.03)*i/8);c.drawImage(f,0,sy,f.width,end-sy,x-7+shift,10+i*3,14,3);}c.restore();

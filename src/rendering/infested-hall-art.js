@@ -66,9 +66,9 @@ export function drawInfestedHallDoor(c,x,y,side,locked){
  c.restore();return true;
 }
 export const isInfestedHallObstacle=o=>['bookshelf','table','rock','bones'].includes(o.type);
-export function drawInfestedHallObstacle(c,o,floor=4){
+export function drawInfestedHallObstacle(c,o,floor=4,grounded=false){
  if(!isInfestedHallObstacle(o))return false;if(!infestedHallLoaded()){loadInfestedHallArt();return false;}
- const f=frames[o.type==='bookshelf'?6:o.type==='table'?7:8];c.save();c.fillStyle='#0005';c.fillRect(o.x-2,o.y+5,o.w+4,o.h);c.beginPath();c.rect(o.x,o.y,o.w,o.h);c.clip();c.fillStyle='#272b20';c.fillRect(o.x,o.y,o.w,o.h);c.imageSmoothingEnabled=false;c.drawImage(f,o.x,o.y,o.w,o.h);
+ const f=frames[o.type==='bookshelf'?6:o.type==='table'?7:8];c.save();if(!grounded){c.fillStyle='#0005';c.fillRect(o.x-2,o.y+5,o.w+4,o.h);}c.beginPath();c.rect(o.x,o.y,o.w,o.h);c.clip();if(!grounded){c.fillStyle='#272b20';c.fillRect(o.x,o.y,o.w,o.h);}c.imageSmoothingEnabled=false;c.drawImage(f,o.x,o.y,o.w,o.h);
  if(floor===5)drawInfestedHallProp(c,9,o.x+o.w*.6,o.y+o.h*.86,Math.min(28,o.w*.45));c.restore();return true;
 }
 function leaf(c,x,feet,t,reduced){

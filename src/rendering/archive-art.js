@@ -56,9 +56,9 @@ export function drawArchiveDoor(c,x,y,side,locked){
  c.restore();return true;
 }
 export const isArchiveObstacle=o=>['bookshelf','table','rock','bones'].includes(o.type);
-export function drawArchiveObstacle(c,o){
+export function drawArchiveObstacle(c,o,grounded=false){
  if(!isArchiveObstacle(o))return false;if(!archiveLoaded()){loadArchiveArt();return false;}
- const f=frames[o.type==='bookshelf'?6:o.type==='table'?7:8];c.save();c.fillStyle='#0005';c.fillRect(o.x-2,o.y+5,o.w+4,o.h);c.beginPath();c.rect(o.x,o.y,o.w,o.h);c.clip();c.fillStyle='#211d26';c.fillRect(o.x,o.y,o.w,o.h);c.imageSmoothingEnabled=false;c.drawImage(f,o.x,o.y,o.w,o.h);c.restore();return true;
+ const f=frames[o.type==='bookshelf'?6:o.type==='table'?7:8];c.save();if(!grounded){c.fillStyle='#0005';c.fillRect(o.x-2,o.y+5,o.w+4,o.h);}c.beginPath();c.rect(o.x,o.y,o.w,o.h);c.clip();if(!grounded){c.fillStyle='#211d26';c.fillRect(o.x,o.y,o.w,o.h);}c.imageSmoothingEnabled=false;c.drawImage(f,o.x,o.y,o.w,o.h);c.restore();return true;
 }
 function tablePage(c,o,t,reduced){
  const f=frames[11],x=Math.round(o.x+o.w*.62),y=Math.round(o.y+o.h*.32);c.save();c.beginPath();c.rect(o.x,o.y,o.w,o.h);c.clip();c.imageSmoothingEnabled=false;

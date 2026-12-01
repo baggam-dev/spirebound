@@ -56,9 +56,9 @@ export function drawPrismHallDoor(c,x,y,side,locked){
  c.restore();return true;
 }
 export const isPrismHallObstacle=o=>['bookshelf','table','rock','bones'].includes(o.type);
-export function drawPrismHallObstacle(c,o){
+export function drawPrismHallObstacle(c,o,grounded=false){
  if(!isPrismHallObstacle(o))return false;if(!prismHallLoaded()){loadPrismHallArt();return false;}
- const f=frames[o.type==='bookshelf'?6:o.type==='table'?7:o.type==='bones'?8:11];c.save();c.fillStyle='#0005';c.fillRect(o.x-2,o.y+5,o.w+4,o.h);c.beginPath();c.rect(o.x,o.y,o.w,o.h);c.clip();c.fillStyle='#202a37';c.fillRect(o.x,o.y,o.w,o.h);c.imageSmoothingEnabled=false;c.drawImage(f,o.x,o.y,o.w,o.h);c.restore();return true;
+ const f=frames[o.type==='bookshelf'?6:o.type==='table'?7:o.type==='bones'?8:11];c.save();if(!grounded){c.fillStyle='#0005';c.fillRect(o.x-2,o.y+5,o.w+4,o.h);}c.beginPath();c.rect(o.x,o.y,o.w,o.h);c.clip();if(!grounded){c.fillStyle='#202a37';c.fillRect(o.x,o.y,o.w,o.h);}c.imageSmoothingEnabled=false;c.drawImage(f,o.x,o.y,o.w,o.h);c.restore();return true;
 }
 function glimmer(c,x,y,t,phase,reduced){
  if(reduced)return;const strength=Math.pow(Math.max(0,Math.sin(t*.85+phase)),8)*.28;

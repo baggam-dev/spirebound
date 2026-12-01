@@ -65,31 +65,48 @@ export function navigationRoute(body,target,obstacles=[],radius=18){
  let next=1;if(prev[next]===undefined)return {angle:Math.atan2(target.y-body.y,target.x-body.x),distance:Infinity};while(prev[next]!==0)next=prev[next];return {angle:Math.atan2(nodes[next].y-body.y,nodes[next].x-body.x),distance:dist[1]};
 }
 export function steering(body,target,obstacles=[],radius=18){return navigationRoute(body,enemyNavigationTarget(body,target),obstacles,radius).angle;}
-function paintBasicObstacle(ctx,o){
- const {x,y,w,h}=o;ctx.fillStyle='#0007';ctx.fillRect(x-3,y+7,w+6,h);ctx.fillStyle='#17201e';ctx.fillRect(x-2,y-2,w+4,h+4);
+function paintBasicObstacle(ctx,o,grounded=false){
+ const {x,y,w,h}=o;
+ if(!grounded){ctx.fillStyle='#0007';ctx.fillRect(x-3,y+7,w+6,h);ctx.fillStyle='#17201e';ctx.fillRect(x-2,y-2,w+4,h+4);}
  if(o.type==='rock'){ctx.fillStyle='#647169';ctx.fillRect(x+8,y,w-16,h);ctx.fillRect(x,y+10,w,h-20);ctx.fillStyle='#8c9480';ctx.fillRect(x+12,y+5,w-30,7);ctx.fillStyle='#414e49';ctx.fillRect(x+20,y+22,5,h-27);}
  if(o.type==='bookshelf'){ctx.fillStyle='#685239';ctx.fillRect(x,y,w,h);for(let row=0;row<2;row++){ctx.fillStyle='#282b25';ctx.fillRect(x+5,y+6+row*23,w-10,18);for(let i=0;i<Math.floor((w-12)/10);i++){ctx.fillStyle=['#9b6e58','#708980','#aea071'][i%3];ctx.fillRect(x+8+i*10,y+8+row*23,6,14);}}}
  if(o.type==='table'){ctx.fillStyle='#43372a';ctx.fillRect(x+4,y+h-5,8,9);ctx.fillRect(x+w-12,y+h-5,8,9);ctx.fillStyle='#91734d';ctx.fillRect(x,y,w,h-4);ctx.fillStyle='#b09463';ctx.fillRect(x+4,y+4,w-8,4);ctx.fillStyle='#5f4a32';ctx.fillRect(x+4,y+h/2,w-8,2);ctx.fillStyle='#bcb99b';ctx.fillRect(x+w/2,y+12,14,10);}
- if(o.type==='bones'){ctx.fillStyle='#4b5149';ctx.fillRect(x,y,w,h);ctx.fillStyle='#c2b99a';ctx.fillRect(x+8,y+h/2-3,w-16,6);for(let i=0;i<4;i++){ctx.fillRect(x+12+i*12,y+9,5,h-18);}ctx.fillStyle='#e0d3ab';ctx.fillRect(x+w-22,y+12,19,22);ctx.fillStyle='#353e36';ctx.fillRect(x+w-18,y+17,4,6);ctx.fillRect(x+w-10,y+17,4,6);}
+ if(o.type==='bones'){if(!grounded){ctx.fillStyle='#4b5149';ctx.fillRect(x,y,w,h);}ctx.fillStyle='#c2b99a';ctx.fillRect(x+8,y+h/2-3,w-16,6);for(let i=0;i<4;i++){ctx.fillRect(x+12+i*12,y+9,5,h-18);}ctx.fillStyle='#e0d3ab';ctx.fillRect(x+w-22,y+12,19,22);ctx.fillStyle='#353e36';ctx.fillRect(x+w-18,y+17,4,6);ctx.fillRect(x+w-10,y+17,4,6);}
 }
 const basicSurfaces=new WeakMap();
-function drawBasicObstacle(ctx,o){
- const key=[o.type,o.x,o.y,o.w,o.h].join(':');let entry=basicSurfaces.get(o);
+function drawBasicObstacle(ctx,o,grounded=false){
+ const key=[o.type,o.x,o.y,o.w,o.h,grounded].join(':');let entry=basicSurfaces.get(o);
  if(!entry||entry.key!==key){
   const w=Math.ceil(o.w+6),h=Math.ceil(o.h+10),canvas=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w,h):typeof document!=='undefined'?document.createElement('canvas'):null;
-  if(!canvas){paintBasicObstacle(ctx,o);return;}canvas.width=w;canvas.height=h;const g=canvas.getContext('2d');
-  if(!g){paintBasicObstacle(ctx,o);return;}g.translate(3-o.x,2-o.y);paintBasicObstacle(g,o);entry={key,image:environmentMaterial(canvas,true),w,h};basicSurfaces.set(o,entry);
+  if(!canvas){paintBasicObstacle(ctx,o,grounded);return;}canvas.width=w;canvas.height=h;const g=canvas.getContext('2d');
+  if(!g){paintBasicObstacle(ctx,o,grounded);return;}g.translate(3-o.x,2-o.y);paintBasicObstacle(g,o,grounded);entry={key,image:environmentMaterial(canvas,true),w,h};basicSurfaces.set(o,entry);
  }
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(entry.image,o.x-3,o.y-2,entry.w,entry.h);ctx.restore();
+}
+function drawPropContactShadow(ctx,o){
+ const {x,y,w,h}=o,bottom=y+h;
+ ctx.save();
+ ctx.translate(x+w*.53,bottom-2);
+ ctx.scale(1,.27);
+ const radius=Math.max(12,w*.62);
+ const shadow=ctx.createRadialGradient(0,0,radius*.17,0,0,radius);
+ shadow.addColorStop(0,'#080910a0');
+ shadow.addColorStop(.57,'#08091061');
+ shadow.addColorStop(1,'#08091000');
+ ctx.fillStyle=shadow;
+ ctx.fillRect(-radius,-radius,radius*2,radius*2);
+ ctx.restore();
 }
 export function drawObstacles(ctx,obstacles=[],floor=0,drawOverride=null,plateBounds=null,texture=null,room=null){
  drawStoneWalls(ctx,obstacles,floor,plateBounds,texture,room);
  for(const o of obstacles){
   if(o.type==='wall'||o.demonHole||o.demonBolt||o.remnantFootprint)continue;
   if(plateBounds&&texture&&o.type==='rock'&&o.w>=24&&o.h>=24){drawPlateRock(ctx,o,floor,texture);continue;}
+  const grounded=!!plateBounds&&(o.type==='bookshelf'||o.type==='table'||o.type==='bones');
+  if(grounded)drawPropContactShadow(ctx,o);
   if(drawOverride?.(ctx,o))continue;
-  if(floor===2&&drawArchiveObstacle(ctx,o)||floor===3&&drawPrismHallObstacle(ctx,o)||isInfestedFloor(floor)&&drawInfestedHallObstacle(ctx,o,floor)||isUpperHallFloor(floor)&&drawUpperHallObstacle(ctx,o,floor))continue;
-  drawBasicObstacle(ctx,o);
+  if(floor===2&&drawArchiveObstacle(ctx,o,grounded)||floor===3&&drawPrismHallObstacle(ctx,o,grounded)||isInfestedFloor(floor)&&drawInfestedHallObstacle(ctx,o,floor,grounded)||isUpperHallFloor(floor)&&drawUpperHallObstacle(ctx,o,floor,grounded))continue;
+  drawBasicObstacle(ctx,o,grounded);
  }
 }
 function drawMinimapCandle(ctx,node,lit){
