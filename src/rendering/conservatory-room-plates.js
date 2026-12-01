@@ -29,7 +29,7 @@ export function conservatoryRoomPlate(run,room){
  if(run?.floor!==4||!room||room.footprint||!images.size)return null;
  const mask=(room.doorPositions??[0,0,0,0]).reduce((m,at,d)=>at===null?m:m|1<<d,0);
  const matching=plates.filter(p=>images.has(p.id)&&(p.doors&mask)===mask);
- const role=room.type==='event'?'event':
+ const role=room.poisonNest||room.type==='event'?'event':
   ['vertical','horizontal','compact','staggered','maze'].includes(room.shape)?'passage':'hall';
  const preferred=matching.filter(p=>p.role===role);
  const pool=preferred.length?preferred:matching.filter(p=>p.role==='hall');

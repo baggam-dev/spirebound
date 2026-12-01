@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newRun} from '../../src/game/engine.js';
+import {activatePoisonNest,destroyPoisonNest,poisonNestVisuals,tickPoisonNest} from '../../src/world/poison-nest.js';
+import {prepareTrialLoot,claimTrialLoot} from '../../src/progression/loot.js';
+import {encodeSave,parseSave} from '../../src/persistence/storage.js';
+
+test('optional fifth-floor nests use staggered pools, lose their hazard after destruction, and save in combat',()=>{
+ let s=newRun(85,{poisonNest:true});
+ s.floor=4;s.room=s.floors[4].findIndex(r=>r.poisonNest);
+ let room=s.floors[4][s.room];
+ assert.ok(s.floors[4].some(r=>r.type==='event'));
+ assert.equal(room.enemies.length,0);
+ assert.equal(activatePoisonNest(s,room),true);
+ assert.equal(activatePoisonNest(s,room),false);
+ const first=room.poisonNest.first,source=room.enemies.find(e=>e.poisonNestSide===first);
+ let hits=0;
+ tickPoisonNest(room,2,source,()=>hits++);
+ assert.equal(hits,1);
+ assert.ok(poisonNestVisuals(room)[first].radius>0);
+ assert.equal(poisonNestVisuals(room)[1-first].radius,0);
+ assert.ok(destroyPoisonNest(room,source));
+ room.enemies=room.enemies.filter(e=>e!==source);
+ s=parseSave(encodeSave(s));room=s.floors[4][s.room];
+ tickPoisonNest(room,.5,source,()=>hits++);
+ assert.equal(poisonNestVisuals(room)[first].radius,0);
+ assert.equal(hits,1);
+ for(const e of room.enemies)destroyPoisonNest(room,e);
+ room.enemies=[];room.trialState='reward';
+ const offers=prepareTrialLoot(s);
+ assert.deepEqual(offers.slice(0,2).map(r=>r.id),['attack3','potion']);
+ assert.ok(claimTrialLoot(s,0));
+ assert.equal(claimTrialLoot(s,0),false);
+});

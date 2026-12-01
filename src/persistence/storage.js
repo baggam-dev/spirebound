@@ -89,6 +89,16 @@ export function validateRun(s){
    if(r.relicOffers!==undefined)check(Array.isArray(r.relicOffers)&&r.relicOffers.length<=3&&new Set(r.relicOffers).size===r.relicOffers.length&&r.relicOffers.every(id=>relicInfo(id))&&typeof r.relicClaimed==='boolean');
    if(r.returnRisk!==undefined)check(['high','low','normal'].includes(r.returnRisk));
    if(r.trialState!==undefined)check(['active','reward','done'].includes(r.trialState));
+   if(r.poisonNest!==undefined){
+    const nest=r.poisonNest;
+    check(floorIndex===4&&r.type==='normal'&&nest?.version===1&&[0,1].includes(nest.first)&&number(nest.elapsed,0,1000000));
+    check(Array.isArray(nest.dead)&&nest.dead.length===2&&nest.dead.every(t=>t===null||number(t,0,nest.elapsed)));
+    if(r.trialState==='reward'||r.trialState==='done')check(nest.dead.every(t=>t!==null));
+    if(!r.trialState)check(nest.elapsed===0&&nest.dead.every(t=>t===null));
+    if(r.trialState==='active')for(const side of [0,1])check(r.enemies.filter(e=>e.poisonNestSide===side).length===(nest.dead[side]===null?1:0));
+   }
+   for(const e of r.enemies)if(e.poisonNestSide!==undefined)
+    check(r.poisonNest&&r.trialState==='active'&&e.type==='spikeNest'&&[0,1].includes(e.poisonNestSide)&&e.id===100+e.poisonNestSide);
    if(r.tutorial!==undefined)check(typeof r.tutorial==='boolean');if(r.chestBattle!==undefined)check(['active','done'].includes(r.chestBattle));for(const key of ['chestReward','lastLoot'])if(r[key]!==undefined)loot(r[key]);if(r.trialOffers!==undefined){check(Array.isArray(r.trialOffers)&&r.trialOffers.length===3&&new Set(r.trialOffers.map(k=>k.id)).size===3);for(const item of r.trialOffers){loot(item);check(!lootInfo(item.id).trap);}}
    for(const e of r.enemies){if(e.frostWeapon!==undefined)weapon(e.frostWeapon);if(e.xpReward!==undefined)check(Number.isInteger(e.xpReward)&&number(e.xpReward,0,e.type==='pursuer'?90:e.roamingElite?54:41));if(e.chestBoss!==undefined)check(typeof e.chestBoss==='boolean');if(e.scale!==undefined)check(e.scale===.7);if(e.fireFieldSpawned!==undefined)check(typeof e.fireFieldSpawned==='boolean');for(const key of ['burnField','pendingFireField'])if(e[key]!==undefined)check(field(e[key]));}
    for(const e of r.enemies)if(e.gateDurabilityVersion!==undefined)check(e.gateDurabilityVersion===1&&!!e.gateTitle&&['starKnight','astralSniper'].includes(e.type));

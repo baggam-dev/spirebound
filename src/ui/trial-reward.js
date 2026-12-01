@@ -15,7 +15,7 @@ const supplies={
 };
 const change=([before,after,unit])=>before+unit+' → '+after+unit;
 
-export function trialRewardMarkup(player,offers,selected=-1){
+export function trialRewardMarkup(player,offers,selected=-1,{poisonNest=false}={}){
  const cards=offers.map((item,index)=>{
   const relic=relicInfo(item.relic),skill=skills.find(k=>k.id===item.skill),supply=supplies[item.id];
   const name=relic?.name||skill?.name||lootInfo(item.id)?.name||'보상';
@@ -25,5 +25,5 @@ export function trialRewardMarkup(player,offers,selected=-1){
   const delta=relic?relicPreviewMarkup(player,relic.id):skill?'Lv. '+change([player[skill.id]||0,(player[skill.id]||0)+1,'']):supply?change(supply[2](player)):'';
   return `<article class="trial-offer"><button id="reward${index}" type="button" aria-pressed="${selected===index}" aria-describedby="trialDetail${index}">${icon}<small>${tag}</small><b>${name}</b></button><div class="trial-offer-detail" id="trialDetail${index}" tabindex="0" role="region" aria-label="${name} 효과">${description?'<div>'+description+'</div>':''}<div class="trial-delta">${delta}</div></div></article>`;
  }).join('');
- return `<section class="trial-rewards"><header><h2>시련의 보상</h2><p>기록관이 건넨 보상 중 하나를 고르세요.</p></header><div class="trial-offers">${cards}</div><footer><button id="laterReward" type="button">나중에 받기</button><button id="claimTrialReward" type="button" ${selected<0?'disabled':''}>이 보상 받기</button></footer></section>`;
+ return `<section class="trial-rewards"><header><h2>${poisonNest?'독 둥지 보상':'시련의 보상'}</h2><p>${poisonNest?'보상함에서 하나를 고르세요.':'기록관이 건넨 보상 중 하나를 고르세요.'}</p></header><div class="trial-offers">${cards}</div><footer><button id="laterReward" type="button">나중에 받기</button><button id="claimTrialReward" type="button" ${selected<0?'disabled':''}>이 보상 받기</button></footer></section>`;
 }

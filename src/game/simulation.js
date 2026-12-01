@@ -43,6 +43,7 @@ import {tickPassives,passiveHit} from '../progression/passives.js';
 import {frostAttackRate} from '../combat/frost.js';
 import {bindDefenses,enemyDamageFactor} from '../combat/enemy-defense.js';
 import {enterShrine,prepareIncantations,shrineLocked} from '../world/shrine.js';
+import {tickPoisonNest,destroyPoisonNest} from '../world/poison-nest.js';
 import {updateReturnEnemy,returnEnemyTypes} from '../combat/return-enemies.js';
 import {updateInfernal,infernalTypes} from '../combat/infernal-enemies.js';
 import {coordinateAttack,openGuard,warningCount} from '../combat/tactics.js';
@@ -124,6 +125,7 @@ export function stepRun(s,dt,input={x:0,y:0}){
  if(r.allyZone){const z=r.allyZone,active=Math.min(dt,z.time);hitOrigin=null;
  for(const e of r.enemies)if(e.hp>0&&!enemyAirborne(e)&&distance(e,z)<z.r){const before=e.hp;applyBoundDamage(e,(z.damage??40)*active,{snapshot:criticalInstance(e,z,{amount:(z.damage??40)*active}).criticalSnapshot,source:'allyZone'});metrics.damageDealt+=before-Math.max(0,e.hp);}z.time-=dt;if(z.time<=0)r.allyZone=null;}
  updateHazards(r,dt,p,raw=>hurt(raw,raw>=12?'독성 군체 독':'꽃봉우리 독'));
+ tickPoisonNest(r,dt,p,hurt);
  tickRemnantSplitReveal(r,dt);
  if(tickRemnantAltar(r,dt)){observeRoom(s,r);events.push('remnantAwaken');}
  if(s.entryGrace<=0)updateDemon(s,r,p,dt,s.projectiles,hurt,events);
@@ -135,7 +137,7 @@ export function stepRun(s,dt,input={x:0,y:0}){
   hitOrigin=e;tickSupportState(e,dt);if(e.utilityFrostTime!==undefined)e.utilityFrostTime=Math.max(0,e.utilityFrostTime-dt);const hpBefore=Math.max(0,e.hp);tickEffects(e,dt);interruptSupportIfNeeded(e);tickHighState(e,dt);metrics.damageDealt+=hpBefore-Math.max(0,e.hp);
   // Arrival time elapses independently of the room's attack queue.
   e.spawnGrace=Math.max(0,(e.spawnGrace||0)-dt);
-  if(e.spawnGrace>0)continue;
+  if(e.spawnGrace>0||e.poisonNestSide!==undefined)continue;
   const upper=e.variant==='king'||upperTypes.includes(e.type);const transitioning=upper&&tickUpperState(e,p,r,s.entryGrace>0?0:dt,s.projectiles,()=>runRandom(s));if(e.hp<=0||e.frozen>0||transitioning||r.enemies.some(n=>n.variant==='king'&&n.kingTransition>0)){if(transitioning||r.enemies.some(n=>n.kingTransition>0))cancelHighAttack(e);continue;}
   if(e.cd>0)e.cd+=dt*(1-frostAttackRate(e));if(e.jumpCooldown>0)e.jumpCooldown+=dt*(1-frostAttackRate(e));
   if(e.variant==='prism'&&s.entryGrace<=0)updatePrismSummons(e,p,r,dt,()=>runRandom(s));
@@ -202,6 +204,7 @@ export function stepRun(s,dt,input={x:0,y:0}){
  }
  if(r.demon&&advanceDemonPhase(r,s.projectiles))events.push('demonPhase');
  for(const e of defeated){
+  if(destroyPoisonNest(r,e)){effects.push({x:e.x,y:e.y,r:38,t:.3,duration:.3,color:'#a5aa69',groundBurst:true});continue;}
   if(e.skeletonCleanup)continue;
   recordRankingDefeat(s,e);recordSupportDefeat(s,r,e);
   effects.push(enemyDeathEffect(e,!!s.key,enemyHealthBefore.get(e)));

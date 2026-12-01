@@ -3,6 +3,7 @@ import {environmentMaterial,environmentSurface,environmentReferenceReady} from '
 import {conservatoryReady,loadConservatoryArchitecture,paintConservatoryFloor,paintConservatoryWalls} from './conservatory-architecture.js';
 import {loadConservatoryDecor,drawConservatoryWallDetails} from './conservatory-decor.js';
 import {loadConservatoryRoomPlates,conservatoryRoomPlate} from './conservatory-room-plates.js';
+import {loadPoisonNestRoomArt} from './poison-nest-room.js';
 // Approved shared floors 5-6 conservatory materials. All caches live outside run/save/game RNG state.
 let frames=[],epoch=0,pending;
 const floors=new Map();
@@ -35,7 +36,7 @@ export function loadInfestedHallArt(){
  });return pending;
 }
 export async function loadConservatoryHallArt(){
- const [hall]=await Promise.all([loadInfestedHallArt(),loadConservatoryArchitecture(),loadConservatoryDecor(),loadConservatoryRoomPlates()]);
+ const [hall]=await Promise.all([loadInfestedHallArt(),loadConservatoryArchitecture(),loadConservatoryDecor(),loadConservatoryRoomPlates(),loadPoisonNestRoomArt()]);
  return hall;
 }
 const roomSeed=(s,r)=>((s.seed||0)^Math.imul((r.x||0)+31,73856093)^Math.imul((r.y||0)+43,19349663))>>>0;
