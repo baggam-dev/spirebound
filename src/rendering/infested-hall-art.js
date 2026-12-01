@@ -2,7 +2,7 @@ import {DeferredImage} from './asset-requests.js';
 import {environmentMaterial,environmentSurface,environmentReferenceReady} from './environment-material.js';
 import {conservatoryReady,loadConservatoryArchitecture,paintConservatoryFloor,paintConservatoryWalls} from './conservatory-architecture.js';
 import {loadConservatoryDecor,drawConservatoryWallDetails} from './conservatory-decor.js';
-import {loadConservatoryRoomPlates,conservatoryRoomPlate} from './conservatory-room-plates.js';
+import {loadRoomPlates,roomPlate} from './room-plates.js';
 import {loadPoisonNestRoomArt} from './poison-nest-room.js';
 // Approved shared floors 5-6 conservatory materials. All caches live outside run/save/game RNG state.
 let frames=[],epoch=0,pending;
@@ -36,7 +36,7 @@ export function loadInfestedHallArt(){
  });return pending;
 }
 export async function loadConservatoryHallArt(){
- const [hall]=await Promise.all([loadInfestedHallArt(),loadConservatoryArchitecture(),loadConservatoryDecor(),loadConservatoryRoomPlates(),loadPoisonNestRoomArt()]);
+ const [hall]=await Promise.all([loadInfestedHallArt(),loadConservatoryArchitecture(),loadConservatoryDecor(),loadRoomPlates(4),loadPoisonNestRoomArt()]);
  return hall;
 }
 const roomSeed=(s,r)=>((s.seed||0)^Math.imul((r.x||0)+31,73856093)^Math.imul((r.y||0)+43,19349663))>>>0;
@@ -78,7 +78,7 @@ function resinGlint(c,x,y,t,phase,reduced){
  if(reduced)return;const strength=Math.pow(Math.max(0,Math.sin(t*.7+phase)),10)*.18;c.save();c.globalAlpha*=strength;c.fillStyle='#c4b48a';c.fillRect(Math.round(x),Math.round(y),2,1);c.restore();
 }
 export function drawInfestedHallDetails(c,s,r,reduced=false){
- if(!isInfestedFloor(s.floor)||conservatoryRoomPlate(s,r))return;if(!infestedHallLoaded()){loadInfestedHallArt();return;}const deep=s.floor===5,seed=roomSeed(s,r),t=reduced?0:s.elapsed;c.save();
+ if(!isInfestedFloor(s.floor)||roomPlate(s,r))return;if(!infestedHallLoaded()){loadInfestedHallArt();return;}const deep=s.floor===5,seed=roomSeed(s,r),t=reduced?0:s.elapsed;c.save();
  const hasConservatoryDecor=drawConservatoryWallDetails(c,s,r);
  // New dressings stay wholly inside the 44px top / 25px side-wall strips.
  if(!hasConservatoryDecor)for(const [x,index] of [[190,6],[770,8]])drawInfestedHallProp(c,index,x,42,Math.min(44,30*frames[index].width/frames[index].height));
