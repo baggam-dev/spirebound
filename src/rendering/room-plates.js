@@ -25,6 +25,10 @@ const floors={
   {file:'remnant-room-vault-v1.png',role:'vault',doors:15,northDoorHeight:61,lamps:[[53,39],[907,39]],light:'#d1a8fa'},
   {file:'remnant-room-core-v1.png',role:'core',doors:15,northDoorHeight:61,lamps:[[161,43],[799,43]],light:'#d1a8fa'},
  ],
+ 8:[
+  {file:'commander-room-hall-v1.png',role:'hall',doors:15,northDoorHeight:61,lamps:[[161,45],[800,45]],light:'#a4d7ff'},
+  {file:'commander-room-boss-v1.png',role:'boss',doors:15,northDoorHeight:61,lamps:[[166,43],[795,43]],light:'#b5dfff'},
+ ],
 };
 export const roomPlateFiles=floor=>(floors[floor]||[]).map(({file})=>file);
 const images=new Map(),pending=new Map();
@@ -50,6 +54,7 @@ export function roomPlate(run,room){
  const mask=(room.doorPositions??[0,0,0,0]).reduce((m,at,d)=>at===null?m:m|1<<d,0);
  const matching=plates.filter(p=>images.has(p.file)&&(p.doors&mask)===mask);
  const role=run.floor===0?(room.tutorial?'first':'hall'):
+  run.floor===8?(room.type==='boss'?'boss':'hall'):
   run.floor===7?(room.type==='boss'?'core':room.remnantPart?'vault':'hall'):
   run.floor===6?(room.gate?'gate':'hall'):
   run.floor===5?(room.crossbowGallery?'gallery':'hall'):
