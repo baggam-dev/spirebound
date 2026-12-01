@@ -4,6 +4,15 @@ import {doorArrival} from './doors.js';
 export const objectPoint=(room,extraChest=false)=>room[extraChest?'chestPosition':'objectPosition']||{x:extraChest?600:480,y:115};
 export const royalReliquaryPoint={x:700,y:132};
 export const royalReliquaryRoom=(run,room)=>run.campaign==='expanded'&&run.bossLayoutVersion===1&&run.floor===9&&room.type==='boss'&&!run.practice;
+const keeperOffsets=[[115,18],[-115,18],[96,72],[-96,72],[0,118]];
+export function utilityKeeperPoint(room){
+ const stairs=objectPoint(room);
+ for(const [dx,dy] of keeperOffsets){
+  const spot={x:stairs.x+dx,y:stairs.y+dy};
+  if(!blocked(spot.x,spot.y,28,room.obstacles)&&!segmentBlocked(stairs,spot,16,room.obstacles))return spot;
+ }
+ return stairs;
+}
 export function placeRoomObjects(room,random=Math.random){
  if(room.type==='boss'||room.gate||room.tutorial)return;
  const spots=[];

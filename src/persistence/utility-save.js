@@ -4,7 +4,7 @@ export function validateUtilityExpansion(s,check,number){
  const p=s.player;
  const d=s.utilityDraft;
  if(d!==undefined){
-  check(!s.practice&&d&&typeof d==='object'&&!Array.isArray(d)&&d.version===1&&utilityAvailable(s));
+  check(!s.practice&&d&&typeof d==='object'&&!Array.isArray(d)&&[1,2].includes(d.version)&&utilityAvailable(s));
   check(Array.isArray(d.offers)&&d.offers.length===3&&new Set(d.offers).size===3&&d.offers.every(id=>utilitySkills.some(k=>k.id===id)));
   check(d.offers.includes(d.winner)&&['prepared','revealed','claimed'].includes(d.status));
   check(d.status==='claimed'?p.utility===d.winner:p.utility===undefined);

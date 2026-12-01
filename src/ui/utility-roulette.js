@@ -4,7 +4,7 @@ import {skillIconMarkup} from '../rendering/skill-icons.js';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function utilityRouletteMarkup(s,{reduced=false}={}){
  const q=s.utilityDraft,revealed=q.status==='revealed',winner=utilitySkills.find(k=>k.id===q.winner);
- return '<section class="utility-roulette '+(reduced?'reduced':'')+'"><small>ACTIVE · LEVEL 5</small><h2>운명의 액티브</h2><p>후보 3개 중 1개를 무작위로 획득합니다. 각 후보의 당첨 확률은 같습니다.</p><div class="utility-cards">'+q.offers.map((id,i)=>{
+ return '<section class="utility-roulette '+(reduced?'reduced':'')+'"><small>'+ (q.version===2?'3층 → 4층 · 시련의 기록관':'액티브 추첨') +'</small><h2>운명의 액티브</h2><p>후보 3개 중 1개를 무작위로 획득합니다. 각 후보의 당첨 확률은 같습니다.</p><div class="utility-cards">'+q.offers.map((id,i)=>{
   const k=utilitySkills.find(k=>k.id===id),selected=revealed&&id===q.winner;
   const sparks=selected?'<span class="utility-prize-fx" aria-hidden="true">'+Array.from({length:12},(_,n)=>'<i style="--spark:'+n+'"></i>').join('')+'</span>':'';
   return '<article data-utility-card="'+i+'" class="utility-candidate '+(selected?'is-winner':'')+'">'+sparks+skillIconMarkup(id)+'<h3>'+esc(k.name)+'</h3><p class="utility-description" tabindex="0" aria-label="'+esc(k.name)+' 효과">'+esc(k.description.replace(/재사용 \d+초/,'재사용 '+Number(utilityCooldown(s.player,id).toFixed(2))+'초'))+'</p><small>'+(selected?'당첨':'후보 '+(i+1))+'</small></article>';

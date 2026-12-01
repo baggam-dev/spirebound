@@ -3,7 +3,13 @@ export const fairyIds=['sunFairy','snowFairy','stormFairy'];
 export const hasFairy=(p,id)=>!!p[id]||(p.relics||[]).includes(id)||p.relic===id;
 export const fairyTrio=p=>fairyIds.every(id=>hasFairy(p,id));
 export const bossesCleared=s=>s.floors.filter(f=>f.some(r=>r.type==='boss'&&r.used)).length;
-export const utilityAvailable=s=>s.player.level>=5&&bossesCleared(s)>=1;
+export const utilityKeeperAvailable=s=>{
+ const r=s.floors[s.floor]?.[s.room];
+ return s.status==='playing'&&!s.practice&&!s.player.utility&&s.floor===2&&
+  r?.type==='up'&&r.seen&&!r.enemies.some(e=>e.hp>0);
+};
+export const utilityAvailable=s=>s.utilityDraft?.version===2?
+ s.floors[2]?.some(r=>r.type==='up'&&r.seen)===true:s.player.level>=5&&bossesCleared(s)>=1;
 export const ultimateAvailable=s=>s.player.level>=8&&bossesCleared(s)>=2;
 export function syncUnlocks(s){if(!s.player.ultimate&&ultimateAvailable(s)){s.player.ultimate=1;s.skill=0;}}
 export function migrateSkillOverhaul(s){

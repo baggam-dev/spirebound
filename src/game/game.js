@@ -12,7 +12,7 @@ import {utilityRouletteMarkup,createUtilityRoulette} from '../ui/utility-roulett
 import {captureUtilityVisuals,utilityTransitionEffects,utilityCastEffect,limitUtilityEffects,drawExpandedUtilityStates,drawUtilityEffect} from '../rendering/utility-effects.js';
 import {createTrialSceneState} from '../ui/trial-scene-state.js';
 import {drawTrialSeal} from '../rendering/trial-seal.js';
-import {drawBlessingDoor} from '../rendering/trial-keeper.js';
+import {drawBlessingDoor,drawTrialKeeper} from '../rendering/trial-keeper.js';
 import {trialRewardMarkup} from '../ui/trial-reward.js';
 import {createEnemyChatter} from '../rendering/enemy-chatter.js';
 import {STORY_COPY,returnStoryCopy} from '../ui/story-copy.js';
@@ -62,7 +62,7 @@ import {drawGuardHallDetails} from '../rendering/guard-hall-art.js';
 import {environmentArtLoaded} from '../rendering/environment-art.js';
 import {drawEnvironmentFloorLife,drawEnvironmentTorches} from '../rendering/environment-ambience.js';
 import {skillIconMarkup} from '../rendering/skill-icons.js';
-import {utilityAvailable,syncUnlocks} from '../progression/skill-overhaul.js';
+import {utilityKeeperAvailable,syncUnlocks} from '../progression/skill-overhaul.js';
 import {drawRollHero} from '../rendering/companion-roll-art.js';
 import {drawOverhaulEffects} from '../rendering/skill-overhaul-effects.js';
 import {resetOrdinaryPresentation,clearOrdinaryActors,tickOrdinaryPresentation,notifyOrdinaryHits,applyOrdinaryPresentation,tickHeroPresentation,applyHeroPresentation} from '../rendering/ordinary-presentation-state.js';
@@ -90,7 +90,7 @@ import {finishRanking,rankingMarkup,rankingSubmissionStatus} from '../ranking/ra
 import {returnStairsLocked,returnDoorsLocked,returnSealText,drawReturnSeal} from '../world/return-seals.js';
 import {finalEscapeDuration,startFinalEscape,finalEscapeRequired,FINAL_ESCAPE_DURATION} from '../world/final-escape.js';
 import {drawFinalEscape} from '../rendering/final-escape.js';
-import {objectPoint,royalReliquaryPoint,royalReliquaryRoom} from '../world/object-positions.js';
+import {objectPoint,royalReliquaryPoint,royalReliquaryRoom,utilityKeeperPoint} from '../world/object-positions.js';
 import {drawBurst,drawSoftField} from '../rendering/ground-visuals.js';
 import {readableEffects,drawCombatLabels,combatEffectVisible} from '../combat/combat-readability.js';
 import {emitInteraction,drawInteractionEffects,clearInteractionEffects} from '../rendering/interaction-visuals.js';
@@ -432,7 +432,7 @@ function escapeNotice({fresh=false,mordo=false,origin}={}){
  if(!journey.beginReturn(s,{fresh,origin,mordo})){pause();return;}
  journeyPanel('return');$('journeySkip').focus();
 }
-function resume(){if(!s||s.status!=='playing'||!s.practice&&!lease.active)return;if(!s.practice&&s.key&&s.floor===0&&room().type==='exit')escapeAssets=prepareEscapeArt();if(!floorAssetsLoaded(s.floor,floorAssetOptions(s))){loadCurrentFloor();return;}if(mobilePortrait()){mode='play';pause('가로로 돌려주세요. 가로 화면에서 계속 탐험을 눌러 재개하세요.');return;}if(s.returnNoticePending){escapeNotice();return;}if(shrineLocked(room())){shrine();return;}if(!s.player.mainSkill&&(s.pendingLevels||mainSkills.some(id=>s.player[id]>0))){mainPanel();return;}if(!s.practice&&(utilitySavePending||utilityAvailable(s)&&!s.player.utility)){utilityPanel();return;}preparePresentationAssets(s);syncUnlocks(s);if(pendingEvolution(s.player)){evolutionPanel();return;}if(entrance.queued(s)){showEntrance();return;}if(s.pendingHeal){s.player.hp=Math.min(s.player.max,s.player.hp+1);s.pendingHeal=false;}bossDialogue?.observe();mode='play';paused=false;$('overlay').innerHTML='';canvas.focus();input.setEnabled(true);accumulator=0;last=performance.now();if(s.pendingLevels)levelUp();}
+function resume(){if(!s||s.status!=='playing'||!s.practice&&!lease.active)return;if(!s.practice&&s.key&&s.floor===0&&room().type==='exit')escapeAssets=prepareEscapeArt();if(!floorAssetsLoaded(s.floor,floorAssetOptions(s))){loadCurrentFloor();return;}if(mobilePortrait()){mode='play';pause('가로로 돌려주세요. 가로 화면에서 계속 탐험을 눌러 재개하세요.');return;}if(s.returnNoticePending){escapeNotice();return;}if(shrineLocked(room())){shrine();return;}if(!s.player.mainSkill&&(s.pendingLevels||mainSkills.some(id=>s.player[id]>0))){mainPanel();return;}if(!s.practice&&(utilitySavePending||s.utilityDraft&&s.utilityDraft.status!=='claimed'&&!s.player.utility)){utilityPanel();return;}preparePresentationAssets(s);syncUnlocks(s);if(pendingEvolution(s.player)){evolutionPanel();return;}if(entrance.queued(s)){showEntrance();return;}if(s.pendingHeal){s.player.hp=Math.min(s.player.max,s.player.hp+1);s.pendingHeal=false;}bossDialogue?.observe();mode='play';paused=false;$('overlay').innerHTML='';canvas.focus();input.setEnabled(true);accumulator=0;last=performance.now();if(s.pendingLevels)levelUp();}
 function pause(reason=''){if(!s||s.status!=='playing'||['title','result','level'].includes(mode))return;stop('pause');const ok=save();if(s.practice){practicePause();return;}panel(`<small>TAKE A BREATH</small><h2>잠시 쉬어가기</h2><p>${reason||'게임과 기록 시간이 멈췄습니다.'}<br>${ok?'진행 상황이 저장되었습니다.':escapeHtml(saveError||'저장하지 못했습니다.')+' 진단 기록을 내려받아 보관할 수 있습니다.'}</p><button class="primary" id="resume">계속 탐험</button><button id="quit">저장 후 입구로</button><button id="guide">조작 안내</button><button id="pauseSettings">소리·화면 설정</button><button id="journal">원정 기록 · 도감</button><button id="export">진단 기록 받기</button>`);button('resume',resume);button('quit',()=>{if(save())title();});button('guide',()=>showInfo('help'));button('pauseSettings',settingsPanel);button('export',exportReport);button('journal',journalPanel);}
 function settingsPanel(){
  if(mode==='play')pause();if(!['title','pause','result'].includes(mode)){toast('설정은 입구나 일시정지에서 열 수 있습니다.');return;}
@@ -491,6 +491,9 @@ function interaction(){
  if(r.hasChest&&!r.chestUsed&&!r.enemies.length&&distance(s.player,objectPoint(r,true))<=65)return ['보물 상자 열기',()=>{prepareChest(s);save();if(openChest(s)){notifyRelicLoot();emitInteraction(s,'chest',r,{...objectPoint(r,!!r.hasChest),trap:['elites','boss'].includes(r.lastLoot?.id)});save();toast(lootLabel(room().lastLoot));resume();}}];
  if(r.type==='down'&&r.fountainReady&&distance(s.player,fountainPoint(r))<=70)return [s.player.hp>=s.player.max?'샘물 · 체력이 가득합니다':'샘물 · '+Math.min(3,s.player.max-s.player.hp)+'하트 회복 · 사용 후 소모',()=>{const amount=Math.min(3,s.player.max-s.player.hp);if(!useFountain(s))return;emitInteraction(s,'fountain',r,fountainPoint(r));save();toast('샘물 사용 · '+amount+'하트 회복');}];
  if(!s.key&&r.remnantBattle?.stage==='sealed'&&distance(s.player,remnantAltar)<=62)return ['석제 인장 풀기',()=>{if(activateRemnantAltar(s,r)){sound.play('remnantSeal');save();}}];
+ if(utilityKeeperAvailable(s)&&distance(s.player,utilityKeeperPoint(r))<=62)return ['기록관에게 말 걸기 · 액티브',()=>{
+  if(prepareUtilityDraft(s,{fromKeeper:true}))utilityPanel();
+ }];
  const interactionPoint=royalReliquaryRoom(s,r)&&r.used?royalReliquaryPoint:objectPoint(r);
  if(distance(s.player,interactionPoint)>78)return null;
  if(r.type==='fountain'&&!r.used&&!r.enemies.length)return [s.player.hp>=s.player.max?'샘물 · 체력이 가득합니다':'샘물 · '+Math.min(3,s.player.max-s.player.hp)+'하트 회복 · 사용 후 소모',()=>{const amount=Math.min(3,s.player.max-s.player.hp);if(!useFountain(s))return;emitInteraction(s,'fountain',r,objectPoint(r));save();toast('샘물 사용 · '+amount+'하트 회복');}];
@@ -558,7 +561,7 @@ function draw(){const transition=journey.current(s);if(mode==='journey-descent'&
  ctx.restore();
  if(typeof r.fountainReady==='boolean'){const point=fountainPoint(r);if(!environmentArtLoaded()){rect(point.x-27,point.y-10,54,27,'#151f21');rect(point.x-23,point.y-7,46,20,'#667c76');rect(point.x-18,point.y-8,36,17,r.fountainReady?'#68b4ac':'#34423e');}text(r.fountainReady?'결전 전 샘물':'메마른 샘',point.x,point.y-(environmentArtLoaded()?62:38),'#b7d5cf');}
  for(let d=0;d<4;d++){const n=neighbor(s,d);if(n>=0&&s.floors[s.floor][n].type==='shrine'&&!s.floors[s.floor][n].used)text('축복·저주 · 입장 시 선택',d===1?860:d===3?100:480,d===0?62:d===2?491:235,'#e4a4db',11);}
- const earlyProps=earlyRoomPropsReady(s);drawRoomDoorGlow(ctx,r,roomLocked(s,r));drawObstacles(ctx,r.obstacles,s.floor,earlyProps?drawEarlyPillar:null);drawSealEngine(ctx,r);drawGuardHallDetails(ctx,s,r,sound.settings.reducedEffects);drawArchiveDetails(ctx,s,r,sound.settings.reducedEffects);drawPrismHallDetails(ctx,s,r,sound.settings.reducedEffects);drawInfestedHallDetails(ctx,s,r,sound.settings.reducedEffects);drawRoyalHallDetails(ctx,s,r,sound.settings.reducedEffects);drawInfernalHallDetails(ctx,s,r,sound.settings.reducedEffects);drawEnvironmentTorches(ctx,s,r,sound.settings.reducedEffects);drawReadableDoors(ctx,r,{floor:s.floor,locked:roomLocked(s,r),sealed:!!s.key&&returnDoorsLocked(r),doors:[0,1,2,3].map(d=>neighbor(s,d)>=0)});if(earlyProps)drawEarlyNorthWall(ctx,r,neighbor(s,0)>=0,roomLocked(s,r));for(let d=0;d<4;d++){const next=neighbor(s,d);if(next<0)continue;const at=doorFramePoint(r,d);const target=s.floors[s.floor][next];drawRemnantSealDoor(ctx,s,target,at.x,at.y,d%2);if(target.type==='shrine'&&!target.used&&!s.key)drawBlessingDoor(ctx,at.x,at.y,d%2,s.elapsed,sound.settings.reducedEffects);}drawInfernalAmbience(ctx,r.obstacles,s.floor,s.elapsed,sound.settings.reducedEffects,r);drawDemonGround(ctx,r,s.elapsed,sound.settings.reducedEffects);drawObjectDetails(ctx,s,r,sound.settings.reducedEffects,transition);drawFinalEscape(ctx,r,s.elapsed,sound.settings.reducedEffects);drawInteractionEffects(ctx,s,r,sound.settings.reducedEffects,{doorsLocked:roomLocked(s,r)});if(s.key)drawReturnSeal(ctx,r);
+ const earlyProps=earlyRoomPropsReady(s);drawRoomDoorGlow(ctx,r,roomLocked(s,r));drawObstacles(ctx,r.obstacles,s.floor,earlyProps?drawEarlyPillar:null);drawSealEngine(ctx,r);drawGuardHallDetails(ctx,s,r,sound.settings.reducedEffects);drawArchiveDetails(ctx,s,r,sound.settings.reducedEffects);drawPrismHallDetails(ctx,s,r,sound.settings.reducedEffects);drawInfestedHallDetails(ctx,s,r,sound.settings.reducedEffects);drawRoyalHallDetails(ctx,s,r,sound.settings.reducedEffects);drawInfernalHallDetails(ctx,s,r,sound.settings.reducedEffects);drawEnvironmentTorches(ctx,s,r,sound.settings.reducedEffects);drawReadableDoors(ctx,r,{floor:s.floor,locked:roomLocked(s,r),sealed:!!s.key&&returnDoorsLocked(r),doors:[0,1,2,3].map(d=>neighbor(s,d)>=0)});if(earlyProps)drawEarlyNorthWall(ctx,r,neighbor(s,0)>=0,roomLocked(s,r));for(let d=0;d<4;d++){const next=neighbor(s,d);if(next<0)continue;const at=doorFramePoint(r,d);const target=s.floors[s.floor][next];drawRemnantSealDoor(ctx,s,target,at.x,at.y,d%2);if(target.type==='shrine'&&!target.used&&!s.key)drawBlessingDoor(ctx,at.x,at.y,d%2,s.elapsed,sound.settings.reducedEffects);}drawInfernalAmbience(ctx,r.obstacles,s.floor,s.elapsed,sound.settings.reducedEffects,r);drawDemonGround(ctx,r,s.elapsed,sound.settings.reducedEffects);drawObjectDetails(ctx,s,r,sound.settings.reducedEffects,transition);if(utilityKeeperAvailable(s)){const at=utilityKeeperPoint(r);drawTrialKeeper(ctx,at.x,at.y,{trialState:"reward"},s.elapsed,sound.settings.reducedEffects);text("액티브",at.x,at.y-66,"#f2cea3",12);}drawFinalEscape(ctx,r,s.elapsed,sound.settings.reducedEffects);drawInteractionEffects(ctx,s,r,sound.settings.reducedEffects,{doorsLocked:roomLocked(s,r)});if(s.key)drawReturnSeal(ctx,r);
  if(r.allyZone){drawSoftField(ctx,r.allyZone.x,r.allyZone.y,r.allyZone.r,'#f2dc9b',.4);}
  drawWardenAwakening(ctx,r,sound.settings.reducedEffects);drawUltimateGround(ctx,r);drawXpDrops(ctx,s,r,sound.settings.reducedEffects);drawEssences(ctx,r,s.elapsed);drawMonsterStatusEffects(ctx,s,r,{reduced:sound.settings.reducedEffects});drawElites(ctx,r,s.elapsed,sound.settings.reducedEffects);drawElements(ctx,r,s.elapsed,sound.settings.reducedEffects);drawHazards(ctx,r,s.elapsed,sound.settings.reducedEffects);drawEnemyGroundTransitions(ctx,s,r,sound.settings.reducedEffects);drawOpenings(ctx,r,{skipKing:true});
  drawUpperLinks(ctx,r,s.elapsed);for(const e of r.enemies){drawHighFloorGround(ctx,e,r,{reduced:sound.settings.reducedEffects});drawEnemyMeleeGround(ctx,e,sound.settings.reducedEffects);drawBruteGround(ctx,e,s.elapsed,sound.settings.reducedEffects);drawUpperGround(ctx,e,s.elapsed,sound.settings.reducedEffects);drawCommanderGround(ctx,e,s.elapsed,sound.settings.reducedEffects);drawInfernalGround(ctx,e,sound.settings.reducedEffects);}
@@ -676,7 +679,7 @@ function utilitySaveError(){
  button('utilitySaveRetry',utilityPanel);button('utilitySaveReport',exportReport);
 }
 function utilityPanel({celebrate=false}={}){
- stop('utility');const draft=prepareUtilityDraft(s);
+ stop('utility');const draft=s.utilityDraft;
  if(!draft){utilitySavePending=false;resume();return;}
  utilitySavePending=draft.status==='claimed';
  if(!save()){utilitySaveError();return;}

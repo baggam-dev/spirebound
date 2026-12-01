@@ -20,5 +20,5 @@ export function utilityGuide(s,{paused=false}={}){
  const short=paused?'일시정지':state.short,reason=paused&&state.ready?'탐험을 재개하면 사용할 수 있습니다.':state.reason;
  const cooldown=skill?utilityCooldown(p,skill.id):0;
  const status=[reason,active,s?.utilityCooldown>0&&state.code!=='cooldown'?'재사용 '+seconds(s.utilityCooldown):''].filter(Boolean).join(' · ');
- return {...state,short,name:skill?.name||'액티브',active,status,tip:tips[p.utility]||'레벨5와 보스1회 처치 후 액티브 룰렛으로 획득합니다.',description:skill?.description.replace(/재사용 \d+초/,'재사용 '+Number(cooldown.toFixed(2))+'초')||'',label:[skill?.name||'액티브',status,tips[p.utility]].filter(Boolean).join(' · ')};
+ return {...state,short,name:skill?.name||'액티브',active,status,tip:tips[p.utility]||'3층에서 4층으로 가는 계단 옆 기록관에게 말하면 액티브를 얻습니다.',description:skill?.description.replace(/재사용 \d+초/,'재사용 '+Number(cooldown.toFixed(2))+'초')||'',label:[skill?.name||'액티브',status,tips[p.utility]].filter(Boolean).join(' · ')};
 }

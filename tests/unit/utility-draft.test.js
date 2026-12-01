@@ -34,3 +34,25 @@ test('save validation rejects duplicate, foreign, premature and mismatched grant
  s.utilityDraft.status='claimed';assert.throws(()=>encodeSave(s));s.utilityDraft=structuredClone(initial);
  s.player.level=4;assert.throws(()=>encodeSave(s));
 });
+
+test('the staircase keeper requires a cleared third-floor room and preserves the draw across saves',()=>{
+ let s=newRun(85);
+ const start=()=>prepareUtilityDraft(s,{fromKeeper:true});
+ assert.equal(start(),null);
+ s.floor=2;s.room=s.floors[2].findIndex(r=>r.type==='up');
+ const stairs=s.floors[2][s.room];
+ stairs.seen=true;
+ assert.ok(stairs.enemies.some(e=>e.hp>0));
+ assert.equal(start(),null);
+ stairs.enemies=[];
+ const original=structuredClone(start());
+ assert.equal(original.version,2);
+ assert.equal(s.player.level,1);
+ s=parseSave(encodeSave(s));
+ assert.deepEqual(start(),original);
+ assert.ok(revealUtilityDraft(s));
+ s=parseSave(encodeSave(s));
+ assert.ok(claimUtilityDraft(s));
+ assert.equal(s.player.utility,original.winner);
+ assert.equal(parseSave(encodeSave(s)).utilityDraft.status,'claimed');
+});
