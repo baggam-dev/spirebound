@@ -16,6 +16,10 @@ const floors={
   {file:'hive-room-hall-v1.png',role:'hall',doors:15,lamps:[[371,26],[589,26]]},
   {file:'hive-room-gallery-v1.png',role:'gallery',doors:15,lamps:[[73,31],[363,31],[598,31],[890,31]]},
  ],
+ 6:[
+  {file:'observatory-room-hall-v1.png',role:'hall',doors:15,northDoorHeight:61,lamps:[[72,42],[340,42],[622,42],[888,42]],light:'#91e4ff'},
+  {file:'observatory-room-gate-v1.png',role:'gate',doors:15,northDoorHeight:61,lamps:[[115,44],[268,44],[694,44],[844,44]],light:'#b1d9ff'},
+ ],
 };
 export const roomPlateFiles=floor=>(floors[floor]||[]).map(({file})=>file);
 const images=new Map(),pending=new Map();
@@ -41,6 +45,7 @@ export function roomPlate(run,room){
  const mask=(room.doorPositions??[0,0,0,0]).reduce((m,at,d)=>at===null?m:m|1<<d,0);
  const matching=plates.filter(p=>images.has(p.file)&&(p.doors&mask)===mask);
  const role=run.floor===0?(room.tutorial?'first':'hall'):
+  run.floor===6?(room.gate?'gate':'hall'):
   run.floor===5?(room.crossbowGallery?'gallery':'hall'):
   room.poisonNest||room.type==='event'?'event':
   ['vertical','horizontal','compact','staggered','maze'].includes(room.shape)?'passage':'hall';
@@ -68,13 +73,13 @@ export function drawRoomPlateLights(c,run,room,reduced){
   const x=frame.x+sx*frame.width/960,y=frame.y+sy*frame.height/540;
   const covered=room.doorPositions?.some((at,d)=>{
    if(at===null)return false;
-   const p=roomDoorFrame(room,d),w=d%2?29:80,h=d%2?70:35;
+   const p=roomDoorFrame(room,d),w=d%2?29:80,h=d%2?70:d===0?(plate.northDoorHeight??35):35;
    return x>=p.x-5&&x<=p.x+w+5&&y>=p.y-5&&y<=p.y+h+5;
   });
   if(covered)continue;
   const pulse=.5+.28*Math.sin(run.elapsed*8+i*3)+.12*Math.sin(run.elapsed*17+i);
   const light=c.createRadialGradient(x,y,1,x,y,31);
-  light.addColorStop(0,'#ffd08770');light.addColorStop(1,'#ffba5e00');
+  light.addColorStop(0,plate.light?plate.light+'70':'#ffd08770');light.addColorStop(1,plate.light?plate.light+'00':'#ffba5e00');
   c.globalAlpha=pulse*.52;c.fillStyle=light;c.fillRect(x-31,y-31,62,62);
  }
  c.restore();return true;

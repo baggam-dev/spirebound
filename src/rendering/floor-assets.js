@@ -27,7 +27,7 @@ export function prepareFloorAssets(floor,options={}){
  const work=(async()=>{
   const base=await Promise.all([environmentArtReady,environmentReferenceReady]);
   if(base.some(v=>v===false))throw Error('Environment unavailable');
-  if(floor===0||floor===5)await loadRoomPlates(floor);
+  if(floor===0||floor===5||floor===6)await loadRoomPlates(floor);
   const hall=floorHallLoader(floor);if(hall&&!await hall())throw Error('Floor unavailable');
   await Promise.all([...plan.modules.map(moduleReady),feedbackSpritesReadyFor(plan.feedback).then(ok=>{if(!ok)throw Error('Feedback unavailable');})]);readyHalls.add(floor);for(const m of plan.modules)readyModules.add(m);for(const g of plan.feedback)readyFeedback.add(g);
  })();

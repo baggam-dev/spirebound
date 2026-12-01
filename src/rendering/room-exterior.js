@@ -16,11 +16,11 @@ export function roomTorchAnchors(room){
 
 // Approved stone / iron / rune treatments. View only; entry geometry and RNG are untouched.
 export function drawReadableDoors(c,room,{floor=0,locked=false,sealed=false,doors=[],plate=false}={}){
- const style=floor===0&&plate?'slate':floor===5&&plate?'brass':floor===2?'archive':floor===3?'prism':[1,6,7,8,9].includes(floor)?'iron':'stone';
- const palette={brass:['#976a4c','#efb57d'],slate:['#637081','#c1a67d'],stone:['#a49b83','#dbca8c'],archive:['#9889a4','#dfcbef'],prism:['#73949a','#a2e4de'],iron:['#9b7c7a','#e5b481']}[style];
+ const style=floor===0&&plate?'slate':floor===5&&plate?'brass':floor===6&&plate?'observatory':floor===2?'archive':floor===3?'prism':[1,6,7,8,9].includes(floor)?'iron':'stone';
+ const palette={observatory:['#687489','#a6c5e1'],brass:['#976a4c','#efb57d'],slate:['#637081','#c1a67d'],stone:['#a49b83','#dbca8c'],archive:['#9889a4','#dfcbef'],prism:['#73949a','#a2e4de'],iron:['#9b7c7a','#e5b481']}[style];
  c.save();try{c.imageSmoothingEnabled=false;
   for(let d=0;d<4;d++)if(doors[d]){
-   const p=roomDoorFrame(room,d),w=d%2?70:80,h=d%2?29:35;
+   const p=roomDoorFrame(room,d),w=d%2?70:80,h=d%2?29:d===0?(plate?.northDoorHeight??35):35;
    c.save();try{
     if(d===0)c.translate(p.x,p.y);
     else if(d===1){c.translate(p.x+29,p.y);c.rotate(Math.PI/2);}

@@ -1,3 +1,4 @@
+import {roomPlate} from './room-plates.js';
 import {DeferredImage} from './asset-requests.js';
 import {environmentMaterial,environmentSurface,environmentReferenceReady} from './environment-material.js';
 // Approved floor-pair presentation. Images/caches never enter run, save or game RNG.
@@ -81,5 +82,5 @@ function details(c,s,r,reduced){
  if(p===royal)for(const x of (s.floor===7?[160,230,730,800]:[160,800]))cloth(c,x,t,reduced);
  if(!reduced){c.beginPath();c.rect(26,45,908,455);c.clip();for(let i=0;i<6;i++){const age=(t*.09+i*.157+seed%101/101)%1;c.globalAlpha=Math.sin(age*Math.PI)*.08;c.fillStyle=p===royal?'#c4baa3':'#c49384';c.fillRect(70+(seed+i*137)%820,i%2?477-age*10:65-age*10,1,1);}}c.restore();
 }
-export function drawRoyalHallDetails(c,s,r,reduced=false){if(s.floor===6||s.floor===7)details(c,s,r,reduced);}
+export function drawRoyalHallDetails(c,s,r,reduced=false){if((s.floor===6||s.floor===7)&&!roomPlate(s,r))details(c,s,r,reduced);}
 export function drawInfernalHallDetails(c,s,r,reduced=false){if(s.floor===8||s.floor===9)details(c,s,r,reduced);}
