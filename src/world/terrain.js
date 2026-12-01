@@ -90,6 +90,20 @@ export function drawObstacles(ctx,obstacles=[],floor=0,drawOverride=null){
   drawBasicObstacle(ctx,o);
  }
 }
+function drawMinimapCandle(ctx,node,lit){
+ const unit=Math.min(1.5,node.w/9,node.h/11);
+ ctx.save();
+ ctx.translate(Math.round(node.x+node.w/2),Math.round(node.y+node.h/2));
+ ctx.scale(unit,unit);
+ ctx.fillStyle=lit?'#80664a':'#57435f';ctx.fillRect(-3,3,6,1);
+ ctx.fillStyle=lit?'#e4c99b':'#a88db5';ctx.fillRect(-2,-1,4,4);
+ ctx.fillStyle=lit?'#ffb860':'#d1b8de';ctx.fillRect(-.5,-3,1,2);
+ if(lit){
+  ctx.fillStyle='#ffad54';ctx.fillRect(-1.5,-4,3,2);
+  ctx.fillStyle='#fff0b3';ctx.fillRect(-.5,-5,1,3);
+ }
+ ctx.restore();
+}
 export function drawMinimap(ctx,rooms,current,path=[],doorsForRoom=r=>roomDoors(rooms,r),{translucent=false}={}){
  const visible=rooms.filter(r=>r.seen);if(!visible.length)return;
  ctx.fillStyle=translucent?'#08120f1f':'#08120f80';ctx.fillRect(772,12,166,160);ctx.strokeStyle=translucent?'#91a18a38':'#91a18a66';ctx.lineWidth=1;ctx.strokeRect(772.5,12.5,166,160);
@@ -98,7 +112,11 @@ export function drawMinimap(ctx,rooms,current,path=[],doorsForRoom=r=>roomDoors(
  const ox=855-width*step/2,oy=translucent?22+(142-height*step)/2:38+(125-height*step)/2;
  for(const r of visible){const x=ox+(r.x-minX)*step+(step-size)/2,y=oy+(r.y-minY)*step+(step-size)/2;const node=minimapRoomBox(r,x,y,size);ctx.fillStyle=(r===current?'#cfbb83':r.returnRisk==='high'?'#a35d53':r.returnRisk==='low'?'#4c876b':'#536d60')+(translucent?(r===current?'80':'47'):'');ctx.fillRect(node.x,node.y,node.w,node.h);if(path.includes(rooms.indexOf(r))){ctx.strokeStyle=translucent?'#f4dc85bb':'#f4dc85';ctx.lineWidth=2;ctx.strokeRect(node.x-1,node.y-1,node.w+2,node.h+2);}
  doorsForRoom(r).forEach((open,i)=>{if(!open)return;ctx.fillStyle=translucent?'#e7dcafbb':'#e7dcaf';const [dx,dy]=directions[i],fraction=minimapDoorFraction(r,i),cx=node.x+(dx?(dx>0?node.w:0):node.w*fraction),cy=node.y+(dy?(dy>0?node.h:0):node.h*fraction);ctx.fillRect(cx-(dx?1.5:2.5),cy-(dy?1.5:2.5),dx?3:5,dy?3:5);});
- const symbol=r.remnantPart?(r.used?'✓':({hand:'손',foot:'발',eye:'눈',nose:'코',mouth:'입'})[r.remnantPart]):r.remnantSeal?r.remnantSeal.defeated.length+'/5':r.hasChest?'~◆':({up:'↑',down:'↓',boss:'!',exit:'⌂',treasure:'◆',fountain:'~',shrine:'†',event:'?'})[r.type];if(symbol){ctx.fillStyle=r.type==='fountain'&&r.used?'#88948a':'#f3e9c8';ctx.font=`${Math.min(11,size-2)}px Galmuri, monospace`;ctx.fillText(symbol,x+size/2,y+size/2+3);}
+ if(r.remnantPart)drawMinimapCandle(ctx,node,r.used);
+ else{
+  const symbol=r.remnantSeal?r.remnantSeal.defeated.length+'/5':r.hasChest?'~◆':({up:'↑',down:'↓',boss:'!',exit:'⌂',treasure:'◆',fountain:'~',shrine:'†',event:'?'})[r.type];
+  if(symbol){ctx.fillStyle=r.type==='fountain'&&r.used?'#88948a':'#f3e9c8';ctx.font=`${Math.min(11,size-2)}px Galmuri, monospace`;ctx.fillText(symbol,x+size/2,y+size/2+3);}
+ }
  if(r.remnantPart&&!r.used&&!r.returnRisk){
   ctx.strokeStyle='#c39bdfbb';ctx.lineWidth=1;
   ctx.strokeRect(node.x+.5,node.y+.5,node.w-1,node.h-1);
