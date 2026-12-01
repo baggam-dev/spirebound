@@ -20,6 +20,11 @@ const floors={
   {file:'observatory-room-hall-v1.png',role:'hall',doors:15,northDoorHeight:61,lamps:[[72,42],[340,42],[622,42],[888,42]],light:'#91e4ff'},
   {file:'observatory-room-gate-v1.png',role:'gate',doors:15,northDoorHeight:61,lamps:[[115,44],[268,44],[694,44],[844,44]],light:'#b1d9ff'},
  ],
+ 7:[
+  {file:'remnant-room-hall-v1.png',role:'hall',doors:15,northDoorHeight:61,lamps:[[123,42],[837,42]],light:'#d1a8fa'},
+  {file:'remnant-room-vault-v1.png',role:'vault',doors:15,northDoorHeight:61,lamps:[[53,39],[907,39]],light:'#d1a8fa'},
+  {file:'remnant-room-core-v1.png',role:'core',doors:15,northDoorHeight:61,lamps:[[161,43],[799,43]],light:'#d1a8fa'},
+ ],
 };
 export const roomPlateFiles=floor=>(floors[floor]||[]).map(({file})=>file);
 const images=new Map(),pending=new Map();
@@ -45,6 +50,7 @@ export function roomPlate(run,room){
  const mask=(room.doorPositions??[0,0,0,0]).reduce((m,at,d)=>at===null?m:m|1<<d,0);
  const matching=plates.filter(p=>images.has(p.file)&&(p.doors&mask)===mask);
  const role=run.floor===0?(room.tutorial?'first':'hall'):
+  run.floor===7?(room.type==='boss'?'core':room.remnantPart?'vault':'hall'):
   run.floor===6?(room.gate?'gate':'hall'):
   run.floor===5?(room.crossbowGallery?'gallery':'hall'):
   room.poisonNest||room.type==='event'?'event':
