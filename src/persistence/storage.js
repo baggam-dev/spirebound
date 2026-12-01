@@ -4,6 +4,7 @@ import {validateShadowEscape,migrateShadowEscapeHealth} from './shadow-escape-sa
 import {validateRemnantHunt} from './remnant-hunt-save.js';
 import {validRoomFootprint,constrainRoomActors,registerRoomFootprints} from '../world/room-footprints.js';
 import {validateUtilityExpansion} from './utility-save.js';
+import {galleryLanes} from '../world/crossbow-gallery.js';
 import {validateSealEngines} from '../world/seal-engines.js';
 import {validateSupportSave} from './support-save.js';
 import {validatePursuers} from './pursuer-save.js';
@@ -89,6 +90,11 @@ export function validateRun(s){
    if(r.relicOffers!==undefined)check(Array.isArray(r.relicOffers)&&r.relicOffers.length<=3&&new Set(r.relicOffers).size===r.relicOffers.length&&r.relicOffers.every(id=>relicInfo(id))&&typeof r.relicClaimed==='boolean');
    if(r.returnRisk!==undefined)check(['high','low','normal'].includes(r.returnRisk));
    if(r.trialState!==undefined)check(['active','reward','done'].includes(r.trialState));
+   if(r.crossbowGallery!==undefined){
+    const gallery=r.crossbowGallery;
+    check(floorIndex===5&&r.type==='normal'&&!r.gate&&!r.hasChest&&gallery?.version===1&&[1,-1].includes(gallery.direction)&&galleryLanes.includes(gallery.laneY));
+    check(r.trialState?gallery.direction===r.sealEngine?.direction&&gallery.laneY===r.sealEngine?.y:r.sealEngine===undefined);
+   }
    if(r.poisonNest!==undefined){
     const nest=r.poisonNest;
     check(floorIndex===4&&r.type==='normal'&&nest?.version===1&&[0,1].includes(nest.first)&&number(nest.elapsed,0,1000000));

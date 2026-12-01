@@ -16,6 +16,8 @@ import {drawTrialSeal} from '../rendering/trial-seal.js';
 import {applyDefenseStancePose,drawDefenseStance} from '../rendering/defense-stance.js';
 import {drawBlessingDoor,drawTrialKeeper} from '../rendering/trial-keeper.js';
 import {trialRewardMarkup} from '../ui/trial-reward.js';
+import {activateCrossbowGallery,crossbowLeverPoint,crossbowCofferPoint} from '../world/crossbow-gallery.js';
+import {drawCrossbowGallery,drawCrossbowGalleryEntrance} from '../rendering/crossbow-gallery.js';
 import {activatePoisonNest,poisonSealPoint,poisonCofferPoint} from '../world/poison-nest.js';
 import {drawPoisonNestRoom,drawPoisonNestEntrance} from '../rendering/poison-nest-room.js';
 import {createEnemyChatter} from '../rendering/enemy-chatter.js';
@@ -296,9 +298,13 @@ function showTrialScene(kind){
  stop('trial-'+kind);
  if(document.hidden||mobilePortrait()){pause('화면으로 돌아온 뒤 시련을 계속하세요.');return;}
  if(!save()){pause('시련 진행을 저장하지 못했습니다. 저장 상태를 확인한 뒤 계속하세요.');return;}
- const point=room().poisonNest?(kind==='entry'?poisonSealPoint:poisonCofferPoint):objectPoint(room());
+ const r=room(),entry=kind==='entry';
+ const point=r.crossbowGallery?(entry?crossbowLeverPoint:crossbowCofferPoint):r.poisonNest?(entry?poisonSealPoint:poisonCofferPoint):objectPoint(r);
+ const [title,hint]=r.crossbowGallery?(entry?['석궁 가동','기둥 뒤로 볼트를 피하고 회랑을 돌파하세요.']:['회랑 돌파','북쪽 보상함에서 보상 하나를 고르세요.']):
+  r.poisonNest?(entry?['독 둥지 각성','둥지가 깨어납니다. 둥지와 적을 모두 정리하세요.']:['독 둥지 정화','북쪽 보상함에서 보상 하나를 고르세요.']):
+  entry?['봉인된 시련','기록관이 봉인서를 펼칩니다. 시련의 용사를 처치하세요.']:['시련 돌파','기록관에게 말을 걸어 보상을 받으세요.'];
  if(!trialScene.begin(s,kind,{x:point.x,y:point.y+70})){resume();return;}
- panel('<div class="journey-scene journey-return trial-scene" data-trial-kind="'+kind+'"><p id="journeyStatus" role="status">'+(kind==='entry'?(room().poisonNest?'독 둥지 각성':'봉인된 시련'):(room().poisonNest?'독 둥지 정화':'시련 돌파'))+'</p><p id="journeyHint">'+(kind==='entry'?(room().poisonNest?'둥지가 깨어납니다. 둥지와 적을 모두 정리하세요.':'기록관이 봉인서를 펼칩니다. 시련의 용사를 처치하세요.'):(room().poisonNest?'북쪽 보상함에서 보상 하나를 고르세요.':'기록관에게 말을 걸어 보상을 받으세요.'))+'</p><button id="journeySkip" type="button">건너뛰기 ▸</button></div>');
+ panel('<div class="journey-scene journey-return trial-scene" data-trial-kind="'+kind+'"><p id="journeyStatus" role="status">'+title+'</p><p id="journeyHint">'+hint+'</p><button id="journeySkip" type="button">건너뛰기 ▸</button></div>');
  button('journeySkip',()=>finishTrialScene(true));$('journeySkip').focus();
  sound.play(kind==='entry'?'trialOpen':'trialClear');input.reset();last=performance.now();
 }
@@ -408,7 +414,7 @@ function titleRecords(){
  panel('<small>ARCHIVES</small><h2>기록실</h2><p>지나온 원정과 탑에서 마주칠 존재들을 살펴보세요.</p><div class="title-hub"><button id="records">도전 기록</button><button id="titleBestiary">몬스터 도감</button><button id="guide">조작 안내</button><button id="dataRecovery">기록 백업·가져오기</button></div><button id="titleBack">입구로</button>');
  button('records',()=>showInfo('history'));button('titleBestiary',bestiaryPanel);button('guide',()=>showInfo('help'));button('dataRecovery',()=>location.assign('upgrade.html'));button('titleBack',title);
 }
-function start(seed,campaign='expanded'){if(launching)return;beginRun(newRun(Number.isInteger(seed)&&seed>=0&&seed<=4294967295?seed:undefined,{campaign,bossLayoutVersion:1,openingCombat:campaign==='expanded',sealedRemnant:true,poisonNest:true}),true);}
+function start(seed,campaign='expanded'){if(launching)return;beginRun(newRun(Number.isInteger(seed)&&seed>=0&&seed<=4294967295?seed:undefined,{campaign,bossLayoutVersion:1,openingCombat:campaign==='expanded',sealedRemnant:true,poisonNest:true,crossbowGallery:true}),true);}
 async function beginRun(candidate,online){
  if(launching)return;launching=true;stop('rank-start');s=null;
  panel('<h2>새 도전 준비</h2><p id="rankStartStatus">'+(online?'온라인 랭킹에 도전을 연결하는 중…':'로컬 도전을 준비하는 중…')+'</p><button id="rankStartCancel">돌아가기</button>');
@@ -498,6 +504,12 @@ function interaction(){
  if(utilityKeeperAvailable(s)&&distance(s.player,utilityKeeperPoint(r))<=62)return ['기록관에게 말 걸기 · 액티브',()=>{
   if(prepareUtilityDraft(s,{fromKeeper:true}))utilityPanel();
  }];
+ if(r.crossbowGallery&&!r.enemies.length){
+  if(r.trialState==='reward'&&distance(s.player,crossbowCofferPoint)<=70)return ['석궁 회랑 보상 받기',rewardPanel];
+  if(!s.key&&!r.trialState&&distance(s.player,crossbowLeverPoint)<=68)return ['석궁 회랑 레버 당기기',()=>{
+   if(activateCrossbowGallery(s,r))showTrialScene('entry');
+  }];
+ }
  if(r.poisonNest&&!r.enemies.length){
   if(r.trialState==='reward'&&distance(s.player,poisonCofferPoint)<=70)return ['독 둥지 보상 받기',rewardPanel];
   if(!s.key&&!r.trialState&&distance(s.player,poisonSealPoint)<=68)return ['독 둥지 봉인 풀기',()=>{
@@ -554,7 +566,7 @@ function update(dt){if(!s||paused)return;if(!floorAssetsLoaded(s.floor,floorAsse
  if(result.events.includes('roomClear')&&!result.events.includes('remnantFragment')){const r=room();emitInteraction(s,'roomClear',r,{unlocked:beforeRoom===r&&!s.key&&!roomLocked(s,r),doors:[0,1,2,3].map(d=>{const next=neighbor(s,d);return next>=0&&!s.floors[s.floor][next].remnantSeal;})});toast('방 클리어 · 물약 획득 '+(r.battlePotions||0)+'개 · 정수 획득 '+(r.collectedEssences||0)+'개 · 바닥 정수 '+(r.essences?.length||0)+'개 · 미수집 경험치 '+(r.xpDrops||[]).reduce((n,d)=>n+d.value,0)+'XP'+(r.relicOffers&&!r.relicClaimed?' · 유물 선택 가능':''));}
  if(result.events.includes('stairs'))encounterMoment(s,room(),'defeat');
  if(result.events.includes('key')){const death=result.effects.findLast(f=>f.enemyFeedback==='death');escapeNotice({fresh:true,mordo:mordoBefore,origin:death?{x:death.x,y:death.y}:undefined});return;}
- if(result.events.includes('trialReward')){if(room().poisonNest)toast('독 둥지 정화 · 북쪽 보상함이 열렸습니다.');showTrialScene('clear');return;}if(result.events.includes('incantation'))shrine();else if(result.events.includes('level'))levelUp();else if(bossDialogue?.flushDirty())save();saveTick+=dt;if(saveTick>=2||result.events.some(e=>['room','stairs','key','demonPhase','remnantAwaken','remnantFragment','remnantSplit','phoenixRevived'].includes(e))){saveTick=0;save();}if(!paused&&!floorAssetsLoaded(s.floor,floorAssetOptions(s,false)))loadCurrentFloor();
+ if(result.events.includes('trialReward')){if(room().poisonNest)toast('독 둥지 정화 · 북쪽 보상함이 열렸습니다.');if(room().crossbowGallery)toast('회랑 돌파 · 북쪽 보상함이 열렸습니다.');showTrialScene('clear');return;}if(result.events.includes('incantation'))shrine();else if(result.events.includes('level'))levelUp();else if(bossDialogue?.flushDirty())save();saveTick+=dt;if(saveTick>=2||result.events.some(e=>['room','stairs','key','demonPhase','remnantAwaken','remnantFragment','remnantSplit','phoenixRevived'].includes(e))){saveTick=0;save();}if(!paused&&!floorAssetsLoaded(s.floor,floorAssetOptions(s,false)))loadCurrentFloor();
 }
 
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
@@ -571,7 +583,7 @@ function draw(){const transition=journey.current(s);if(mode==='journey-descent'&
  ctx.restore();
  if(typeof r.fountainReady==='boolean'){const point=fountainPoint(r);if(!environmentArtLoaded()){rect(point.x-27,point.y-10,54,27,'#151f21');rect(point.x-23,point.y-7,46,20,'#667c76');rect(point.x-18,point.y-8,36,17,r.fountainReady?'#68b4ac':'#34423e');}text(r.fountainReady?'결전 전 샘물':'메마른 샘',point.x,point.y-(environmentArtLoaded()?62:38),'#b7d5cf');}
  for(let d=0;d<4;d++){const n=neighbor(s,d);if(n>=0&&s.floors[s.floor][n].type==='shrine'&&!s.floors[s.floor][n].used)text('축복·저주 · 입장 시 선택',d===1?860:d===3?100:480,d===0?62:d===2?491:235,'#e4a4db',11);}
- const earlyProps=earlyRoomPropsReady(s);drawRoomDoorGlow(ctx,r,roomLocked(s,r));drawObstacles(ctx,r.obstacles,s.floor,earlyProps?drawEarlyPillar:null);drawSealEngine(ctx,r);drawGuardHallDetails(ctx,s,r,sound.settings.reducedEffects);drawArchiveDetails(ctx,s,r,sound.settings.reducedEffects);drawPrismHallDetails(ctx,s,r,sound.settings.reducedEffects);drawInfestedHallDetails(ctx,s,r,sound.settings.reducedEffects);drawRoyalHallDetails(ctx,s,r,sound.settings.reducedEffects);drawInfernalHallDetails(ctx,s,r,sound.settings.reducedEffects);drawEnvironmentTorches(ctx,s,r,sound.settings.reducedEffects);drawReadableDoors(ctx,r,{floor:s.floor,locked:roomLocked(s,r),sealed:!!s.key&&returnDoorsLocked(r),plate,doors:[0,1,2,3].map(d=>neighbor(s,d)>=0)});if(earlyProps&&!plate)drawEarlyNorthWall(ctx,r,neighbor(s,0)>=0,roomLocked(s,r));for(let d=0;d<4;d++){const next=neighbor(s,d);if(next<0)continue;const at=doorFramePoint(r,d);const target=s.floors[s.floor][next];if(target.poisonNest&&!s.key&&target.trialState!=='done')drawPoisonNestEntrance(ctx,at.x,at.y,d);drawRemnantSealDoor(ctx,s,target,at.x,at.y,d%2);if(target.type==='shrine'&&!target.used&&!s.key)drawBlessingDoor(ctx,at.x,at.y,d%2,s.elapsed,sound.settings.reducedEffects);}drawInfernalAmbience(ctx,r.obstacles,s.floor,s.elapsed,sound.settings.reducedEffects,r);drawDemonGround(ctx,r,s.elapsed,sound.settings.reducedEffects);drawObjectDetails(ctx,s,r,sound.settings.reducedEffects,transition);drawPoisonNestRoom(ctx,s,r,sound.settings.reducedEffects);if(utilityKeeperAvailable(s)){const at=utilityKeeperPoint(r);drawTrialKeeper(ctx,at.x,at.y,{trialState:"reward"},s.elapsed,sound.settings.reducedEffects);text("액티브",at.x,at.y-66,"#f2cea3",12);}drawFinalEscape(ctx,r,s.elapsed,sound.settings.reducedEffects);drawInteractionEffects(ctx,s,r,sound.settings.reducedEffects,{doorsLocked:roomLocked(s,r)});if(s.key)drawReturnSeal(ctx,r);
+ const earlyProps=earlyRoomPropsReady(s);drawRoomDoorGlow(ctx,r,roomLocked(s,r));drawObstacles(ctx,r.obstacles,s.floor,earlyProps?drawEarlyPillar:null);drawSealEngine(ctx,r);drawGuardHallDetails(ctx,s,r,sound.settings.reducedEffects);drawArchiveDetails(ctx,s,r,sound.settings.reducedEffects);drawPrismHallDetails(ctx,s,r,sound.settings.reducedEffects);drawInfestedHallDetails(ctx,s,r,sound.settings.reducedEffects);drawRoyalHallDetails(ctx,s,r,sound.settings.reducedEffects);drawInfernalHallDetails(ctx,s,r,sound.settings.reducedEffects);drawEnvironmentTorches(ctx,s,r,sound.settings.reducedEffects);drawReadableDoors(ctx,r,{floor:s.floor,locked:roomLocked(s,r),sealed:!!s.key&&returnDoorsLocked(r),plate,doors:[0,1,2,3].map(d=>neighbor(s,d)>=0)});if(earlyProps&&!plate)drawEarlyNorthWall(ctx,r,neighbor(s,0)>=0,roomLocked(s,r));for(let d=0;d<4;d++){const next=neighbor(s,d);if(next<0)continue;const at=doorFramePoint(r,d);const target=s.floors[s.floor][next];if(target.poisonNest&&!s.key&&target.trialState!=='done')drawPoisonNestEntrance(ctx,at.x,at.y,d);if(target.crossbowGallery&&!s.key&&target.trialState!=='done')drawCrossbowGalleryEntrance(ctx,at.x,at.y,d);drawRemnantSealDoor(ctx,s,target,at.x,at.y,d%2);if(target.type==='shrine'&&!target.used&&!s.key)drawBlessingDoor(ctx,at.x,at.y,d%2,s.elapsed,sound.settings.reducedEffects);}drawInfernalAmbience(ctx,r.obstacles,s.floor,s.elapsed,sound.settings.reducedEffects,r);drawDemonGround(ctx,r,s.elapsed,sound.settings.reducedEffects);drawObjectDetails(ctx,s,r,sound.settings.reducedEffects,transition);drawPoisonNestRoom(ctx,s,r,sound.settings.reducedEffects);drawCrossbowGallery(ctx,s,r,sound.settings.reducedEffects);if(utilityKeeperAvailable(s)){const at=utilityKeeperPoint(r);drawTrialKeeper(ctx,at.x,at.y,{trialState:"reward"},s.elapsed,sound.settings.reducedEffects);text("액티브",at.x,at.y-66,"#f2cea3",12);}drawFinalEscape(ctx,r,s.elapsed,sound.settings.reducedEffects);drawInteractionEffects(ctx,s,r,sound.settings.reducedEffects,{doorsLocked:roomLocked(s,r)});if(s.key)drawReturnSeal(ctx,r);
  if(r.allyZone){drawSoftField(ctx,r.allyZone.x,r.allyZone.y,r.allyZone.r,'#f2dc9b',.4);}
  drawWardenAwakening(ctx,r,sound.settings.reducedEffects);drawUltimateGround(ctx,r);drawXpDrops(ctx,s,r,sound.settings.reducedEffects);drawEssences(ctx,r,s.elapsed);drawMonsterStatusEffects(ctx,s,r,{reduced:sound.settings.reducedEffects});drawElites(ctx,r,s.elapsed,sound.settings.reducedEffects);drawElements(ctx,r,s.elapsed,sound.settings.reducedEffects);drawHazards(ctx,r,s.elapsed,sound.settings.reducedEffects);drawEnemyGroundTransitions(ctx,s,r,sound.settings.reducedEffects);drawOpenings(ctx,r,{skipKing:true});
  drawUpperLinks(ctx,r,s.elapsed);for(const e of r.enemies){drawHighFloorGround(ctx,e,r,{reduced:sound.settings.reducedEffects});drawEnemyMeleeGround(ctx,e,sound.settings.reducedEffects);drawBruteGround(ctx,e,s.elapsed,sound.settings.reducedEffects);drawUpperGround(ctx,e,s.elapsed,sound.settings.reducedEffects);drawCommanderGround(ctx,e,s.elapsed,sound.settings.reducedEffects);drawInfernalGround(ctx,e,sound.settings.reducedEffects);}
@@ -724,7 +736,7 @@ document.addEventListener('keydown',event=>{
 function rewardPanel(){
  const offers=prepareTrialLoot(s);
  if(!offers.length)return;
- stop('reward');save();panel(trialRewardMarkup(s.player,previewTrialLoot(s,offers),-1,{poisonNest:!!room().poisonNest}));
+ stop('reward');save();panel(trialRewardMarkup(s.player,previewTrialLoot(s,offers),-1,{poisonNest:!!room().poisonNest,crossbowGallery:!!room().crossbowGallery}));
  let selected=-1;
  const confirm=$('claimTrialReward');
  offers.forEach((_,i)=>button('reward'+i,()=>{

@@ -114,7 +114,7 @@ export function drawMinimap(ctx,rooms,current,path=[],doorsForRoom=r=>roomDoors(
  doorsForRoom(r).forEach((open,i)=>{if(!open)return;ctx.fillStyle=translucent?'#e7dcafbb':'#e7dcaf';const [dx,dy]=directions[i],fraction=minimapDoorFraction(r,i),cx=node.x+(dx?(dx>0?node.w:0):node.w*fraction),cy=node.y+(dy?(dy>0?node.h:0):node.h*fraction);ctx.fillRect(cx-(dx?1.5:2.5),cy-(dy?1.5:2.5),dx?3:5,dy?3:5);});
  if(r.remnantPart)drawMinimapCandle(ctx,node,r.used);
  else{
-  const symbol=r.remnantSeal?r.remnantSeal.defeated.length+'/5':r.poisonNest?(r.trialState==='done'?'·':'◈'):r.hasChest?'~◆':({up:'↑',down:'↓',boss:'!',exit:'⌂',treasure:'◆',fountain:'~',shrine:'†',event:'?'})[r.type];
+  const symbol=r.remnantSeal?r.remnantSeal.defeated.length+'/5':r.poisonNest?(r.trialState==='done'?'·':'◈'):r.crossbowGallery?(r.trialState==='done'?'·':'✦'):r.hasChest?'~◆':({up:'↑',down:'↓',boss:'!',exit:'⌂',treasure:'◆',fountain:'~',shrine:'†',event:'?'})[r.type];
   if(symbol){ctx.fillStyle=r.type==='fountain'&&r.used?'#88948a':'#f3e9c8';ctx.font=`${Math.min(11,size-2)}px Galmuri, monospace`;ctx.fillText(symbol,x+size/2,y+size/2+3);}
  }
  if(r.remnantPart&&!r.used&&!r.returnRisk){

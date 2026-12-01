@@ -35,7 +35,7 @@ export function prepareTrialLoot(s){
  const r=roomOf(s);if(r.trialState!=='reward'||r.enemies.length)return [];
  if(!r.trialOffers){
   const random=lootRandom(s,17417);
-  if(r.poisonNest){
+  if(r.poisonNest||r.crossbowGallery){
    const id=['main','support','unique'].find(id=>eligibleLoot(s.player,id));
    const pool=id?skillPool(s.player,id):[];
    const training=id?{id,skill:pool[Math.floor(random()*pool.length)].id}:{id:'speed'};

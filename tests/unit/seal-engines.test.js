@@ -4,7 +4,27 @@ import {newRun,enrage} from '../../src/game/engine.js';
 import {planSealEngines,engineLane,tickSealEngine,disableSealEngine,resetSealEngine,silenceSealEngine,SEAL_ENGINE} from '../../src/world/seal-engines.js';
 import {drawSealEngine,drawSealEngineWarning} from '../../src/rendering/seal-engine.js';
 import {encodeSave,parseSave} from '../../src/persistence/storage.js';
+import {activateCrossbowGallery} from '../../src/world/crossbow-gallery.js';
+import {route} from '../../src/world/routes.js';
 const idle={x:0,y:0};
+test('sixth-floor gallery can be bypassed and its armed state round-trips with blocked lane',()=>{
+ const s=newRun(85,{crossbowGallery:true}),rooms=s.floors[5],index=rooms.findIndex(r=>r.crossbowGallery),r=rooms[index];
+ assert.ok(index>0);
+ const path=route(rooms,0,rooms.findIndex(room=>room.type==='boss'),room=>room===r?1000:1);
+ assert.ok(path.length>0&&!path.includes(index));
+ assert.equal(r.enemies.length,0);
+ assert.ok(!rooms.some(room=>room.sealEngine));
+ s.floor=5;s.room=index;
+ assert.equal(activateCrossbowGallery(s,r),true);
+ assert.equal(activateCrossbowGallery(s,r),false);
+ assert.equal(r.enemies.length,4);
+ const lane=engineLane(r.sealEngine,r),cover=r.obstacles[0];
+ assert.ok(lane.length>240&&lane.length<320);
+ assert.ok(r.sealEngine.direction===1?lane.end.x<cover.x:lane.end.x>cover.x+cover.w);
+ const restored=parseSave(encodeSave(s)).floors[5][index];
+ assert.equal(restored.trialState,'active');
+ assert.deepEqual(restored.sealEngine,r.sealEngine);
+});
 function fixture(){const d={version:1,x:70,y:130,direction:1,disabled:false,rewarded:false,phase:'rest',time:0,disarm:0};return {s:{player:{x:480,y:270},projectiles:[],elapsed:0},r:{sealEngine:d,enemies:[{hp:10}],obstacles:[]},d};}
 function planned(){for(let seed=1;seed<=80;seed++){const s=newRun(seed),r=s.floors.flat().find(r=>r.sealEngine);if(r)return {s,r,d:r.sealEngine};}assert.fail('expected a seeded device');}
 test('independent device plans preserve combat RNG and exclude services, visited rooms and other encounters',()=>{

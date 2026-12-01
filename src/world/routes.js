@@ -12,7 +12,7 @@ export function prepareReturn(rooms){
 }
 function returnRoomThreat(room){
  const sealed=returnDoorsLocked(room)||returnStairsLocked(room);
- const engine=!!room.sealEngine&&!room.sealEngine.disabled;
+ const engine=!!room.sealEngine&&!room.sealEngine.disabled&&(!room.crossbowGallery||room.trialState==='active');
  const high=room.returnRisk==='high'&&room.enemies.some(e=>e.hp>0);
  return {sealed,engine,high};
 }

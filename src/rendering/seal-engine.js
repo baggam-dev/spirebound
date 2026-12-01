@@ -3,13 +3,13 @@ import {drawEnemyBeam} from './enemy-attack-vfx.js';
 
 // The brass/stone body and its moving bow are code-native; ground warnings are separate.
 export function drawSealEngine(ctx,r){
- const d=r.sealEngine;if(!d)return;const active=!d.disabled,charging=d.phase==='warning',release=d.phase==='release';
+ const d=r.sealEngine;if(!d)return;const active=!d.disabled&&(!r.crossbowGallery||r.trialState==='active'),charging=d.phase==='warning',release=d.phase==='release';
  ctx.save();ctx.translate(d.x,d.y);ctx.scale(d.direction,1);
  ctx.fillStyle='#11161ccc';ctx.fillRect(-22,-34,39,76);
  for(let row=0;row<5;row++){ctx.fillStyle=row%2?'#666773':'#777783';ctx.fillRect(-24,-39+row*15,30,13);ctx.fillStyle='#aaa399';ctx.fillRect(-24,-39+row*15,30,2);ctx.fillStyle='#393c49';ctx.fillRect(-24,-28+row*15,30,2);}
  ctx.fillStyle='#433b39';ctx.fillRect(-15,-26,30,53);ctx.strokeStyle='#b29a60';ctx.lineWidth=3;ctx.strokeRect(-15,-26,30,53);
  ctx.fillStyle='#5d3342';ctx.fillRect(-10,-35,15,18);ctx.fillStyle='#c3a46b';ctx.fillRect(-3,-32,2,11);ctx.fillRect(-7,-27,10,2);
- ctx.save();ctx.translate(release?-4:0,0);ctx.strokeStyle=d.disabled?'#635e56':'#cbb17b';ctx.lineWidth=4;
+ ctx.save();ctx.translate(release?-4:0,0);ctx.strokeStyle=!active?'#635e56':'#cbb17b';ctx.lineWidth=4;
  ctx.beginPath();ctx.moveTo(25,-23);ctx.lineTo(40,-11);ctx.lineTo(43,0);ctx.lineTo(40,11);ctx.lineTo(25,23);ctx.stroke();
  ctx.lineWidth=1;ctx.strokeStyle='#e3d8b5';ctx.beginPath();ctx.moveTo(25,-23);ctx.lineTo(charging?8:28,0);ctx.lineTo(25,23);ctx.stroke();
  ctx.fillStyle='#6f6250';ctx.fillRect(0,-5,46,10);ctx.fillStyle='#d3bb87';ctx.fillRect(3,-4,43,2);
@@ -20,7 +20,7 @@ export function drawSealEngine(ctx,r){
  ctx.save();ctx.textAlign='center';ctx.font='11px Galmuri, monospace';ctx.fillStyle=active?'#ddcba4':'#a5b8aa';ctx.fillText(active?'봉인핵':'해제됨',d.x+d.direction*15,d.y+51);ctx.restore();
 }
 export function drawSealEngineWarning(ctx,r,{reduced=false,player=null}={}){
- const d=r.sealEngine;if(!d||d.disabled)return;ctx.save();
+ const d=r.sealEngine;if(!d||d.disabled||(r.crossbowGallery&&r.trialState!=='active'))return;ctx.save();
  if(d.phase==='warning'){
   const {start,end,length}=engineLane(d,r);if(length){
    drawEnemyBeam(ctx,start,end,{width:34,color:'#f3bd70',progress:1-d.time/SEAL_ENGINE.warning,reduced});

@@ -12,6 +12,10 @@ const floors={
   {file:'conservatory-room-passage-v1.png',role:'passage',doors:15,lamps:[[382,31],[578,31],[29,159],[931,159]]},
   {file:'conservatory-room-nest-v1.png',role:'event',doors:15,lamps:[[373,25],[587,25],[31,119],[929,119]]},
  ],
+ 5:[
+  {file:'hive-room-hall-v1.png',role:'hall',doors:15,lamps:[[371,26],[589,26]]},
+  {file:'hive-room-gallery-v1.png',role:'gallery',doors:15,lamps:[[73,31],[363,31],[598,31],[890,31]]},
+ ],
 };
 export const roomPlateFiles=floor=>(floors[floor]||[]).map(({file})=>file);
 const images=new Map(),pending=new Map();
@@ -37,6 +41,7 @@ export function roomPlate(run,room){
  const mask=(room.doorPositions??[0,0,0,0]).reduce((m,at,d)=>at===null?m:m|1<<d,0);
  const matching=plates.filter(p=>images.has(p.file)&&(p.doors&mask)===mask);
  const role=run.floor===0?(room.tutorial?'first':'hall'):
+  run.floor===5?(room.crossbowGallery?'gallery':'hall'):
   room.poisonNest||room.type==='event'?'event':
   ['vertical','horizontal','compact','staggered','maze'].includes(room.shape)?'passage':'hall';
  const preferred=matching.filter(p=>p.role===role);
