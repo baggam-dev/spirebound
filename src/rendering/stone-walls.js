@@ -7,6 +7,7 @@ import {paintArchiveWalls,archiveVersion} from './archive-art.js';
 import {paintGuardHallWalls,guardHallVersion} from './guard-hall-art.js';
 import {paintHallWalls,environmentArtVersion} from './environment-art.js';
 import {paintPlateMasonry} from './plate-masonry.js';
+import {roomDoorFrame} from '../world/room-geometry.js';
 export function stoneWallEdges(walls){
  const edges=[];
  for(const wall of walls){
@@ -101,18 +102,19 @@ export function paintStoneWalls(ctx,obstacles,floor=0){
  }
  ctx.restore();
 }
-export function drawStoneWalls(ctx,obstacles,floor=0,plateBounds=null,texture=null){
+export function drawStoneWalls(ctx,obstacles,floor=0,plateBounds=null,texture=null,room=null){
  if(!obstacles.some(o=>o.type==='wall'))return;
  const art=plateBounds?[plateBounds.x,plateBounds.y,plateBounds.width,plateBounds.height].join(','):
   floor===0?environmentArtVersion():floor===1?guardHallVersion():floor===2?archiveVersion():floor===3?prismHallVersion():isInfestedFloor(floor)?infestedHallVersion():isUpperHallFloor(floor)?upperHallVersion(floor):0;
- const key=floor+':'+art+':'+stamp(obstacles);let entry=surfaces.get(obstacles);
+ const key=floor+':'+art+':'+(plateBounds?room?.doorPositions?.join(',')??'':'')+':'+stamp(obstacles);let entry=surfaces.get(obstacles);
  if(!entry||entry.key!==key||entry.texture!==texture){
   const canvas=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(960,540):typeof document!=='undefined'?document.createElement('canvas'):null;
   if(canvas){canvas.width=960;canvas.height=540;}
   const layer=canvas?.getContext('2d');
   if(plateBounds){
    const walls=obstacles.filter(o=>o.type==='wall').flatMap(stoneFragments);
-   paintPlateMasonry(layer||ctx,walls,stoneWallEdges(walls),floor,plateBounds,texture);
+   const doorFrames=room?.doorPositions?.flatMap((at,d)=>at===null?[]:[{...roomDoorFrame(room,d),w:d%2?29:80,h:d%2?70:61}]);
+   paintPlateMasonry(layer||ctx,walls,stoneWallEdges(walls),floor,plateBounds,texture,doorFrames);
    if(!layer)return;
    entry={key,canvas};
   }else{

@@ -41,7 +41,7 @@ function paintWallBond(c,{side,axis,start,end},cap,face,mortar,highlight,texture
  c.restore();
 }
 
-export function paintPlateMasonry(c,walls,edges,floor,bounds,texture){
+export function paintPlateMasonry(c,walls,edges,floor,bounds,texture,doorFrames=[]){
  const [cap,face,mortar,highlight]=materials[floor]??materials[0];
  const exposed=[],attached=[];
  for(const edge of edges){
@@ -86,6 +86,21 @@ export function paintPlateMasonry(c,walls,edges,floor,bounds,texture){
  }
  for(const {side,axis,start,end} of exposed){
   const span=end-start,horizontal=side==='top'||side==='bottom';
+  if(span<=10){
+   // Exposed steps reveal rough stone across the courses, following the collision contour.
+   const lit=side==='top'||side==='left',width=lit?4:5;
+   const x=horizontal?start:axis-(side==='right'?width:0);
+   const y=horizontal?axis-(side==='bottom'?width:0):start;
+   c.fillStyle=lit?highlight:face;c.globalAlpha=.72;
+   c.fillRect(x,y,horizontal?span:width,horizontal?width:span);
+   paintStoneTexture(c,texture,(Math.imul(axis,1597334677)^Math.imul(start,2246822519))>>>0,
+    x,y,horizontal?span:width,horizontal?width:span,.33);
+   c.globalAlpha=1;
+   c.fillStyle=lit?'#c6c5bc35':'#080b125e';
+   if(horizontal)c.fillRect(start,side==='top'?axis:axis-1,span,1);
+   else c.fillRect(side==='left'?axis:axis-1,start,1,span);
+   continue;
+  }
   if(side==='bottom'||side==='right'){
    const depth=Math.min(side==='bottom'?12:6,Math.max(2,span));
    c.globalAlpha=.55;c.fillStyle=face;
@@ -102,5 +117,11 @@ export function paintPlateMasonry(c,walls,edges,floor,bounds,texture){
   }
  }
  c.restore();
- for(const edge of attached)paintWallBond(c,edge,cap,face,mortar,highlight,texture);
+ for(const edge of attached){
+  const horizontal=edge.side==='top'||edge.side==='bottom';
+  const overlapsDoor=doorFrames.some(({x,y,w,h})=>horizontal?
+   edge.axis>=y-18&&edge.axis<=y+h+18&&edge.start<x+w+8&&edge.end>x-8:
+   edge.axis>=x-18&&edge.axis<=x+w+18&&edge.start<y+h+8&&edge.end>y-8);
+  if(!overlapsDoor)paintWallBond(c,edge,cap,face,mortar,highlight,texture);
+ }
 }
