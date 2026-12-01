@@ -1,6 +1,7 @@
 import {DeferredImage} from './asset-requests.js';
 import {environmentMaterial,environmentSurface,environmentReferenceReady} from './environment-material.js';
 import {conservatoryReady,loadConservatoryArchitecture,paintConservatoryFloor,paintConservatoryWalls} from './conservatory-architecture.js';
+import {loadConservatoryDecor,drawConservatoryWallDetails} from './conservatory-decor.js';
 // Approved shared floors 5-6 conservatory materials. All caches live outside run/save/game RNG state.
 let frames=[],epoch=0,pending;
 const floors=new Map();
@@ -33,7 +34,7 @@ export function loadInfestedHallArt(){
  });return pending;
 }
 export async function loadConservatoryHallArt(){
- const [hall]=await Promise.all([loadInfestedHallArt(),loadConservatoryArchitecture()]);
+ const [hall]=await Promise.all([loadInfestedHallArt(),loadConservatoryArchitecture(),loadConservatoryDecor()]);
  return hall;
 }
 const roomSeed=(s,r)=>((s.seed||0)^Math.imul((r.x||0)+31,73856093)^Math.imul((r.y||0)+43,19349663))>>>0;
@@ -76,8 +77,9 @@ function resinGlint(c,x,y,t,phase,reduced){
 }
 export function drawInfestedHallDetails(c,s,r,reduced=false){
  if(!isInfestedFloor(s.floor))return;if(!infestedHallLoaded()){loadInfestedHallArt();return;}const deep=s.floor===5,seed=roomSeed(s,r),t=reduced?0:s.elapsed;c.save();
+ const hasConservatoryDecor=drawConservatoryWallDetails(c,s,r);
  // New dressings stay wholly inside the 44px top / 25px side-wall strips.
- for(const [x,index] of [[190,6],[770,8]])drawInfestedHallProp(c,index,x,42,Math.min(44,30*frames[index].width/frames[index].height));
+ if(!hasConservatoryDecor)for(const [x,index] of [[190,6],[770,8]])drawInfestedHallProp(c,index,x,42,Math.min(44,30*frames[index].width/frames[index].height));
  for(const x of [13,947])for(const feet of [160,400])drawInfestedHallProp(c,4,x,feet,22);
  for(const x of (deep?[125,160,800,835]:[125,835]))drawInfestedHallProp(c,9,x,39,Math.min(24,27*frames[9].width/frames[9].height));
  for(const x of (deep?[170,790]:[165,190,770,795]))leaf(c,x,29,t,reduced);

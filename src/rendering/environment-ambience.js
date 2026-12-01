@@ -1,3 +1,4 @@
+import {drawConservatoryGround} from './conservatory-decor.js';
 import {drawFloorDecals} from './floor-decals.js';
 import {roomTorchAnchors} from './room-exterior.js';
 import {isUpperHallFloor,upperHallLoaded,drawUpperHallProp} from './upper-hall-art.js';
@@ -27,7 +28,7 @@ export function environmentPlan(s,r){
  const plan=Object.freeze({puddles:Object.freeze(puddles),chips:Object.freeze(chips),seed});plans.set(r,{key,plan});return plan;
 }
 // Shared floor-decals replace the old floor-1 puddle/chip pass without stacking budgets.
-export function drawEnvironmentFloorLife(c,s,r,reduced=false){drawFloorDecals(c,s,r);}
+export function drawEnvironmentFloorLife(c,s,r,reduced=false){drawFloorDecals(c,s,r);drawConservatoryGround(c,s,r);}
 function drawConservatoryLantern(c,x,y){
  c.fillStyle='#191522';c.fillRect(x-7,y-22,14,22);
  c.fillStyle='#826343';c.fillRect(x-5,y-19,10,16);c.fillRect(x-6,y-20,12,2);
