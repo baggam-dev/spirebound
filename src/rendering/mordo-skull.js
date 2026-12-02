@@ -1,5 +1,7 @@
 // Crown and jaw bounds in the existing phase-one sheets. Body and weapon pixels
-// stay at their original positions; the smaller crown is anchored at the neck.
+// stay at their original positions; the crown is anchored at the neck.
+// Phase-three idle crown and skull, measured in rendered pixels without horns.
+const idleCrownWidth=24,idleCrownHeight=29;
 const boxes={
  'reference-mordo-frames-v1.png':[[77,40,26,29],[263,43,29,26],[466,47,31,28],[57,194,32,31],[262,194,31,30],[479,210,29,34]],
  'feedback-bosses-v1.png':[[187,24,93,86],[591,24,91,90]].map(b=>b.map(v=>v*1024/900)),
@@ -25,7 +27,18 @@ export function fitMordoSkull(canvas,file,index,frameX,frameY,scale){
   if(ctx===g)ctx.drawImage(canvas,-x,-y);else ctx.clearRect(x,y,w,h);
   ctx.restore();
  }
- const width=Math.round(w*.79),height=Math.round(h*.80);
+ // Source atlases rasterize at different scales. Fit the painted pixels after
+ // rasterization so a windup or strike never inherits an extra reduction.
+ const pixels=g.getImageData(0,0,w,h).data;
+ let left=w,top=h,right=-1,bottom=-1;
+ for(let py=0;py<h;py++)for(let px=0;px<w;px++){
+  if(pixels[(py*w+px)*4+3]<128)continue;
+  left=Math.min(left,px);top=Math.min(top,py);right=Math.max(right,px);bottom=Math.max(bottom,py);
+ }
+ if(right<left){c.drawImage(scratch,x,y);return canvas;}
+ const paintedWidth=right-left+1,paintedHeight=bottom-top+1;
+ const fit=Math.min(idleCrownWidth/paintedWidth,idleCrownHeight/paintedHeight);
+ const width=Math.round(w*fit),height=Math.round(h*fit);
  c.save();c.imageSmoothingEnabled=false;
  c.drawImage(scratch,x+Math.round((w-width)*.5),y+h-height,width,height);
  c.restore();return canvas;
