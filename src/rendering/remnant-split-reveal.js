@@ -16,6 +16,17 @@ export function drawRemnantSplitReveal(c,room,reduced){
   drawSoftField(c,x,y,112,'#a664b9',.64*(1-progress/.38));
   drawEnemyImpact(c,x,y,87,progress/.38,{reduced,color:'#d4a47e'});
  }
+ const burst=clamp(progress/.62);
+ if(burst<1){
+  c.save();c.globalAlpha=alpha*(1-burst)*.75;c.strokeStyle='#eed2af';c.lineWidth=reduced?1:3;
+  c.beginPath();c.ellipse(x,y,29+burst*172,12+burst*80,0,0,Math.PI*2);c.stroke();
+  if(!reduced)for(let i=0;i<18;i++){
+   const angle=i*Math.PI*2/18,distance=18+burst*(92+i%4*21);
+   c.fillStyle=i%3?'#bd90e4':'#ffe0ac';
+   c.fillRect(x+Math.cos(angle)*distance,y+Math.sin(angle)*distance*.65-18*Math.sin(burst*Math.PI),i%3+2,2);
+  }
+  c.restore();
+ }
  for(const actor of room.enemies){
   if(actor.remnantHuntVersion!==1||actor.hp<=0)continue;
   const phase=clamp((progress-.14-actor.id%2*.045)/.62);

@@ -2,7 +2,7 @@ import {strokeWarning} from './threat-contours.js';
 import {bossAtlas} from './boss-atlas.js';
 import {remnantMotion} from './boss-motion.js';
 import {remnantSplitProgress} from './remnant-split-reveal.js';
-import {remnantOwnsAttack} from '../world/remnant-hunt.js';
+import {remnantActorScale,remnantOwnsAttack} from '../world/remnant-hunt.js';
 import {drawSoftField} from './ground-visuals.js';
 const atlas=bossAtlas('sealed-remnant-parts-v1.png',[[110,84],[100,84],[120,76],[110,72],[120,76],[290,185]]);
 const wholeAtlas=bossAtlas('sealed-remnant-whole-v2.png',[[145,146],[145,144],[145,148],[145,145],[145,148],[145,116]]);
@@ -49,6 +49,7 @@ export function drawRemnant(c,e,time=0,{attack=null,reduced=false,staticPose=fal
   c.drawImage(f,-85,-82,170,110);c.restore();return true;
  }
  c.save();c.translate(Math.round(e.x),Math.round(e.y));c.imageSmoothingEnabled=false;
+ c.scale(remnantActorScale(e),remnantActorScale(e));
  const reveal=room?.remnantBattle?.splitReveal;
  if(reveal&&!reduced&&!staticPose)c.globalAlpha*=Math.min(1,.52+remnantSplitProgress(reveal)*.68);
  if(fragment&&['hand','foot','eye'].includes(e.part)&&e.id%2===1)c.scale(-1,1);
@@ -85,5 +86,5 @@ export function drawRemnant(c,e,time=0,{attack=null,reduced=false,staticPose=fal
  }c.restore();return true;
 }
 export function drawRemnantDeath(c,f,options={}){
- if(!f.remnant)return false;c.save();const age=1-f.t/f.duration;c.globalAlpha*=1-age;c.translate(0,options.reduced?0:age*14);const ok=drawRemnant(c,{variant:'demon',id:f.enemyId,remnantVersion:1,remnantHuntVersion:f.remnantHuntVersion,remnantWhole:f.remnantWhole,remnantPartArt:f.remnantPartArt,part:f.bodyPart,x:f.x,y:f.y},0,{...options,staticPose:true});c.restore();return ok;
+ if(!f.remnant)return false;c.save();const age=1-f.t/f.duration;c.globalAlpha*=1-age;c.translate(0,options.reduced?0:age*14);const ok=drawRemnant(c,{variant:'demon',id:f.enemyId,remnantVersion:1,remnantHuntVersion:f.remnantHuntVersion,remnantWhole:f.remnantWhole,remnantPartArt:f.remnantPartArt,remnantSplitPart:f.remnantSplitPart,part:f.bodyPart,x:f.x,y:f.y},0,{...options,staticPose:true});c.restore();return ok;
 }

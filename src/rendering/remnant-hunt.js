@@ -1,4 +1,4 @@
-import {remnantAltar,remnantFragments,remnantPartCount,remnantSeal,remnantSpawnPoints,REMNANT_NAMES,REMNANT_PARTS,REMNANT_SUMMON_TIME} from '../world/remnant-hunt.js';
+import {REMNANT_TITLE,remnantAltar,remnantFragments,remnantPartCount,remnantSeal,remnantSpawnPoints,REMNANT_NAMES,REMNANT_PARTS,REMNANT_SUMMON_TIME} from '../world/remnant-hunt.js';
 import {drawEnemySector} from './enemy-attack-vfx.js';
 import {drawSoftField} from './ground-visuals.js';
 import {drawRemnantPartAttack,drawRemnantPartFields} from './remnant-part-effects.js';
@@ -8,7 +8,7 @@ import {DeferredImage} from './asset-requests.js';
 const altarArt=typeof Image==='undefined'?null:new DeferredImage();
 if(altarArt)altarArt.src=new URL('../../assets/images/remnant-stone-seal-v1.png',import.meta.url).href;
 
-export function remnantBattleTitle(r){return r.remnantBattle?.stage==='whole'?'봉인의 잔해 · 1/2 완전체':r.remnantBattle?.stage==='split'?'봉인의 잔해 · 2/2 분리전':'봉인조각 수호체 · '+(REMNANT_NAMES[r.remnantPart]||'');}
+export function remnantBattleTitle(r){return r.remnantBattle?.stage==='whole'?REMNANT_TITLE+' · 1/2 현현':r.remnantBattle?.stage==='split'?REMNANT_TITLE+' · 2/2 파편':'봉인조각 수호체 · '+(REMNANT_NAMES[r.remnantPart]||'');}
 export function remnantObjective(s,r){
  if(s.floor!==7||s.key||s.practice&&!s.practice.phase)return '';
  const seal=remnantSeal(s);
@@ -18,7 +18,7 @@ export function remnantObjective(s,r){
  if(stage==='summoning')return '봉인 해제 · 수호체 출현';
  if(stage==='whole')return r.remnantBattle.version===2?'양손 협공 뒤 열린 인장을 노리세요':'봉인의 잔해 완전체 처치';
  if(stage==='split')return r.remnantBattle.splitReveal?'분리된 부위가 깨어납니다':'분리된 부위 '+r.enemies.filter(e=>e.remnantHuntVersion===1&&e.hp>0).length+'체 남음';
- if(seal.defeated.length===REMNANT_PARTS.length)return r.remnantSeal?'봉인의 잔해에 도전하세요':'봉인 해제 · 큰 봉인문으로';
+ if(seal.defeated.length===REMNANT_PARTS.length)return r.remnantSeal?'다섯 인장이 모였습니다 · 현현진으로':'봉인 해제 · 큰 봉인문으로';
  if(stage==='hunt')return '수호체 처치 · '+seal.defeated.length+'/5';
  return '봉인조각 수집 · '+seal.defeated.length+'/5';
 }

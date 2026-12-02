@@ -1,6 +1,9 @@
 import {seededRandom} from '../game/random.js';
 import {strengthenEnemy} from '../combat/balance.js';
+import {promoteElite} from '../combat/elites.js';
 
+export const REMNANT_TITLE='봉인 거상 아르카';
+export const remnantActorScale=e=>e.remnantSplitPart?.8:1;
 export const REMNANT_PARTS=Object.freeze(['hand','foot','eye','nose','mouth']);
 export const REMNANT_NAMES={hand:'손',foot:'발',eye:'눈',nose:'코',mouth:'입',core:'완전체'};
 export const remnantSeal=s=>s?.remnantHuntVersion===1?s.floors[7]?.find(r=>r.remnantSeal)?.remnantSeal:null;
@@ -10,7 +13,7 @@ export const REMNANT_SUMMON_TIME=.85;
 export const REMNANT_SPLIT_REVEAL_TIME=1;
 export const remnantAltar={x:480,y:270};
 export const remnantPartCount=part=>['hand','foot','eye'].includes(part)?2:1;
-export const remnantEscortTypes={hand:['royalGuard'],foot:['royalGuard'],eye:['riftHunter'],nose:['royalGuard','chaser'],mouth:['royalGuard','archer']};
+export const remnantEscortTypes={hand:['royalGuard','starKnight'],foot:['royalGuard','royalGuard'],eye:['riftHunter','astralSniper'],nose:['royalGuard','chaser','riftHunter'],mouth:['royalGuard','archer','astralSniper']};
 export const remnantOwnerKey=(battle,e)=>battle.version===2?String(e.id):e.part;
 export const remnantOwnsAttack=(e,a)=>e.part===a.owner&&(a.ownerId===undefined||e.id===a.ownerId);
 // Test the room graph with the boss room removed: no fragment may be behind its door.
@@ -52,14 +55,16 @@ export function activateRemnantAltar(s,r){
 function pairedPart(part,stage,points,firstId){
  const count=remnantPartCount(part);
  return points.slice(0,count).map(([x,y],i)=>{
-  const e=remnantActor(part,firstId+i,stage,x,y);
+  const e=remnantActor(part,firstId+i,'hunt',x,y);
+  e.hp=e.max=Math.ceil(e.max*1.12*(stage==='split'?.7:1));
+  if(stage==='split')e.remnantSplitPart=true;
   e.remnantPartArt=true;
   if(count===2)e.hp=e.max=i===0?Math.ceil(e.max/2):Math.floor(e.max/2);
   return e;
  });
 }
 export function remnantSpawnPoints(part){
- return remnantPartCount(part)===2?[[310,180],[650,180],[480,365]]:[[480,160],[330,345],[630,345]];
+ return remnantPartCount(part)===2?[[310,180],[650,180],[480,365],[760,330]]:[[480,160],[330,345],[630,345],[740,210]];
 }
 export function tickRemnantAltar(r,dt){
  const d=r.remnantBattle;if(d?.stage!=='summoning')return false;
@@ -68,7 +73,9 @@ export function tickRemnantAltar(r,dt){
  for(const e of parts)e.spawnGrace=.7;
  const guards=remnantEscortTypes[r.remnantPart].map((type,i)=>{
   const id=parts.length+i,[x,y]=points[id],max=type==='royalGuard'?150:125;
-  return strengthenEnemy({id,type,x,y,hp:max,max,tier:7,cd:1.6+i*.2,spawnGrace:.7});
+  const escort=strengthenEnemy({id,type,x,y,hp:max,max,tier:7,cd:1.6+i*.2,spawnGrace:.7});
+  if(i===remnantEscortTypes[r.remnantPart].length-1)promoteElite(escort,type==='astralSniper'?'volley':'guardian');
+  return escort;
  });
  r.enemies=[...parts,...guards];r.nextEnemyId=r.enemies.length;
  d.stage='hunt';delete d.summonTime;

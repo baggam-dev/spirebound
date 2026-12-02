@@ -1,3 +1,5 @@
+import {REMNANT_TITLE} from './remnant-hunt.js';
+
 export const enemyGuide={
  skeletonWarrior:{name:'해골 전사',tip:'모르도의 빠른 검병. 팔을 젖히면 일반 베기, 몸을 낮추면 고정 방향 대시 베기입니다. 옆으로 피하고 공격 뒤 빈틈을 노리세요. 소환체는 성장 보상을 주지 않습니다.'},
  skeletonArcher:{name:'해골 궁수',tip:'모르도의 빠른 궁수. 부채꼴5발·벽 반사1회·일자3연사 중 무작위로 쏩니다. 예고선과 활의 방향을 보고 움직이세요. 소환체는 성장 보상을 주지 않습니다.'},
@@ -13,7 +15,7 @@ export const enemyGuide={
  demonSoldier:{name:'악마 병사',tip:'짧은 보폭을 실어 전진하며 대각으로 한 번 벱니다. 몸 앞의 이동 구간까지 보고 옆으로 피하세요.'},
  demonArcher:{name:'악마 사수',tip:'고정 조준 후 두 갈래 화살을 발사합니다.'},
  demonCaptain:{name:'악마 부대장',tip:'먼 거리에서는 돌진 후 별도 예고를 둔 도끼 마무리를 합니다. 가까우면 돌진 없이 도끼만 쓰며 연계 뒤 빈틈이 큽니다.'},
- demon:{name:'봉인의 잔해',tip:'층 안에 흩어진 손·발·눈·코·입을 격파해 봉인조각 5개로 큰 문을 여세요. 문 안의 완전체를 쓰러뜨린 뒤 동시에 나타나는 다섯 부위를 모두 격파하세요. 돌진선과 내려찍기 원 밖으로 피하세요.'},
+ demon:{name:REMNANT_TITLE,tip:'층 안에 흩어진 손·발·눈·코·입을 격파해 봉인조각 5개로 큰 문을 여세요. 문 안의 완전체를 쓰러뜨린 뒤 동시에 나타나는 다섯 부위를 모두 격파하세요. 돌진선과 내려찍기 원 밖으로 피하세요.'},
  commander:{name:'서리군단장 벨카르',tip:'측면을 돌며 빠른 측면 이동과 네 갈래에서 여섯 갈래로 강화되는 빙결 연사·고정 조준 저격·벽 반사탄을 씁니다. 저격선과 화살비 착탄 지점에서 벗어나고 점멸 뒤 위치를 확인하세요.'},
  king:{name:'타락한 왕, 모르도',tip:'해골왕 → 봉인 균열 → 육신을 되찾은 대악마의 세 단계. 보라 전조를 피하고 장병기가 멈추면 공격하세요. 해골 전사·궁수를 1/2페이즈5초, 3페이즈3초마다 부르며 세트마다1체는 정예입니다.'},
  astralSniper:{name:'별자리 저격수',tip:'현재 위치와 이동 방향 앞의 두 지점을 고정해 시간차로 두 발 쏩니다. 두 조준선을 확인하고 방향을 바꾸세요.'},
@@ -40,7 +42,7 @@ export const enemyGuide={
  slime:{name:'독성 군체',tip:'거대 1 → 중형 2 → 소형 4. 모든 분열체를 처치해야 끝납니다.'}
 };
 export function enemyKey(e){if(e.roamingElite)return 'roamingElite';if(e.gateTitle&&e.type==='starKnight')return 'kald';if(e.gateTitle&&e.type==='astralSniper')return 'vera';return e.type==='boss'?(e.variant||'warden'):e.type;}
-export function enemyName(e){if(e.remnantVersion===1)return ({hand:'잔해의 손',foot:'잔해의 발',eye:'봉인 눈가면',nose:'봉인 코가면',mouth:'봉인 입가면',core:'봉인의 거상'})[e.part]||'봉인의 잔해';if(e.variant==='demon')return ({hand:'대악마의 손',foot:'대악마의 발',eye:'대악마의 눈',nose:'대악마의 코',mouth:'대악마의 입',core:'대악마 본체'})[e.part]||enemyGuide.demon.name;return Object.hasOwn(enemyGuide,enemyKey(e))?enemyGuide[enemyKey(e)].name:'알 수 없는 적';}
+export function enemyName(e){if(e.remnantVersion===1)return ({hand:'잔해의 손',foot:'잔해의 발',eye:'봉인 눈가면',nose:'봉인 코가면',mouth:'봉인 입가면',core:REMNANT_TITLE})[e.part]||'봉인의 잔해';if(e.variant==='demon')return ({hand:'대악마의 손',foot:'대악마의 발',eye:'대악마의 눈',nose:'대악마의 코',mouth:'대악마의 입',core:'대악마 본체'})[e.part]||enemyGuide.demon.name;return Object.hasOwn(enemyGuide,enemyKey(e))?enemyGuide[enemyKey(e)].name:'알 수 없는 적';}
 export function observeRoom(s,room){
  for(const e of room.enemies){const key=enemyKey(e);if(!Object.hasOwn(enemyGuide,key))continue;const entry=(s.bestiary??={})[key]??={kills:0,traits:[]};if(e.elite&&!entry.traits.includes(e.elite))entry.traits.push(e.elite);}
 }
@@ -67,7 +69,7 @@ export function recordHit(s,source,amount,blocked,attacker){
 
 export function enemyTip(s,key){
  if(key==='demon'&&s){
-  if(s.floors?.[7]?.some(r=>r.remnantSeal?.version===2))return '석제 인장을 풀고 다섯 조각으로 봉인문을 여세요. 완전체 격파 뒤 여덟 부위가 깨어납니다.';
+  if(s.floors?.[7]?.some(r=>r.remnantSeal?.version===2))return '탑의 큰 봉인문을 지키던 거상 아르카는 다섯 인장에 몸을 나눠 봉인했습니다. 수호체가 지키는 조각 다섯 개를 모으면 봉인문 안에서 몸을 되찾습니다. 몸이 부서지면 깨어난 여덟 파편을 모두 쓰러뜨리세요.';
   if(s.remnantHuntVersion!==1)return '손·발, 눈·코·입, 벽 너머 본체의 세 단계를 차례로 무너뜨리세요. 본체의 좌우 팔 휘두르기 범위 밖으로 피하세요.';
  }
  return enemyGuide[key]?.tip||'';

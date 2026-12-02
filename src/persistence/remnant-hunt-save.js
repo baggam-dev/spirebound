@@ -38,6 +38,7 @@ export function validateRemnantHunt(s,check,number){
   if(d.splitReveal!==undefined){const v=d.splitReveal;check(paired&&d.stage==='split'&&v&&number(v.x,0,960)&&number(v.y,0,540)&&number(v.time,0,REMNANT_SPLIT_REVEAL_TIME)&&v.time>0);}
   for(const e of actors)if(e.remnantWhole!==undefined)check(whole&&e.part==='core'&&e.remnantWhole===true);
   for(const e of actors)if(e.remnantPartArt!==undefined)check(paired&&['hunt','split'].includes(d.stage)&&e.part!=='core'&&e.remnantPartArt===true);
+  for(const e of r.enemies)if(e.remnantSplitPart!==undefined)check(paired&&d.stage==='split'&&e.remnantHuntVersion===1&&e.remnantSplitPart===true);
   if(d.lastCoreChain!==undefined)check(whole&&Object.hasOwn(coreChains,d.lastCoreChain));
   if(d.coreFlash!==undefined){check(whole);checkCoreAttack(d.coreFlash,check,number);check(number(d.coreFlash.time,0,.22));}
   if(d.coreChain!==undefined){
