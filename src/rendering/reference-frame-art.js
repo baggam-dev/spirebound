@@ -1,4 +1,5 @@
 import {DeferredImage} from './asset-requests.js';
+import {fitMordoSkull} from './mordo-skull.js';
 const specs={
  hero:{file:'reference-hero-frames-v1.png',w:128,h:104,cols:3,count:6,pivot:[64,90]},
  heroMove:{file:'reference-hero-move-frames-v1.png',w:128,h:104,cols:4,count:16,pivot:[64,90]},
@@ -12,7 +13,7 @@ const specs={
 };
 // Optional images have no exported *Ready promise and cannot gate floor loading.
 export function createReferenceFrameStore(ImageCtor=typeof Image==='undefined'?null:DeferredImage){
- const images=new Map();
+ const images=new Map(),skullFrames=new Map();
  if(ImageCtor)for(const [key,s] of Object.entries(specs)){
   const im=new ImageCtor();im.onload=()=>{if(im.naturalWidth===s.w*s.cols&&im.naturalHeight===s.h*Math.ceil(s.count/s.cols))images.set(key,im);};
   im.onerror=()=>images.delete(key);im.src=new URL('../../assets/images/'+s.file,import.meta.url).href;
@@ -25,7 +26,18 @@ export function createReferenceFrameStore(ImageCtor=typeof Image==='undefined'?n
    c.save();if(clip){c.beginPath();c.rect(25,45,910,455);c.clip();}
    c.translate(Math.round(x),Math.round(y));if(angle)c.rotate(angle);if(face<0)c.scale(-1,1);
    c.globalAlpha*=Math.max(0,Math.min(1,alpha));c.imageSmoothingEnabled=false;
-   c.drawImage(im,index%s.cols*s.w,Math.floor(index/s.cols)*s.h,s.w,s.h,-Math.round(s.pivot[0]*scale),-Math.round(s.pivot[1]*scale),Math.round(s.w*scale),Math.round(s.h*scale));c.restore();return true;
+   const sx=index%s.cols*s.w,sy=Math.floor(index/s.cols)*s.h;
+   let source=im,sourceX=sx,sourceY=sy;
+   if(key==='mordo'&&typeof document!=='undefined'){
+    let frame=skullFrames.get(index);
+    if(!frame){
+     frame=document.createElement('canvas');frame.width=s.w;frame.height=s.h;
+     frame.getContext('2d').drawImage(im,sx,sy,s.w,s.h,0,0,s.w,s.h);
+     fitMordoSkull(frame,s.file,index,sx,sy,1);skullFrames.set(index,frame);
+    }
+    source=frame;sourceX=0;sourceY=0;
+   }
+   c.drawImage(source,sourceX,sourceY,s.w,s.h,-Math.round(s.pivot[0]*scale),-Math.round(s.pivot[1]*scale),Math.round(s.w*scale),Math.round(s.h*scale));c.restore();return true;
   }
  };
 }

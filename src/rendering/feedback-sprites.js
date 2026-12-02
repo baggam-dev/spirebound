@@ -4,6 +4,8 @@ import {locomotion,drawWalkingFrame,drawGlidingFrame} from './locomotion.js';
 import {applyRemainingBossPose} from './remaining-boss-presentation.js';
 import {veraFrame,veraSpriteState} from './vera-sprite.js';
 
+import {fitMordoSkull} from './mordo-skull.js';
+
 // Native imagegen originals; only crop/downsample here. Feet anchors are independent
 // of weapon/horn extents. No actor, combat clock, save or RNG writes.
 const sheets={
@@ -46,6 +48,7 @@ const sheetReady=Object.fromEntries(Object.entries(sheets).map(([name,s])=>[name
     const top=col?(s.rightTops?.[row]??s.tops[row]):s.tops[row],scale=feedbackBodyHeight(key)/(s.feet[row]-top);
     const canvas=document.createElement('canvas');canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);
     const c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(image,x,y,w,h,0,0,w*scale,h*scale);
+    if(key==='king1')fitMordoSkull(canvas,'feedback-bosses-v1.png',col,x,y,scale);
     cleanCrop(canvas);
     const foot=key.startsWith('commander')?29:key==='brute'?24:21;
     pair.push({canvas,x:(x-(col?s.bx[row]:s.ax[row]))*scale,y:foot-(s.feet[row]-y)*scale});
