@@ -1,5 +1,5 @@
 import {FINAL_ESCAPE_DURATION,finalEscapeDuration} from '../world/final-escape.js';
-import {SHADOW_WAVE_TIMES} from '../world/shadow-escape.js';
+import {shadowWaveTimes} from '../world/shadow-escape.js';
 import {objectPoint} from '../world/object-positions.js';
 import {drawShadowSigil} from './shadow-sigil.js';
 import {drawSoftField} from './ground-visuals.js';
@@ -62,8 +62,8 @@ export function drawFinalEscape(c,room,time=0,reduced=false){
    if(e.hp<=0||!(e.spawnGrace>0)||!(e.shadowBoss||e.shadowEscort))continue;
    drawShadowArrival(c,e,reduced);
   }
-  const waveCount=SHADOW_WAVE_TIMES.length;
-  const next=SHADOW_WAVE_TIMES[state.wave];
+  const times=shadowWaveTimes(state),waveCount=times.length;
+  const next=times[state.wave];
   const door=Math.max(0,Math.ceil(finalEscapeDuration(state)-state.elapsed));
   const waveLabel=next===undefined?'마지막 차수 · 5/5':shadowNames[state.wave]+' '+(state.wave+1)+'/5 · '+Math.max(0,Math.ceil(next-state.elapsed))+'초 후 출현';
   c.font='bold 12px Galmuri, monospace';c.textAlign='center';c.fillStyle='#e2c9ec';

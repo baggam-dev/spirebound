@@ -1,4 +1,4 @@
-import {SHADOW_ESCAPE_DURATION,SHADOW_WAVE_TIMES,SHADOW_BOSSES,shadowHealthMax} from '../world/shadow-escape.js';
+import {SHADOW_ESCAPE_DURATION,shadowWaveTimes,SHADOW_BOSSES,shadowHealthMax} from '../world/shadow-escape.js';
 // Called only after legacy save validation; preserve damage and never revive a corpse.
 export function migrateShadowEscapeHealth(s){
  for(const rooms of s.floors)for(const r of rooms)for(const e of r.enemies){
@@ -13,7 +13,8 @@ export function validateShadowEscape(s,check,number){
   const state=r.finalEscape,actors=r.enemies.filter(e=>e.shadowBoss!==undefined||e.shadowEscort!==undefined);
   if(state?.shadowVersion===undefined){check(actors.length===0);continue;}
   check(s.finalEscapeVersion===2&&state.shadowVersion===1&&floor===0&&r.type==='exit'&&s.key&&state.pressureVersion===undefined&&state.pending===undefined);
-  check(number(state.elapsed,0,SHADOW_ESCAPE_DURATION)&&Number.isInteger(state.wave)&&state.wave===SHADOW_WAVE_TIMES.filter(t=>state.elapsed>=t).length&&typeof state.ready==='boolean'&&state.ready===(state.elapsed===SHADOW_ESCAPE_DURATION));
+  check(state.waveTiming===undefined||state.waveTiming===2);
+  check(number(state.elapsed,0,SHADOW_ESCAPE_DURATION)&&Number.isInteger(state.wave)&&state.wave===shadowWaveTimes(state).filter(t=>state.elapsed>=t).length&&typeof state.ready==='boolean'&&state.ready===(state.elapsed===SHADOW_ESCAPE_DURATION));
   check(actors.length<=16&&actors.filter(e=>e.shadowEscort).length<=state.wave*2);const counts={};
   for(const e of actors){
    check(e.summoned===true);

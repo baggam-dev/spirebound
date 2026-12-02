@@ -3,7 +3,9 @@ import {encounter} from './encounters.js';
 import {blocked,safeSpawn} from './terrain.js';
 import {frontliner} from './formations.js';
 export const SHADOW_ESCAPE_DURATION=52;
-export const SHADOW_WAVE_TIMES=[2,12,22,32,42];
+const legacyWaveTimes=Object.freeze([2,12,22,32,42]);
+export const SHADOW_WAVE_TIMES=Object.freeze([2,12,22,29,36]);
+export const shadowWaveTimes=state=>state.waveTiming===2?SHADOW_WAVE_TIMES:legacyWaveTimes;
 export const SHADOW_BOSSES=['warden','prism','slime','commander','king'];
 export const shadowBaseMax=(s,kind)=>({warden:1155,prism:2100,slime:1350,commander:8500,king:s.bossLayoutVersion===1?25600:18720})[kind];
 export const shadowHealthMax=(s,kind,version=2)=>Math.ceil(shadowBaseMax(s,kind)*(version===2&&['warden','prism'].includes(kind)?.84:.7));
@@ -35,11 +37,11 @@ export function shadowBoss(s,kind,id,point){
  if(kind==='king'){e.bossPressureVersion=1;e.kingOverhaulVersion=1;e.resurrectionVersion=1;e.kingStage=3;}
  return e;
 }
-export function startShadowEscape(s,r){r.finalEscape={shadowVersion:1,elapsed:0,wave:0,ready:false};r.enemies=[];r.returnSealReleased=true;}
+export function startShadowEscape(s,r){r.finalEscape={shadowVersion:1,waveTiming:2,elapsed:0,wave:0,ready:false};r.enemies=[];r.returnSealReleased=true;}
 export function tickShadowEscape(s,r,dt){
  const state=r.finalEscape;if(!state||state.ready||!(dt>0)||!Number.isFinite(dt))return [];
- state.elapsed=Math.min(SHADOW_ESCAPE_DURATION,state.elapsed+dt);const events=[];
- while(state.wave<5&&state.elapsed>=SHADOW_WAVE_TIMES[state.wave]){
+ state.elapsed=Math.min(SHADOW_ESCAPE_DURATION,state.elapsed+dt);const events=[],times=shadowWaveTimes(state);
+ while(state.wave<times.length&&state.elapsed>=times[state.wave]){
   const wave=state.wave,kind=SHADOW_BOSSES[wave],id=()=>{const n=Math.max(r.nextEnemyId||0,0,...r.enemies.map(e=>e.id+1));r.nextEnemyId=n+1;return n;};
   r.enemies.push(shadowBoss(s,kind,id(),spawnPoint(s,r,wave,kind==='slime'?38:32)));
   const random=seededRandom((s.seed??1)^Math.imul(wave+1,0x572381)),normal=encounter(7,random,r.obstacles,3).filter(e=>e.type!=='demonBat');

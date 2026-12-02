@@ -13,6 +13,20 @@ import {commanderProfile,fastKing} from '../../src/combat/boss-pressure.js';
 import {floorAssetOptions,floorAssetPlan} from '../../src/rendering/asset-packs.js';
 import {frontliner} from '../../src/world/formations.js';
 function escape(){const s=newRun(47);s.key=true;s.tutorialComplete=true;s.attack=999;s.invulnerable=999;const r=currentRoom(s);r.enemies=[];assert.ok(startFinalEscape(s,r));return {s,r};}
+test('late waves overlap earlier and saved legacy encounters retain their timetable',()=>{
+ for(const legacy of [false,true]){
+  const {s,r}=escape();
+  if(legacy)delete r.finalEscape.waveTiming;
+  tickFinalEscape(s,r,29);
+  assert.equal(r.finalEscape.wave,legacy?3:4);
+  const restored=parseSave(encodeSave(s)),exit=currentRoom(restored);
+  tickFinalEscape(restored,exit,7);
+  assert.equal(exit.finalEscape.wave,legacy?4:5);
+  assert.equal(exit.finalEscape.ready,false);
+  tickFinalEscape(restored,exit,16);
+  assert.ok(exit.finalEscape.ready);
+ }
+});
 test('each shadow wave brings one frontline and one ranged or support escort',()=>{
  for(const seed of [42,91,137]){
   const {s,r}=escape();s.seed=seed;

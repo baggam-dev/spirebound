@@ -1,6 +1,7 @@
 export const supportTypes=['ossuarySummoner','choirCantor'];
 export const supportActorTypes=[...supportTypes,'ossuaryMinion'];
 export const SUPPORT=Object.freeze({radius:19,minionRadius:15,cast:1.1,healCast:.8,healCooldown:4,cantorSpeed:50,cantorHealth:1.4,boltWarning:.55,healRange:220,healRate:.2,ownerCap:2,roomCap:4,totalSummons:4,enemyCap:64,minionLife:18});
+export const lateCantor=Object.freeze({healCast:.65,healCooldown:3,speed:70});
 // Preserve health percentage and cast interruption progress; never scale twice on reload.
 export function strengthenCantor(e){
  if(e.type!=='choirCantor'||e.cantorBalanceVersion===1)return e;

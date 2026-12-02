@@ -1,7 +1,7 @@
 import {movementSlowFactor} from './frost.js';
 import {blocked,segmentBlocked,moveBody,steering} from '../world/terrain.js';
 import {meleeIntersects} from './enemy-melee.js';
-import {SUPPORT,supportTypes,interruptSupportCast} from './support-profile.js';
+import {SUPPORT,lateCantor,supportTypes,interruptSupportCast} from './support-profile.js';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),bounds={minX:55,maxX:905,minY:75,maxY:465};
 const livingMinions=room=>room.enemies.filter(e=>e.hp>0&&e.type==='ossuaryMinion');
 const healCandidate=(caster,e)=>!!e&&e!==caster&&e.hp>0&&e.hp<e.max&&!e.summoned&&e.type!=='boss'&&e.type!=='pursuer'&&!e.gateTitle&&!supportTypes.includes(e.type);
@@ -24,7 +24,7 @@ function phase(e,name,time){e.attackPhase=name;e.attackTime=time;}
 function move(e,p,room,dt,healApproach=null){
  const d=distance(e,p);if(d>=180&&d<=300&&!healApproach)return;
  const target=d<180?{x:Math.max(65,Math.min(895,e.x+(e.x-p.x))),y:Math.max(85,Math.min(455,e.y+(e.y-p.y)))}:healApproach??p;
- const aim=steering(e,target,room.obstacles,19),speed=(e.type==='choirCantor'?SUPPORT.cantorSpeed:35)*(movementSlowFactor(e));moveBody(e,Math.cos(aim)*speed*dt,Math.sin(aim)*speed*dt,room.obstacles,19,bounds);e.facing=aim;
+ const aim=steering(e,target,room.obstacles,19),speed=(e.type==='choirCantor'?(e.tier>=5?lateCantor.speed:SUPPORT.cantorSpeed):35)*(movementSlowFactor(e));moveBody(e,Math.cos(aim)*speed*dt,Math.sin(aim)*speed*dt,room.obstacles,19,bounds);e.facing=aim;
 }
 export function updateSupportCaster(e,p,room,dt,bullets){
  if(!supportTypes.includes(e.type)||e.hp<=0||!(dt>0))return;
@@ -32,7 +32,7 @@ export function updateSupportCaster(e,p,room,dt,bullets){
  if(e.type==='choirCantor'&&e.attackPhase==='supportCast'&&!validSupportHeal(e,room.enemies.find(n=>n.id===e.supportTarget),room)){interruptSupportCast(e,1.5);return;}
  if(e.attackPhase){e.attackTime=Math.max(0,e.attackTime-dt);if(e.attackTime>1e-9)return;
   const previous=e.attackPhase;
-  if(previous==='supportCast'){if(e.type==='ossuarySummoner')summon(e,p,room);else heal(e,room);e.supportClock=e.type==='ossuarySummoner'?6:SUPPORT.healCooldown;phase(e,'supportRelease',.2);}
+  if(previous==='supportCast'){if(e.type==='ossuarySummoner')summon(e,p,room);else heal(e,room);e.supportClock=e.type==='ossuarySummoner'?6:e.tier>=5?lateCantor.healCooldown:SUPPORT.healCooldown;phase(e,'supportRelease',.2);}
   else if(previous==='supportBolt'){bullets.push({x:e.x,y:e.y,vx:Math.cos(e.aim)*165,vy:Math.sin(e.aim)*165,enemy:true,damage:9,life:2.6,hit:[],source:e.type==='ossuarySummoner'?'납골술사 봉인탄':'성가 수도사 종탄'});e.cd=2.8;phase(e,'supportRelease',.2);}
   else if(previous==='supportRelease')phase(e,'supportRecover',.45);
   else {delete e.attackPhase;delete e.attackTime;}
@@ -43,7 +43,7 @@ export function updateSupportCaster(e,p,room,dt,bullets){
   if(e.type==='ossuarySummoner'){const at=supportSpawnPoint(e,p,room);if(at){e.aim=Math.atan2(at.y-e.y,at.x-e.x);e.supportSpawn=at;e.supportCastHp=e.hp;phase(e,'supportCast',SUPPORT.cast);return;}}
   else{
    const target=supportHealTarget(e,room);
-   if(target){e.aim=Math.atan2(target.y-e.y,target.x-e.x);e.supportTarget=target.id;e.supportCastHp=e.hp;phase(e,'supportCast',SUPPORT.healCast);return;}
+   if(target){e.aim=Math.atan2(target.y-e.y,target.x-e.x);e.supportTarget=target.id;e.supportCastHp=e.hp;phase(e,'supportCast',e.tier>=5?lateCantor.healCast:SUPPORT.healCast);return;}
    if(distance(e,p)>=180){
     const injured=room.enemies.filter(n=>healCandidate(e,n)&&distance(e,n)<=420)
      .sort((a,b)=>distance(e,a)-distance(e,b)||a.id-b.id)[0];

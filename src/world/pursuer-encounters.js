@@ -18,7 +18,7 @@ export function activatePursuerEncounter(s,r){
  const points=[];for(let y=105;y<=435;y+=35)for(let x=110;x<=850;x+=35)if(!blocked(x,y,PURSUER.radius,r.obstacles)&&Math.hypot(x-s.player.x,y-s.player.y)>=190&&r.enemies.every(e=>e===enemy||Math.hypot(x-e.x,y-e.y)>=52))points.push({x,y});
  if(!enemy||!points.length){plan.state='cancelled';return false;}
  points.sort((a,b)=>Math.hypot(a.x-480,a.y-270)-Math.hypot(b.x-480,b.y-270));
- const max=Math.min(2500,Math.ceil(enemy.max*2.4)),identity={id:enemy.id,...(enemy.rankingId!==undefined?{rankingId:enemy.rankingId}:{})};
+ const max=Math.min(3000,Math.ceil(enemy.max*2.88)),identity={id:enemy.id,...(enemy.rankingId!==undefined?{rankingId:enemy.rankingId}:{})};
  for(const key of Object.keys(enemy))delete enemy[key];
  Object.assign(enemy,identity,{type:'pursuer',role:'하강 추격',...points[0],hp:max,max,tier:s.floor,escapeDepth:s.floors.length-s.floor,balanceVersion:1,cd:1.2,spawnGrace:.9,xpReward:PURSUER.xp});
  strengthenPursuer(enemy);
