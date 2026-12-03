@@ -7,7 +7,7 @@ import {strengthenKing} from '../../src/combat/balance.js';
 import {shadowBoss} from '../../src/world/shadow-escape.js';
 import {tickKingSkeletonSummons,cleanupKingSkeletons} from '../../src/combat/mordo-summons.js';
 import {updateSkeleton} from '../../src/combat/skeleton-enemies.js';
-import {isSkeleton,skeletonWave} from '../../src/combat/skeleton-profile.js';
+import {isSkeleton,SKELETON,skeletonWave} from '../../src/combat/skeleton-profile.js';
 import {encodeSave,parseSave} from '../../src/persistence/storage.js';
 function arena(phase=1){const s=newRun(85,{campaign:'expanded',bossLayoutVersion:1});s.floor=9;s.room=s.floors[9].findIndex(r=>r.type==='boss');challengeKing(s);const r=currentRoom(s),e=r.enemies[0];r.obstacles=[];s.player.x=480;s.player.y=430;e.hp=e.max*(phase===1?1:phase===2?.5:.2);e.kingStage=phase;s.entryGrace=0;return {s,r,e};}
 function wave(a,phase,random=()=>.1){tickKingSkeletonSummons(a.e,a.s.player,a.r,skeletonWave(phase).interval-.8,phase,random);assert.ok(a.e.skeletonPortals);tickKingSkeletonSummons(a.e,a.s.player,a.r,.8,phase,random);}
@@ -23,10 +23,10 @@ test('phase-three living and elite caps skip waves rather than retaining a burst
 });
 test('a blocked portal suppresses only its own summon without moving the other arrivals',()=>{
  const a=arena(3);
- tickKingSkeletonSummons(a.e,a.s.player,a.r,2.2,3,()=>.1);
+ tickKingSkeletonSummons(a.e,a.s.player,a.r,skeletonWave(3).interval-SKELETON.portalWarning,3,()=>.1);
  const [blocked,...others]=a.e.skeletonPortals;
  Object.assign(a.s.player,blocked);
- tickKingSkeletonSummons(a.e,a.s.player,a.r,.8,3,()=>.1);
+ tickKingSkeletonSummons(a.e,a.s.player,a.r,SKELETON.portalWarning,3,()=>.1);
  const arrivals=a.r.enemies.filter(isSkeleton);
  assert.deepEqual(arrivals.map(({x,y})=>({x,y})),others);
  assert.deepEqual(arrivals.map(e=>e.type),['skeletonWarrior','skeletonArcher','skeletonArcher']);
