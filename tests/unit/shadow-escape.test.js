@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newRun,currentRoom,canEscape} from '../../src/game/engine.js';
 import {startFinalEscape,tickFinalEscape} from '../../src/world/final-escape.js';
-import {SHADOW_BOSSES,shadowBaseMax,shadowHealthMax} from '../../src/world/shadow-escape.js';
+import {SHADOW_BOSSES,shadowBaseMax,shadowHealthMax,shadowPowerScale} from '../../src/world/shadow-escape.js';
 import {encodeSave,parseSave} from '../../src/persistence/storage.js';
 import {stepRun,enemyRadius} from '../../src/game/simulation.js';
 import {splitSlime} from '../../src/combat/poison.js';
@@ -13,10 +13,25 @@ import {commanderProfile,fastKing} from '../../src/combat/boss-pressure.js';
 import {floorAssetOptions,floorAssetPlan} from '../../src/rendering/asset-packs.js';
 import {frontliner} from '../../src/world/formations.js';
 function escape(){const s=newRun(47);s.key=true;s.tutorialComplete=true;s.attack=999;s.invulnerable=999;const r=currentRoom(s);r.enemies=[];assert.ok(startFinalEscape(s,r));return {s,r};}
+test('shadow health uses one bounded escape-entry estimate after reload',()=>{
+ const {s,r}=escape();
+ const strong={...s.player,damage:200,precision:3,evolutions:{precision:'sniper'}};
+ const powerScale=shadowPowerScale(strong);
+ assert.ok(powerScale>100&&powerScale<=260);
+ r.finalEscape.powerScale=powerScale;
+ tickFinalEscape(s,r,2);
+ const loaded=parseSave(encodeSave(s)),exit=currentRoom(loaded);
+ loaded.player.damage=999;
+ tickFinalEscape(loaded,exit,34);
+ for(const kind of SHADOW_BOSSES){
+  const actor=exit.enemies.find(e=>e.shadowBoss&&(e.variant||'warden')===kind);
+  assert.equal(actor.max,shadowHealthMax(loaded,kind,2,powerScale));
+ }
+});
 test('late waves overlap earlier and saved legacy encounters retain their timetable',()=>{
  for(const legacy of [false,true]){
   const {s,r}=escape();
-  if(legacy)delete r.finalEscape.waveTiming;
+  if(legacy){delete r.finalEscape.waveTiming;delete r.finalEscape.powerScale;}
   tickFinalEscape(s,r,29);
   assert.equal(r.finalEscape.wave,legacy?3:4);
   const restored=parseSave(encodeSave(s)),exit=currentRoom(restored);

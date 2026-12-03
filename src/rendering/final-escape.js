@@ -5,33 +5,38 @@ import {drawShadowSigil} from './shadow-sigil.js';
 import {drawSoftField} from './ground-visuals.js';
 
 const shadowNames=['수호자','프리즘','슬라임','벨카르','모르도'];
+const openedAt=new WeakMap();
 
 function drawOpenExit(c,room,time,reduced){
  const {x,y}=objectPoint(room);
- const pulse=reduced?0:Math.round((1+Math.sin(time*4))*2);
- const light=c.createLinearGradient(x,y-6,x,y+87);
- light.addColorStop(0,'#ecffdbaa');
- light.addColorStop(.38,'#abc88b60');
- light.addColorStop(1,'#abc88b00');
- c.fillStyle=light;c.beginPath();
- c.moveTo(x-20,y-6);c.lineTo(x+20,y-6);
- c.lineTo(x+51,y+87);c.lineTo(x-51,y+87);c.closePath();c.fill();
- c.fillStyle='#eaffcc';c.fillRect(x-20,y-7,40,2);
- c.fillStyle='#171e1c';
- c.fillRect(x-45,y-47,90,23);
- c.strokeStyle='#b7d69c';
- c.lineWidth=1;
- c.strokeRect(x-45+.5,y-47+.5,89,22);
- c.fillStyle='#e5f4c4';
- c.font='bold 13px Galmuri, monospace';
- c.textAlign='center';
- c.fillText('탈출구',x,y-31);
- c.beginPath();
- c.moveTo(x-6,y-20+pulse);
- c.lineTo(x+6,y-20+pulse);
- c.lineTo(x,y-13+pulse);
- c.closePath();
- c.fill();
+ const t=reduced?0:time,pulse=1+.045*Math.sin(t*4);
+ if(!openedAt.has(room))openedAt.set(room,time);
+ const opening=reduced?1:Math.max(0,Math.min(1,(time-openedAt.get(room))/.48));
+ c.save();c.translate(x,y);
+ drawSoftField(c,0,28,100,'#8ce8df',.35);
+ c.save();c.translate(0,-3);c.scale(pulse*(.48+.52*opening),pulse*(.8+.2*opening));
+ const light=c.createRadialGradient(0,-5,3,0,-5,65);
+ light.addColorStop(0,'#dcfff3');light.addColorStop(.25,'#88ded0');
+ light.addColorStop(.57,'#365784');light.addColorStop(1,'#21162f');
+ c.fillStyle=light;c.beginPath();c.ellipse(0,0,50,55,0,0,Math.PI*2);c.fill();
+ for(let i=0;i<3;i++){
+  c.strokeStyle=['#8069b3','#75c9c9','#ddf4db'][i];c.lineWidth=5-i;
+  c.beginPath();c.ellipse(0,0,58-i*5,60-i*4,0,t*(i%2?-.9:1.1)+i, t*(i%2?-.9:1.1)+i+Math.PI*1.62);c.stroke();
+ }
+ for(let i=0;i<20;i++){
+  const a=i*Math.PI/10+t*.8,r=1+.06*Math.sin(i*7+t*2);
+  c.fillStyle=i%4?'#9ce5df':'#fff0ca';
+  c.fillRect(Math.round(Math.cos(a)*65*r),Math.round(Math.sin(a)*62*r),i%4?2:4,2);
+ }
+ c.restore();
+ if(opening<1){
+  c.save();c.globalAlpha=(1-opening)*.68;c.strokeStyle='#e0fff0';c.lineWidth=2;
+  c.beginPath();c.ellipse(0,25,24+opening*78,10+opening*25,0,0,Math.PI*2);c.stroke();c.restore();
+ }
+ c.font='bold 14px Galmuri, monospace';c.textAlign='center';
+ c.fillStyle='#101a22e0';c.fillRect(-54,64,108,23);
+ c.fillStyle='#ecfff1';c.fillText('탈출 포털',0,80);
+ c.restore();
 }
 
 function drawShadowArrival(c,e,reduced){
