@@ -27,6 +27,11 @@ test('shadow health uses one bounded escape-entry estimate after reload',()=>{
   const actor=exit.enemies.find(e=>e.shadowBoss&&(e.variant||'warden')===kind);
   assert.equal(actor.max,shadowHealthMax(loaded,kind,2,powerScale));
  }
+ const slime=exit.enemies.find(e=>e.variant==='slime');
+ exit.enemies=exit.enemies.filter(e=>e!==slime);
+ assert.equal(splitSlime(slime,exit,loaded.player),true);
+ const resumed=currentRoom(parseSave(encodeSave(loaded)));
+ assert.equal(resumed.enemies.filter(e=>e.variant==='slime'&&e.max===Math.ceil(slime.max/2)).length,2);
 });
 test('late waves overlap earlier and saved legacy encounters retain their timetable',()=>{
  for(const legacy of [false,true]){

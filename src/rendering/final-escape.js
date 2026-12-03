@@ -23,6 +23,17 @@ function drawOpenExit(c,room,time,reduced){
   c.strokeStyle=['#8069b3','#75c9c9','#ddf4db'][i];c.lineWidth=5-i;
   c.beginPath();c.ellipse(0,0,58-i*5,60-i*4,0,t*(i%2?-.9:1.1)+i, t*(i%2?-.9:1.1)+i+Math.PI*1.62);c.stroke();
  }
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI/6-t*.43;
+  c.save();c.translate(Math.cos(a)*58,Math.sin(a)*60);c.rotate(a+Math.PI/2);
+  c.fillStyle=i%3?'#b6e9e1':'#f8e5b9';
+  c.fillRect(-3,-1,6,2);c.fillRect(-1,-4,2,i%3?5:8);c.restore();
+ }
+ if(!reduced){
+  c.save();c.strokeStyle='#dcfff46b';c.lineWidth=1;c.setLineDash([2,4]);
+  for(let i=0;i<3;i++){c.beginPath();c.ellipse(0,-2,26+i*6,16+i*8,t*.8+i,0,Math.PI*1.54);c.stroke();}
+  c.restore();
+ }
  for(let i=0;i<20;i++){
   const a=i*Math.PI/10+t*.8,r=1+.06*Math.sin(i*7+t*2);
   c.fillStyle=i%4?'#9ce5df':'#fff0ca';
