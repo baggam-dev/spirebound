@@ -46,10 +46,19 @@ body:has(.relic-panel)>header{display:none!important}
 .trial-rewards header{display:block;height:auto;padding:0;text-align:center}
 .trial-rewards header h2,.trial-rewards header p{margin:2px 0}
 .trial-rewards header p{color:#cbbdd3}
+.trial-rewards header h2{color:#ffdfaa;text-shadow:0 0 19px #f1a54f65}
 .trial-offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.4vw,12px)}
-.trial-offer{min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);border:1px solid #64536a;background:linear-gradient(#2f2538,#201b28)}
-.trial-offer:has(button[aria-pressed="true"]){border-color:#eac995;box-shadow:inset 0 0 0 1px #9e784b,0 0 12px #f3bd5b22}
+.trial-offer{min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);border:1px solid #8c6c85;background:radial-gradient(ellipse at top,#533557,#241c30 66%);box-shadow:inset 0 0 0 3px #1e14275e;animation:trial-offer-enter .31s ease-out both}
+.trial-offer:nth-child(2){animation-delay:.055s}
+.trial-offer:nth-child(3){animation-delay:.11s}
+.trial-offer:has(button[aria-pressed="true"]){border-color:#ffe4ad;background:radial-gradient(ellipse at top,#68464e,#332137 70%);box-shadow:inset 0 0 0 2px #bd945f,0 0 17px #ffc77451}
 .trial-rewards .trial-offer>button{display:grid;justify-items:center;align-content:start;gap:3px;width:100%;min-height:44px;margin:0;padding:7px 3px;background:none;color:#f6e8d1;border:0;border-radius:0;box-shadow:none;text-align:center}
+.trial-offer-icon{display:grid;place-items:center;width:clamp(36px,17vh,68px);aspect-ratio:1;background:radial-gradient(ellipse,#e6b66950,transparent 72%);filter:drop-shadow(0 2px 3px #140e1b)}
+.trial-offer>button[aria-pressed="true"] .trial-offer-icon{filter:drop-shadow(0 0 7px #ffcf84);animation:trial-offer-select .28s ease-out}
+@keyframes trial-offer-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes trial-offer-select{45%{transform:scale(1.12)}}
+:root.calm-effects .trial-offer,:root.calm-effects .trial-offer>button[aria-pressed="true"] .trial-offer-icon{animation:none}
+@media(prefers-reduced-motion:reduce){.trial-offer,.trial-offer>button[aria-pressed="true"] .trial-offer-icon{animation:none}}
 .trial-rewards .trial-offer>button:hover,.trial-rewards .trial-offer>button[aria-pressed="true"]{background:#8e6b4c35}
 .trial-offer>button:focus-visible,.trial-offer-detail:focus-visible,.trial-rewards footer button:focus-visible{outline:2px solid #f9e0ac;outline-offset:-2px}
 .trial-offer>button .pixel-icon{width:clamp(28px,14vh,54px);height:clamp(28px,14vh,54px);color:#e3c89c}

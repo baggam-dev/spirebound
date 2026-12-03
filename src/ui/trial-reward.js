@@ -23,7 +23,7 @@ export function trialRewardMarkup(player,offers,selected=-1,{poisonNest=false,cr
   const icon=relic?relicIconMarkup(relic.id):skillIconMarkup(skill?.id||supply?.[0]||'power');
   const description=relic?.description||skill?.description;
   const delta=relic?relicPreviewMarkup(player,relic.id):skill?'Lv. '+change([player[skill.id]||0,(player[skill.id]||0)+1,'']):supply?change(supply[2](player)):'';
-  return `<article class="trial-offer"><button id="reward${index}" type="button" aria-pressed="${selected===index}" aria-describedby="trialDetail${index}">${icon}<small>${tag}</small><b>${name}</b></button><div class="trial-offer-detail" id="trialDetail${index}" tabindex="0" role="region" aria-label="${name} 효과">${description?'<div>'+description+'</div>':''}<div class="trial-delta">${delta}</div></div></article>`;
+  return `<article class="trial-offer"><button id="reward${index}" type="button" aria-pressed="${selected===index}" aria-describedby="trialDetail${index}"><span class="trial-offer-icon">${icon}</span><small>${tag}</small><b>${name}</b></button><div class="trial-offer-detail" id="trialDetail${index}" tabindex="0" role="region" aria-label="${name} 효과">${description?'<div>'+description+'</div>':''}<div class="trial-delta">${delta}</div></div></article>`;
  }).join('');
  return `<section class="trial-rewards"><header><h2>${crossbowGallery?'석궁 회랑 보상':poisonNest?'독 둥지 보상':'시련의 보상'}</h2><p>${(poisonNest||crossbowGallery)?'보상함에서 하나를 고르세요.':'기록관이 건넨 보상 중 하나를 고르세요.'}</p></header><div class="trial-offers">${cards}</div><footer><button id="laterReward" type="button">나중에 받기</button><button id="claimTrialReward" type="button" ${selected<0?'disabled':''}>이 보상 받기</button></footer></section>`;
 }
