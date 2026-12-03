@@ -17,7 +17,10 @@ test('5–6F forks keep the map and both approaches, and a cleared elite chest p
   assert.equal(guard.relicFork,true);
   assert.equal(trial.trainingFork,true);
   assert.ok(floor===4?trial.poisonNest:trial.crossbowGallery);
-  assert.ok(guard.enemies.some(enemy=>enemy.elite));
+  assert.equal(guard.enemies.length,floor===4?6:7);
+  assert.equal(guard.enemies[0].type,floor===4?'brute':'starKnight');
+  assert.equal(guard.enemies[0].elite,'guardian');
+  if(floor===5){assert.ok(guard.enemies.every(enemy=>enemy.formation==='siege'));assert.equal(guard.enemies[1].elite,'volley');}
   for(const branch of [guard,trial])assert.equal(Math.abs(branch.x-entry.x)+Math.abs(branch.y-entry.y),1);
   const goal=rooms.findIndex(room=>room.type==='up'||room.type==='boss');
   for(const skip of [guard,trial])assert.ok(route(rooms,0,goal,room=>room===skip?Infinity:1).length);
