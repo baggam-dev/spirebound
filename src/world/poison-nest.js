@@ -6,7 +6,7 @@ export const poisonCofferPoint=Object.freeze({x:480,y:112});
 const nestPoints=[{x:224,y:265},{x:736,y:265}];
 const period=5.5,activeTime=2.55,fadeTime=.45;
 
-export function planPoisonNest(run){
+export function planPoisonNest(run,preferredRoom){
  const rooms=run.floors[4];
  if(!rooms)return;
  const stairs=rooms.findIndex(r=>r.type==='up');
@@ -14,7 +14,8 @@ export function planPoisonNest(run){
  const optional=candidates.filter(r=>route(rooms,0,stairs,n=>n===r?1000:1).every(i=>rooms[i]!==r));
  const pool=optional.length?optional:candidates;
  const random=seededRandom((run.seed^0x4b4feee9)>>>0);
- const room=pool[Math.floor(random()*pool.length)];
+ const rolled=pool[Math.floor(random()*pool.length)];
+ const room=optional.includes(preferredRoom)?preferredRoom:rolled;
  if(!room)return;
  room.poisonNest={version:1,elapsed:0,first:Math.floor(random()*2),dead:[null,null]};
  room.obstacles=[];room.enemies=[];room.shape='standard';

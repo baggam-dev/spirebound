@@ -90,6 +90,8 @@ export function validateRun(s){
    if(r.relicOffers!==undefined)check(Array.isArray(r.relicOffers)&&r.relicOffers.length<=3&&new Set(r.relicOffers).size===r.relicOffers.length&&r.relicOffers.every(id=>relicInfo(id))&&typeof r.relicClaimed==='boolean');
    if(r.returnRisk!==undefined)check(['high','low','normal'].includes(r.returnRisk));
    if(r.trialState!==undefined)check(['active','reward','done'].includes(r.trialState));
+   if(r.relicFork!==undefined)check(expanded&&[4,5].includes(floorIndex)&&r===rooms[1]&&r.relicFork===true&&r.type==='normal'&&r.hasChest===true&&typeof r.chestUsed==='boolean'&&rooms[5].trainingFork===true&&(!r.chestReward||['relic','potion'].includes(r.chestReward.id)));
+   if(r.trainingFork!==undefined)check(expanded&&[4,5].includes(floorIndex)&&r===rooms[5]&&r.trainingFork===true&&r.type==='normal'&&(floorIndex===4?!!r.poisonNest:!!r.crossbowGallery)&&rooms[1].relicFork===true);
    if(r.crossbowGallery!==undefined){
     const gallery=r.crossbowGallery;
     check(floorIndex===5&&r.type==='normal'&&!r.gate&&!r.hasChest&&gallery?.version===1&&[1,-1].includes(gallery.direction)&&galleryLanes.includes(gallery.laneY));

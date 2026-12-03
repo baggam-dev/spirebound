@@ -8,7 +8,7 @@ export const crossbowCofferPoint=Object.freeze({x:480,y:124});
 // The primary lane follows the bronze floor inlay.
 export const galleryLanes=Object.freeze([236,210,330]);
 
-export function planCrossbowGallery(run){
+export function planCrossbowGallery(run,preferredRoom){
  const rooms=run.floors[5];
  if(!rooms)return;
  const stairs=rooms.findIndex(r=>r.type==='boss'||r.type==='up');
@@ -27,7 +27,8 @@ export function planCrossbowGallery(run){
   if(lane)candidates.push({room:r,lane});
  }
  if(!candidates.length)return;
- const {room,lane}=candidates[Math.floor(random()*candidates.length)];
+ const rolled=candidates[Math.floor(random()*candidates.length)];
+ const {room,lane}=candidates.find(candidate=>candidate.room===preferredRoom)??rolled;
  const {direction,laneY}=lane;
  room.crossbowGallery={version:1,...lane};
  // Keep both pillars clear of the central interaction points and the door arrivals.

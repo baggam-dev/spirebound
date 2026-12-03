@@ -10,6 +10,7 @@ import {drawArchiveObstacle} from '../rendering/archive-art.js';
 import {drawStoneWalls} from '../rendering/stone-walls.js';
 import {drawPlateRock} from '../rendering/plate-masonry.js';
 import {minimapRoomBox,minimapDoorFraction} from '../rendering/room-exterior.js';
+import {expeditionForkMark} from '../rendering/expedition-fork.js';
 const directions=[[0,-1],[1,0],[0,1],[-1,0]];
 export function roomDoors(rooms,room){return directions.map(([x,y])=>rooms.some(n=>n.x===room.x+x&&n.y===room.y+y));}
 // Four separated islands preserve a wide central cross and perimeter paths.
@@ -156,6 +157,7 @@ function drawMinimapCandle(ctx,node,lit){
 }
 export function drawMinimap(ctx,rooms,current,path=[],doorsForRoom=r=>roomDoors(rooms,r),{translucent=false}={}){
  const visible=rooms.filter(r=>r.seen);if(!visible.length)return;
+ const returning=rooms.some(r=>r.returnRisk);
  ctx.fillStyle=translucent?'#08120f1f':'#08120f80';ctx.fillRect(772,12,166,160);ctx.strokeStyle=translucent?'#91a18a38':'#91a18a66';ctx.lineWidth=1;ctx.strokeRect(772.5,12.5,166,160);
  ctx.textAlign='center';if(!translucent){ctx.font='10px Galmuri, monospace';ctx.fillStyle='#c1cdb9';ctx.fillText(rooms.some(r=>r.returnRisk)?'귀환 · 빨강 위험 / 초록 우회':'탐색 지도 · 문 위치',855,28);}
  const minX=Math.min(...visible.map(r=>r.x)),minY=Math.min(...visible.map(r=>r.y)),width=Math.max(...visible.map(r=>r.x))-minX+1,height=Math.max(...visible.map(r=>r.y))-minY+1,step=Math.min(28,142/width,125/height),size=step*.68;
@@ -170,6 +172,22 @@ export function drawMinimap(ctx,rooms,current,path=[],doorsForRoom=r=>roomDoors(
  if(r.remnantPart&&!r.used&&!r.returnRisk){
   ctx.strokeStyle='#c39bdfbb';ctx.lineWidth=1;
   ctx.strokeRect(node.x+.5,node.y+.5,node.w-1,node.h-1);
+ }
+ const mark=!returning&&expeditionForkMark(r);
+ if(mark){
+  ctx.fillStyle='#201925';ctx.fillRect(node.x+node.w/2-5,node.y+node.h/2-5,10,10);
+  ctx.fillStyle=mark.color;ctx.font='10px Galmuri, monospace';
+  ctx.fillText(mark.symbol,node.x+node.w/2,node.y+node.h/2+3);
+ }
+ if(!returning&&r.type==='down'&&r===current){
+  for(const [dx,dy] of directions){
+   const target=rooms.find(room=>room.x===r.x+dx&&room.y===r.y+dy);
+   const hint=target&&!target.seen&&expeditionForkMark(target);
+   if(!hint)continue;
+   const cx=node.x+node.w/2+dx*(node.w/2+7),cy=node.y+node.h/2+dy*(node.h/2+7);
+   ctx.fillStyle='#201925';ctx.fillRect(cx-5,cy-5,10,10);
+   ctx.fillStyle=hint.color;ctx.font='10px Galmuri, monospace';ctx.fillText(hint.symbol,cx,cy+3);
+  }
  }
  if(r===rooms[path[1]]){
   ctx.fillStyle='#211b15';ctx.fillRect(node.x-4,node.y-4,8,8);
