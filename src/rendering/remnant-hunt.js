@@ -1,4 +1,5 @@
-import {REMNANT_TITLE,remnantAltar,remnantFragments,remnantPartCount,remnantSeal,remnantSpawnPoints,REMNANT_NAMES,REMNANT_PARTS,REMNANT_SUMMON_TIME} from '../world/remnant-hunt.js';
+import {REMNANT_TITLE} from '../world/expedition.js';
+import {remnantAltar,remnantFragments,remnantPartCount,remnantSeal,remnantSpawnPoints,REMNANT_NAMES,REMNANT_PARTS,REMNANT_SUMMON_TIME} from '../world/remnant-hunt.js';
 import {drawEnemySector} from './enemy-attack-vfx.js';
 import {drawSoftField} from './ground-visuals.js';
 import {drawRemnantPartAttack,drawRemnantPartFields} from './remnant-part-effects.js';

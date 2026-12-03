@@ -2,7 +2,6 @@ import {seededRandom} from '../game/random.js';
 import {strengthenEnemy} from '../combat/balance.js';
 import {promoteElite} from '../combat/elites.js';
 
-export const REMNANT_TITLE='봉인 거상 아르카';
 export const remnantActorScale=e=>e.remnantSplitPart?.8:1;
 export const REMNANT_PARTS=Object.freeze(['hand','foot','eye','nose','mouth']);
 export const REMNANT_NAMES={hand:'손',foot:'발',eye:'눈',nose:'코',mouth:'입',core:'완전체'};

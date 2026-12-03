@@ -1,4 +1,4 @@
-import {REMNANT_TITLE} from './remnant-hunt.js';
+export const REMNANT_TITLE='봉인 거상 아르카';
 
 export const enemyGuide={
  skeletonWarrior:{name:'해골 전사',tip:'모르도의 빠른 검병. 팔을 젖히면 일반 베기, 몸을 낮추면 고정 방향 대시 베기입니다. 옆으로 피하고 공격 뒤 빈틈을 노리세요. 소환체는 성장 보상을 주지 않습니다.'},

@@ -46,7 +46,7 @@ try{
     assert.ok((await p.locator('#escapeSkip').boundingBox()).height>=44);
     if(kind==='auto'||kind==='reduced'){
      await p.waitForFunction(()=>window.__escapeFrames.length===4);
-     for(const frame of await p.evaluate(()=>window.__escapeFrames)){assert.equal(frame.subtitle,'살아서 내려왔다.');assert.equal(frame.subtitleVisible,frame.phase===3);await writeFile(join(out,`escape-${kind}-${width}-${frame.phase}.png`),Buffer.from(frame.png.split(',')[1],'base64'));}
+     for(const frame of await p.evaluate(()=>window.__escapeFrames)){assert.match(frame.subtitle,/^살아서 내려왔다\.탈출 기록 \d+:\d{2}$/);assert.equal(frame.subtitleVisible,frame.phase===3);await writeFile(join(out,`escape-${kind}-${width}-${frame.phase}.png`),Buffer.from(frame.png.split(',')[1],'base64'));}
     }else if(kind==='render-fail'){await p.evaluate(()=>{const original=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(...args){if(this.canvas.matches('.escape-canvas')&&+this.canvas.closest('.escape-scene').dataset.escapePhase>=1){CanvasRenderingContext2D.prototype.drawImage=original;window.__escapeRenderFailed=true;throw Error('QA later ending frame');}return original.apply(this,args);};});await p.waitForFunction(()=>window.__escapeRenderFailed===true);}
     else if(kind==='space'){await p.waitForTimeout(190);await p.keyboard.press('Space');}
     else if(kind==='draft'){await p.locator('#escapeSkip').click();}

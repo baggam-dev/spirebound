@@ -1,5 +1,5 @@
 import {BOSS_APPROACH,pendingBoss} from '../world/boss-approach.js';
-import {REMNANT_TITLE} from '../world/remnant-hunt.js';
+import {REMNANT_TITLE} from '../world/expedition.js';
 import {drawSoftField} from './ground-visuals.js';
 import {objectPoint} from '../world/object-positions.js';
 
