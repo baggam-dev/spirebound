@@ -18,6 +18,7 @@ export function emitWeaponVolley(projectiles,p,origin,target,side=1,turret=false
   if(turret){b.weapon=p;b.turretShot=true;}projectiles.push(b);
  }
  if(p.repeat)projectiles.push({...projectiles[first],hit:[],damageScale:.6,delay:.16,primary:false});
+ if(!turret&&p.evolutions?.precision==='sniper')projectiles[first].sniperOrigin={x:origin.x,y:origin.y};
  return a;
 }
 export function emitSeeker(projectiles,p,origin,target,turret=false){

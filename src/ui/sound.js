@@ -48,6 +48,8 @@ const CUES={
  hit:{gap:.09,group:'contact',priority:1,notes:[[0,210,.055,'triangle',.018,90],[.006,950,.024,'square',.004,520]]},
  criticalHit:{gap:.18,group:'contact',priority:4,notes:[[0,125,.085,'triangle',.024,55],[.004,1450,.035,'square',.005,700],[.025,1046,.1,'sine',.01,784]]},
  precisionHit:{gap:.18,group:'contact',priority:3,notes:[[0,145,.075,'triangle',.023,65],[.004,1250,.035,'square',.005,680],[.025,880,.09,'sine',.009,660]]},
+ precisionSniper:{gap:.18,group:'contact',priority:4,notes:[[0,105,.13,'triangle',.027,48],[.008,1420,.055,'square',.006,480],[.032,620,.1,'sine',.01,350]]},
+ precisionExecution:{gap:.095,group:'contact',priority:4,notes:[[0,440,.045,'triangle',.012,780],[.034,920,.065,'triangle',.011,1350]]},
  slashHit:{gap:.17,group:'contact',priority:2,notes:[[0,230,.09,'sawtooth',.009,80],[.006,820,.035,'triangle',.015,300]]},
  rainCast:{gap:.5,group:'rain',priority:2,notes:[[0,165,.12,'triangle',.023,65],[.008,1100,.055,'triangle',.008,420]]},
  rainFall:{gap:.15,group:'rain',priority:1,notes:[[0,1000,.085,'sine',.008,350],[.012,640,.07,'triangle',.006,210]]},

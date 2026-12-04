@@ -17,7 +17,7 @@ import {elementalImpact,markFireKill,fireFieldSpec} from '../combat/elements.js'
 import {directRelicFactor,relicStat,ownedRelics,hexFactor} from './relics.js';
 import {migrateEnemies} from '../combat/balance.js';
 import {migrateHealth} from '../combat/health.js';
-import {precisionMultiplier,recordPrecisionHit,tickPrecision} from '../combat/precision.js';
+import {precisionMultiplier,recordPrecisionHit,tickPrecision,SNIPER_RANGE} from '../combat/precision.js';
 import {synergySkills,exclusiveMain} from './synergies.js';
 export const MOVE_SPEED = 174;
 export function xpRequired(level){return Math.ceil(level*40.5*(level>=10?.75:level>=5?.85:1));}
@@ -62,9 +62,11 @@ export function hitEnemy(p,e,enemies,obstacles=[],scale=1,elemental=true,room=nu
  const sourcePlayer=p,beforeDirect=e.hp,elementBase=p.damage*scale*hexFactor(p,'damage')*(1+relicStat(p,'damage'));
  if(absorbDemonShield(e))return [{x:e.x,y:e.y-45,t:.5,color:'#9edcf8',text:'방어막!'}];
  p={...p,criticalPacket:createDamagePacket(),damage:p.damage*scale*hexFactor(p,'damage')*(1+.12*(p.power||0)+relicStat(p,'damage')),effectScale:scale*hexFactor(p,'damage')*(1+relicStat(p,'damage'))*(1+relicStat(p,'element'))};
- bindDefenses(enemies);if(p.frost&&elemental)applyFrost(p,e);const wasFrozen=e.frozen>0,wasAlive=e.hp>0;const effects=[];const precision=shot.primary&&p.precision?precisionMultiplier(p,e):1;const directResult=applyBoundDamage(e,(p.damage+(p.split&&p.pierce?3*scale:0))*(p.evolutions?.pierce==='depth'?.85:p.evolutions?.pierce==='impact'?1.25:1)*(p.evolutions?.haste==='tempo'?.85:1)*directRelicFactor(p,e,!p.frostShardAttack)*(p.frost?FROST_DAMAGE_FACTOR:1)*(p.frostShardAttack?1+relicStat(p,'element'):1)*enemyDamageFactor(e,origin)*precision*(p.fairyKing?1.15:1),{player:p,packet:p.criticalPacket,source:p.frostShardAttack?'frostShard':'arrow',visualOrigin:origin,defended:true,procDepth:p.frostShardAttack?1:0});
+ bindDefenses(enemies);if(p.frost&&elemental)applyFrost(p,e);const wasFrozen=e.frozen>0,wasAlive=e.hp>0;const effects=[];const launch=shot.projectile?.sniperOrigin,shotDistance=launch?Math.hypot(e.x-launch.x,e.y-launch.y):0;const precision=shot.primary&&p.precision?precisionMultiplier(p,e,shotDistance):1;const directResult=applyBoundDamage(e,(p.damage+(p.split&&p.pierce?3*scale:0))*(p.evolutions?.pierce==='depth'?.85:p.evolutions?.pierce==='impact'?1.25:1)*(p.evolutions?.haste==='tempo'?.85:1)*directRelicFactor(p,e,!p.frostShardAttack)*(p.frost?FROST_DAMAGE_FACTOR:1)*(p.frostShardAttack?1+relicStat(p,'element'):1)*enemyDamageFactor(e,origin)*precision*(p.fairyKing?1.15:1),{player:p,packet:p.criticalPacket,source:p.frostShardAttack?'frostShard':'arrow',visualOrigin:origin,defended:true,procDepth:p.frostShardAttack?1:0});
  if(e.type==='boss'&&(!e.variant||e.variant==='warden')&&e.hp<beforeDirect&&e.hp>0)effects.push({enemyFeedback:'hit',wardenDirect:true,enemyId:e.id,x:e.x,y:e.y,boss:true,beforeRatio:Math.min(1,beforeDirect/e.max),afterRatio:Math.max(0,e.hp/e.max),healthOffset:-52,t:.28,duration:.28});
- if(shot.primary&&p.precision){const burst=(e.precisionHits||0)>=(p.evolutions?.precision==='sniper'?1:2);recordPrecisionHit(p,e);if(burst)effects.push({x:e.x,y:e.y-28,t:.65,color:'#f9e2a5',text:'약점!',precisionBurst:true,attackId:directResult.snapshot?.id??null,hitAngle:Math.atan2(e.y-origin.y,e.x-origin.x)});}
+ if(shot.primary&&p.precision){const burst=(e.precisionHits||0)>=(p.evolutions?.precision==='sniper'?1:2);recordPrecisionHit(p,e);const executed=p.evolutions?.precision==='execution'&&e.type!=='boss'&&!e.summoned&&beforeDirect>0&&beforeDirect/e.max<=.35&&e.hp<=0;
+  const sniper=burst&&p.evolutions?.precision==='sniper'&&shotDistance>=SNIPER_RANGE;
+  if(burst||executed)effects.push({x:e.x,y:e.y-28,t:.65,color:executed?'#f6ad9e':'#f9e2a5',text:executed?'결정 사격!':sniper?'장거리 저격!':'약점!',precisionBurst:true,precisionStyle:executed?'execution':sniper?'sniper':undefined,attackId:directResult.snapshot?.id??null,hitAngle:Math.atan2(e.y-origin.y,e.x-origin.x)});}
  shot={...shot,validDirect:e.hp<beforeDirect,venomPrimary:shot.venomPrimary??shot.primary};
  if(p.chain&&elemental&&shot.validDirect)p.chargeBonus=chargePrimary(sourcePlayer,shot);
  if(p.chargeBonus)effects.push({x:e.x,y:e.y-28,t:.5,color:'#dcc4ff',text:'축전 방전'},{x:e.x,y:e.y,t:.28,duration:.28,synergyEffect:'charge'});

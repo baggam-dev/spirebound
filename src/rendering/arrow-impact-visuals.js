@@ -53,7 +53,28 @@ export function drawArrowImpact(c,f,reduced=false){
 
 // Attached to the existing precision burst label, never a new damage roll.
 export function drawPrecisionBurst(c,f,reduced=false){
- if(!f.precisionBurst||f.criticalBurst)return;
+ if(!f.precisionBurst)return;
+ if(f.precisionStyle){
+  const age=.65-f.t,angle=f.hitAngle||0,sniper=f.precisionStyle==='sniper';
+  const color=sniper?'#ffe7a7':'#ffae9a';
+  if(!f.criticalBurst)drawImpactAccent(c,{x:f.x,y:f.y+28,age,angle,strength:sniper?2:1,reduced,color});
+  const duration=sniper?.3:.23;
+  if(age<0||age>=duration)return;
+  c.save();prepareContactStyle(c);c.translate(f.x,f.y+28);c.rotate(angle);
+  c.globalAlpha*=(1-age/duration)*(reduced?.45:.85);
+  c.fillStyle=color;c.strokeStyle=color;
+  if(sniper){
+   const length=(reduced?41:96)*(1-age/duration*.35);
+   c.beginPath();c.moveTo(-length,0);c.lineTo(0,reduced?-1:-3);c.lineTo(22,0);c.lineTo(0,reduced?1:3);c.closePath();c.fill();
+  }else{
+   for(let i=0;i<(reduced?2:5);i++){
+    const x=9+i*8+age*80,y=(i-2)*5;
+    c.fillRect(x,y,10-i,2);
+   }
+  }
+  c.restore();return;
+ }
+ if(f.criticalBurst)return;
  drawImpactAccent(c,{x:f.x,y:f.y+28,age:.65-f.t,angle:f.hitAngle||0,strength:1,reduced,color:'#fff3ce'});
 }
 

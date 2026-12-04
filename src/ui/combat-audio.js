@@ -1,5 +1,7 @@
 // Observe real simulation state only. No timers, RNG, run fields or saved audio state.
 export function combatHitCue(effects=[],slashContact=false){
+ if(effects.some(f=>f.precisionStyle==='execution'))return 'precisionExecution';
+ if(effects.some(f=>f.precisionStyle==='sniper'))return 'precisionSniper';
  if(effects.some(f=>f.criticalBurst))return 'criticalHit';
  if(effects.some(f=>f.precisionBurst))return 'precisionHit';
  if(slashContact||effects.some(f=>f.slash))return 'slashHit';
