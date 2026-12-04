@@ -90,6 +90,12 @@ export function drawBossClear(c,run,room,{reduced=false,combatActive=false}={}){
    c.fillRect(Math.round(x),Math.round(y),2+i%3,2);
   }
  }
+ if(v.warden&&room.openingWarden&&t>=.25&&t<1.15){
+  const q=clamp((t-.25)/.9),radius=reduced?100:65+170*(1-(1-q)**3);
+  c.globalAlpha=alpha*(1-q)*(reduced?.3:.65);
+  c.strokeStyle='#ffe2a2';c.lineWidth=reduced?1:2;c.beginPath();
+  c.ellipse(v.x,v.y+10,radius,radius*.34,0,0,Math.PI*2);c.stroke();
+ }
  // Shafts only mark actual, still-present newly dropped boss XP. Existing XP
  // drawing/attraction handles flight and pickup; no fake items or counters.
  if(v.remnant){c.globalAlpha=alpha;drawRemnantClear(c,v.x,v.y,t,reduced);}

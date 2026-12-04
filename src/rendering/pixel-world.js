@@ -180,7 +180,10 @@ export function drawObjectDetails(c,s,r,reduced=false,transition=null){c.save();
  }
  if(r.hasChest){const q=objectPoint(r,true);chest(c,q.x,q.y-20,r.chestUsed,interactionAge(s,r,'chest'));}
  const q=objectPoint(r);c.translate(q.x-480,q.y-115);
- if(r.type==='treasure')chest(c,480,95,r.used,interactionAge(s,r,'chest'));
+ if(r.type==='treasure'){
+  const q=objectPoint(r);
+  chest(c,q.x,q.y-20,r.used,interactionAge(s,r,'chest'));
+ }
  if(r.type==='shrine'){box(c,457,121,46,7,'#242532');box(c,460,119,40,3,'#a396a0');box(c,472,92,3,23,'#ffffff25');diamond(c,480,102,6,r.used?'#726c81':'#d3adf0');diamond(c,480,101,2,'#f2dbff');for(const x of [458,502]){box(c,x-2,108,4,12,'#d8c59e');if(!r.used)box(c,x-1,103-Math.floor(t*5)%2,2,5,'#e9a7ff');}}
  if(r.type==='fountain'){box(c,456,121,48,4,'#384e59');box(c,462,102,36,2,r.used?'#526565':'#afd8d2');if(!r.used){for(let i=0;i<3;i++){const x=465+(i*11+Math.floor(t*9))%30;box(c,x,109+i%2*5,6,1,'#ceeee3');}box(c,478,89,4,15,'#78bdbd');box(c,479,88,2,12,'#d3f5ed');}}
  if(['up','down','exit'].includes(r.type)){for(let i=0;i<5;i++){box(c,458+i*3,90+i*7,43-i*6,1,'#d6ceb077');box(c,455+i*3,91+i*7,2,4,'#273735');}box(c,451,87,4,39,'#4e5d58');box(c,505,87,4,39,'#4e5d58');box(c,450,85,6,3,'#a5ac8c');box(c,504,85,6,3,'#a5ac8c');}

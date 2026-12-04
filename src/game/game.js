@@ -13,6 +13,7 @@ import {utilityRouletteMarkup,createUtilityRoulette} from '../ui/utility-roulett
 import {captureUtilityVisuals,utilityTransitionEffects,utilityCastEffect,limitUtilityEffects,drawExpandedUtilityStates,drawUtilityEffect} from '../rendering/utility-effects.js';
 import {createTrialSceneState} from '../ui/trial-scene-state.js';
 import {drawExpeditionForkSign,expeditionForkMark} from '../rendering/expedition-fork.js';
+import {revealOpeningReliquary} from '../world/opening-act.js';
 import {drawPrecisionAim} from '../rendering/precision-aim.js';
 import {drawTrialSeal} from '../rendering/trial-seal.js';
 import {applyDefenseStancePose,drawDefenseStance} from '../rendering/defense-stance.js';
@@ -189,7 +190,10 @@ function returnPathDirection(path){
  return returnArrows.findIndex((_,direction)=>neighbor(s,direction)===path[1]);
 }
 function openingObjective(r){
- if(s.floor!==0||s.key||s.practice||s.status!=='playing')return '';
+ if(s.key||s.practice||s.status!=='playing')return '';
+ if(s.openingActVersion===1&&s.floor===2&&s.room===1&&r.enemies.length)return '기록 보관소 · 석주 뒤로 광선을 피하세요';
+ if(s.openingActVersion===1&&r.openingReliquary&&!r.relicClaimed)return r.enemies.length?'선봉대 유물함 · 수비대를 처치하세요':'선봉대 유물함 · 유물 하나를 선택하세요';
+ if(s.floor!==0)return '';
  if(s.room===0&&s.tutorialComplete===false){
   return (touchControls.matches?'왼쪽에서 밀어 이동':'WASD 또는 방향키로 이동')+' · 표시된 문으로';
  }
@@ -219,7 +223,7 @@ function drawNavigationHint(message,x,y){
 }
 function drawNavigation(r){
  const rooms=s.floors[s.floor],path=s.key?returnRoutes(s)[s.routePreference||'short']:remnantGuidePath(s);
- const objective=openingObjective(r),entry=objective&&s.room===0;
+ const objective=openingObjective(r),entry=objective&&s.floor===0&&s.room===0;
  const direction=returnPathDirection(entry?[s.room,1]:path);
  if(direction>=0&&!roomLocked(s,r)){
   const {x,y}=doorArrival(r,direction);
@@ -418,7 +422,7 @@ function titleRecords(){
  panel('<small>ARCHIVES</small><h2>기록실</h2><p>지나온 원정과 탑에서 마주칠 존재들을 살펴보세요.</p><div class="title-hub"><button id="records">도전 기록</button><button id="titleBestiary">몬스터 도감</button><button id="guide">조작 안내</button><button id="dataRecovery">기록 백업·가져오기</button></div><button id="titleBack">입구로</button>');
  button('records',()=>showInfo('history'));button('titleBestiary',bestiaryPanel);button('guide',()=>showInfo('help'));button('dataRecovery',()=>location.assign('upgrade.html'));button('titleBack',title);
 }
-function start(seed,campaign='expanded'){if(launching)return;beginRun(newRun(Number.isInteger(seed)&&seed>=0&&seed<=4294967295?seed:undefined,{campaign,bossLayoutVersion:1,openingCombat:campaign==='expanded',sealedRemnant:true,poisonNest:true,crossbowGallery:true,observatoryGate:true,expeditionForks:true}),true);}
+function start(seed,campaign='expanded'){if(launching)return;beginRun(newRun(Number.isInteger(seed)&&seed>=0&&seed<=4294967295?seed:undefined,{campaign,bossLayoutVersion:1,openingCombat:campaign==='expanded',sealedRemnant:true,poisonNest:true,crossbowGallery:true,observatoryGate:true,expeditionForks:true,openingAct:true}),true);}
 async function beginRun(candidate,online){
  if(launching)return;launching=true;stop('rank-start');s=null;
  panel('<h2>새 도전 준비</h2><p id="rankStartStatus">'+(online?'온라인 랭킹에 도전을 연결하는 중…':'로컬 도전을 준비하는 중…')+'</p><button id="rankStartCancel">돌아가기</button>');
@@ -523,6 +527,10 @@ function interaction(){
  const interactionPoint=royalReliquaryRoom(s,r)&&r.used?royalReliquaryPoint:objectPoint(r);
  if(distance(s.player,interactionPoint)>78)return null;
  if(r.type==='fountain'&&!r.used&&!r.enemies.length)return [s.player.hp>=s.player.max?'샘물 · 체력이 가득합니다':'샘물 · '+Math.min(3,s.player.max-s.player.hp)+'하트 회복 · 사용 후 소모',()=>{const amount=Math.min(3,s.player.max-s.player.hp);if(!useFountain(s))return;emitInteraction(s,'fountain',r,objectPoint(r));save();toast('샘물 사용 · '+amount+'하트 회복');}];
+ if(!s.key&&r.openingReliquary&&!r.used&&!r.enemies.length)return ['선봉대 유물함 열기',()=>{
+  if(!revealOpeningReliquary(s,r))return;
+  emitInteraction(s,'chest',r,objectPoint(r));relicPanel();
+ }];
  if(r.type==='treasure'&&!r.used&&!r.enemies.length)return ['보물 상자 열기',()=>{prepareChest(s);save();if(openChest(s)){notifyRelicLoot();emitInteraction(s,'chest',r,{...objectPoint(r,!!r.hasChest),trap:['elites','boss'].includes(r.lastLoot?.id)});save();toast(lootLabel(room().lastLoot));resume();}}];
  if(r.type==='event'&&!r.enemies.length&&(!r.used||r.trialState==='reward'))return [r.trialState==='reward'?'기록관 · 보상 받기':'기록관에게 말 걸기',()=>r.trialState==='reward'?rewardPanel():eventPanel()];
  if(r.used&&!r.enemies.length&&r.relicOffers&&!r.relicClaimed)return ['유물함 · 선택 또는 지나가기',relicPanel];
@@ -583,7 +591,7 @@ function draw(){const transition=journey.current(s);if(mode==='journey-descent'&
 
 
  ctx.save();const objectPosition=objectPoint(r);ctx.translate(objectPosition.x-480,objectPosition.y-115);
- if(['up','down','exit','fountain','treasure','shrine'].includes(r.type)||r.type==='boss'&&r.used&&s.floor<s.floors.length-1){if(!environmentArtLoaded())rect(453,85,54,43,'#151f21');if(r.type==='shrine'){if(!environmentArtLoaded())rect(465,88,30,38,r.used?'#50545a':'#9a88bb');text(r.used?'선택 완료 · '+(incantationInfo(r.incantationChoice)?.name||'신전의 축복·저주'):'신전의 축복·저주 · 입장 시 선택',480,environmentArtLoaded()?53:76);}else if(r.type==='fountain'){if(!environmentArtLoaded())rect(456,100,48,25,'#667c76');if(!environmentArtLoaded())rect(462,98,36,18,r.used?'#34423e':'#68b4ac');text(r.used?'메마른 샘':'요정의 샘물',480,environmentArtLoaded()?53:76);}else if(r.type==='treasure'){if(!environmentArtLoaded())rect(463,95,34,24,r.used?'#4f4b36':'#b69854');if(!environmentArtLoaded())rect(478,99,5,9,'#ead18d');text(r.used?'빈 상자':'보물 상자',480,environmentArtLoaded()?53:76);}else{for(let i=0;i<5;i++)if(!environmentArtLoaded())rect(457+i*3,89+i*7,46-i*6,4,'#8a9380');text(r.relicOffers&&!r.relicClaimed?'유물함':r.type==='exit'?(s.key?'탈출구':'봉쇄된 출구'):r.type==='down'?(s.key&&returnStairsLocked(r)?'봉인된 하강 계단':'↓ '+s.floor+'층'):r.gate&&!r.used?'봉인된 8층 계단':'↑ '+(s.floor+2)+'층',480,environmentArtLoaded()?53:76);}}
+ if(['up','down','exit','fountain','treasure','shrine'].includes(r.type)||r.type==='boss'&&r.used&&s.floor<s.floors.length-1){if(!environmentArtLoaded())rect(453,85,54,43,'#151f21');if(r.type==='shrine'){if(!environmentArtLoaded())rect(465,88,30,38,r.used?'#50545a':'#9a88bb');text(r.used?'선택 완료 · '+(incantationInfo(r.incantationChoice)?.name||'신전의 축복·저주'):'신전의 축복·저주 · 입장 시 선택',480,environmentArtLoaded()?53:76);}else if(r.type==='fountain'){if(!environmentArtLoaded())rect(456,100,48,25,'#667c76');if(!environmentArtLoaded())rect(462,98,36,18,r.used?'#34423e':'#68b4ac');text(r.used?'메마른 샘':'요정의 샘물',480,environmentArtLoaded()?53:76);}else if(r.type==='treasure'){if(!environmentArtLoaded())rect(463,95,34,24,r.used?'#4f4b36':'#b69854');if(!environmentArtLoaded())rect(478,99,5,9,'#ead18d');text(r.openingReliquary&&!r.relicClaimed?'선봉대 유물함':r.used?'빈 상자':'보물 상자',480,environmentArtLoaded()?53:76);}else{for(let i=0;i<5;i++)if(!environmentArtLoaded())rect(457+i*3,89+i*7,46-i*6,4,'#8a9380');text(r.relicOffers&&!r.relicClaimed?'유물함':r.type==='exit'?(s.key?'탈출구':'봉쇄된 출구'):r.type==='down'?(s.key&&returnStairsLocked(r)?'봉인된 하강 계단':'↓ '+s.floor+'층'):r.gate&&!r.used?'봉인된 8층 계단':'↑ '+(s.floor+2)+'층',480,environmentArtLoaded()?53:76);}}
  ctx.restore();
  if(typeof r.fountainReady==='boolean'){const point=fountainPoint(r);if(!environmentArtLoaded()){rect(point.x-27,point.y-10,54,27,'#151f21');rect(point.x-23,point.y-7,46,20,'#667c76');rect(point.x-18,point.y-8,36,17,r.fountainReady?'#68b4ac':'#34423e');}text(r.fountainReady?'결전 전 샘물':'메마른 샘',point.x,point.y-(environmentArtLoaded()?62:38),'#b7d5cf');}
  for(let d=0;d<4;d++){const n=neighbor(s,d);if(n>=0&&s.floors[s.floor][n].type==='shrine'&&!s.floors[s.floor][n].used)text('축복·저주 · 입장 시 선택',d===1?860:d===3?100:480,d===0?62:d===2?491:235,'#e4a4db',11);}
