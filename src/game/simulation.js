@@ -1,4 +1,5 @@
 import {updateSkeleton} from '../combat/skeleton-enemies.js';
+import {precisionTarget} from '../combat/precision.js';
 import {cleanupKingSkeletons} from '../combat/mordo-summons.js';
 import {canEnterRemnantRoom,advanceRemnantHunt,tickRemnantAltar,tickRemnantSplitReveal,remnantAltar,remnantActorScale} from '../world/remnant-hunt.js';
 import {roomGeometry,roomExitDirection,roomProjectileInside} from '../world/room-geometry.js';
@@ -129,7 +130,8 @@ export function stepRun(s,dt,input={x:0,y:0}){
  tickRemnantSplitReveal(r,dt);
  if(tickRemnantAltar(r,dt)){observeRoom(s,r);events.push('remnantAwaken');}
  if(s.entryGrace<=0)updateDemon(s,r,p,dt,s.projectiles,hurt,events);
- const target=r.enemies.filter(e=>e.hp>0&&!enemyAirborne(e)&&!segmentBlocked(p,e,r.obstacles,3)).sort((a,b)=>distance(a,p)-distance(b,p))[0];
+ const targets=r.enemies.filter(e=>e.hp>0&&!enemyAirborne(e)&&!segmentBlocked(p,e,r.obstacles,3)).sort((a,b)=>distance(a,p)-distance(b,p));
+ const target=precisionTarget(p,targets);
  tickSpectralBlade(s,r,dt,effects);cleanupKingSkeletons(r,s.projectiles);
  if(target&&target.hp>0&&s.attack<=0&&!rolling&&!(p.actionStun>0)){fireArrow(s,target);events.push('shot');}
  prepareEnemyGroup(r,p,dt);

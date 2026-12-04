@@ -7,7 +7,7 @@ export const evolutions={
  poison:[{id:'ember',name:'잔류 독',description:'독 4.5초 · 중첩당 초당 피해 -5%'},{id:'flare',name:'맹독',description:'중첩당 초당 피해 +25% · 독 지속 2초'}],
  frost:[{id:'deep',name:'깊은 서리',description:'둔화율 +20%p · 지속시간 1.5초'},{id:'lasting',name:'잔류 서리',description:'둔화 4초 · 둔화율 5%p 감소'}],
  chain:[{id:'surge',name:'집중 방전',description:'직격 추가 번개 75% · 전이 1체에 120% 피해'},{id:'web',name:'번개 그물',description:'전이 +2 · 첫 전이 65%, 이후 90% 유지'}],
- precision:[{id:'sniper',name:'집중 저격',description:'같은 적에게 두 번째 적중 시 강화탄 피해 +55% · 발사 지점에서 260 이상이면 +85%'},{id:'execution',name:'결정 사격',description:'체력 35% 이하 적에게 정밀 직격 +20% (마무리 조준 포함 최대 +60%) · 약해진 일반·정예 직접 처치 시 남은 사격 대기 65% 감소'}],
+ precision:[{id:'sniper',name:'집중 저격',description:'같은 적에게 두 번째 적중 시 강화탄 피해 +55% · 발사 지점에서 260 이상이면 +85% · 장거리 표식 우선 조준'},{id:'execution',name:'결정 사격',description:'체력 35% 이하 적에게 정밀 직격 +20% (마무리 조준 포함 최대 +60%) · 빈사 적 우선 조준 · 일반·정예 직격 마무리 시 사격 대기 65% 감소'}],
  ultimate:[{id:'burst',name:'화살비',description:`반경 280 고정 영역 · 0.3초 간격 평타 ${ARROW_RAIN_DAMAGE*100}%씩 6회 · 재사용 25초`},{id:'turret',name:'자동 저격 석궁',description:'14초 유지 · 사거리 308 · 0.6초마다 설치 시 공격력 100%·속성/갈래/관통/연속/유도 계승(요정 제외) · 최대 2대 · 재사용 20초'}]
 };
 export function pendingEvolution(p){if(p.ultimate===1&&!p.evolutions?.ultimate)return 'ultimate';return Object.keys(evolutions).find(k=>!p.evolutions?.[k]&&(k==='ultimate'?p.ultimate===1:k==='rollMastery'?p.rollMastery===1:(p[k]||0)>=3));}
