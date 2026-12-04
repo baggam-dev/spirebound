@@ -56,6 +56,7 @@ export function validateRun(s){
  check(s&&s.version===1&&s.status==='playing');check(s.healthVersion===undefined||s.healthVersion===1);if(s.generationVersion!==undefined)check([12,13,16,17,19,20,23,25,26,27,28,29,30,31,32,33,34,35].includes(s.generationVersion));if(expanded)check([26,27,28,29,30,31,32,33,34,35].includes(s.generationVersion));if(s.skillSystemVersion!==undefined)check([13,14].includes(s.skillSystemVersion));if(s.volleySide!==undefined)check(s.volleySide===1||s.volleySide===-1);if(s.rerolls!==undefined)check(Number.isInteger(s.rerolls)&&s.rerolls>=0&&s.rerolls<=1);if(s.roomLayoutVersion!==undefined)check(s.roomLayoutVersion===1);if(s.doorLayoutVersion!==undefined)check(s.doorLayoutVersion===1);if(s.roomGeometryVersion!==undefined)check(s.roomGeometryVersion===1);finiteTree(s);
  if(s.bossLayoutVersion!==undefined)check(s.bossLayoutVersion===1&&s.generationVersion>=35);check(validBossDialogueSeen(s.bossDialogueSeen));
  if(s.skillDraftVersion!==undefined)check(s.skillDraftVersion===1);
+ if(s.middleActVersion!==undefined)check(expanded&&s.middleActVersion===1);
  if(s.openingActVersion!==undefined)check(expanded&&s.openingDraftVersion===1&&s.openingActVersion===1);
  if(s.openingDraftVersion!==undefined)check(expanded&&s.openingDraftVersion===1);
  if(s.mainChoices!==undefined)check(Array.isArray(s.mainChoices)&&s.mainChoices.length===3&&new Set(s.mainChoices).size===3&&s.mainChoices.every(id=>mainSkills.includes(id))&&!s.player.mainSkill);
@@ -91,6 +92,8 @@ export function validateRun(s){
    if(r.relicOffers!==undefined)check(Array.isArray(r.relicOffers)&&r.relicOffers.length<=3&&new Set(r.relicOffers).size===r.relicOffers.length&&r.relicOffers.every(id=>relicInfo(id))&&typeof r.relicClaimed==='boolean');
    if(r.returnRisk!==undefined)check(['high','low','normal'].includes(r.returnRisk));
    if(r.trialState!==undefined)check(['active','reward','done'].includes(r.trialState));
+   if(r.middleSanctuary!==undefined)check(s.middleActVersion===1&&[3,6].includes(floorIndex)&&r===rooms[5]&&r.type==='fountain'&&r.middleSanctuary===true);
+   if(r.middleAdvance!==undefined)check(s.middleActVersion===1&&[3,6].includes(floorIndex)&&r.middleAdvance===(floorIndex===3?'prism':'gate')&&rooms[5]?.middleSanctuary===true&&Math.abs(r.x-rooms[0].x)+Math.abs(r.y-rooms[0].y)===1&&r!==rooms[5]);
    if(r.openingReliquary!==undefined)check(s.openingActVersion===1&&floorIndex===0&&r.type==='treasure'&&r.openingReliquary===true);
    if(r.openingWarden!==undefined)check(s.openingActVersion===1&&floorIndex===1&&r.type==='boss'&&r.openingWarden===true);
    if(r.relicFork!==undefined)check(expanded&&[4,5].includes(floorIndex)&&r===rooms[1]&&r.relicFork===true&&r.type==='normal'&&r.hasChest===true&&typeof r.chestUsed==='boolean'&&rooms[5].trainingFork===true&&(!r.chestReward||['relic','potion'].includes(r.chestReward.id)));
