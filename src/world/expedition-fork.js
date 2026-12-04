@@ -2,10 +2,11 @@ import {promoteElite} from '../combat/elites.js';
 import {seededRandom} from '../game/random.js';
 import {placeRoomObjects} from './object-positions.js';
 import {encounter} from './encounters.js';
+import {formations} from './formations.js';
 
 const relicGuardFormation={
  4:['brute','charger','archer','chaser','charger','archer'],
- 5:'siege',
+ 5:formations.find(formation=>formation.id==='siege'),
 };
 
 export function planRelicFork(run,floor,trial){
