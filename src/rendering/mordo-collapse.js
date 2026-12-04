@@ -1,6 +1,7 @@
 // Presentation only: deterministic room details, no gameplay RNG or saved state.
 import {drawReferenceMordoSlash} from './reference-frame-art.js';
 import {roomDoorFrame,roomGeometry} from '../world/room-geometry.js';
+import {seededRandom} from '../game/random.js';
 export const MORDO_COLLAPSE_SECONDS=2.4;
 export function collapseShake(token,reduced=false){
  if(reduced||token?.kind!=='return'||(!token.fresh||!token.mordo))return {x:0,y:0};
@@ -24,6 +25,7 @@ export function drawCollapseEnvironment(c,s,r,reduced=false){
  const byDoor=(x,y)=>doorZones.some(p=>x>=p.x-30&&x<=p.x+p.w+30&&y>=p.y-30&&y<=p.y+p.h+30);
  const seam=s.floor===3||s.floor===6||s.floor===8?'#8a688988':s.floor===7?'#a3709988':'#b95b3e88';
  c.save();c.beginPath();c.rect(bounds.x+25,bounds.y+45,bounds.width-50,bounds.height-85);c.clip();c.setLineDash([]);
+ if(s.campaign==='expanded')drawReturnFractures(c,bounds,s.floor,seed,t,doorZones,reduced);
  // Sparse floor fissures stay away from the central path and door centres.
  for(let i=0;i<14;i++){
   const x=65+(seed+i*149)%825,y=85+(seed*3+i*89)%370;
@@ -38,6 +40,39 @@ export function drawCollapseEnvironment(c,s,r,reduced=false){
   const flicker=reduced?0:Math.sin(t*5+i)*2;c.fillStyle='#ce692e99';c.fillRect(x,y-7-flicker,4,10+flicker);c.fillStyle='#efbd6388';c.fillRect(x+1,y-3,2,5);
  }
  if(!reduced){const phase=(t*.22+seed*.01)%1;if(phase<.3){const x=90+(seed*19)%780,y=60+phase*1400;c.fillStyle='#8b7c79';c.fillRect(x,y,4,7);}}
+ c.restore();
+}
+
+function drawReturnFractures(c,bounds,floor,seed,time,doors,reduced){
+ const random=seededRandom(seed>>>0);
+ const {x,y,width,height}=bounds;
+ const stone=floor>=7?'#aca0bd':floor>=4?'#b97c54':'#e8b075';
+ const ember=floor>=7?'#7d5686':floor>=4?'#9b4939':'#b45730';
+ const lit=floor<7;
+ c.save();
+ const alpha=c.globalAlpha;
+ for(let i=0;i<6;i++){
+  const side=i%2?1:-1;
+  const start={x:x+width/2+side*(width/2-44),y:y+85+i%3*(height-168)/2};
+  const points=[start];
+  for(let j=1;j<=4;j++){
+   points.push({x:start.x-side*j*(18+random()*12),y:start.y+(random()-.5)*30+(i%3-1)*j*5});
+  }
+  if(points.some(at=>doors.some(door=>Math.abs(at.x-door.x)<62&&Math.abs(at.y-door.y)<58)))continue;
+  c.beginPath();for(const at of points)c.lineTo(Math.round(at.x),Math.round(at.y));
+  c.lineWidth=5;c.strokeStyle='#131017';c.globalAlpha=alpha*.74;c.stroke();
+  c.lineWidth=1.5;c.strokeStyle=ember;c.globalAlpha=alpha*(reduced?.46:.52+.12*Math.sin(time*3+i));c.stroke();
+  const root=points[2],branch=points[3];
+  c.beginPath();c.moveTo(root.x,root.y);c.lineTo(branch.x,branch.y+17);c.lineTo(branch.x-side*14,branch.y+25);
+  c.strokeStyle=stone;c.globalAlpha=alpha*.38;c.lineWidth=1;c.stroke();
+  if(lit&&!reduced){
+   for(let j=0;j<4;j++){
+    const phase=(time*.45+j*.27+i*.13)%1;
+    c.globalAlpha=alpha*.54*(1-phase);c.fillStyle=j%2?stone:ember;
+    c.fillRect(Math.round(root.x-side*(10+j*4)+Math.sin(phase*5+j)*9),Math.round(root.y-phase*48),2,2);
+   }
+  }
+ }
  c.restore();
 }
 

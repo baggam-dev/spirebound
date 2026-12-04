@@ -84,6 +84,9 @@ export function drawFinalEscape(c,room,time=0,reduced=false){
   const waveLabel=next===undefined?'마지막 차수 · 5/5':shadowNames[state.wave]+' '+(state.wave+1)+'/5 · '+Math.max(0,Math.ceil(next-state.elapsed))+'초 후 출현';
   c.font='bold 12px Galmuri, monospace';c.textAlign='center';c.fillStyle='#e2c9ec';
   c.fillText(waveLabel+' · 개문 '+door+'초',480,170);
+  const progress=state.elapsed/finalEscapeDuration(state);
+  c.fillStyle='#201823';c.fillRect(426,179,108,4);
+  c.fillStyle='#c3a1d5';c.fillRect(426,179,Math.round(108*progress),4);
   for(let i=0;i<waveCount;i++){
    c.fillStyle=i<state.wave?'#b594cd':i===state.wave?'#674c79':'#231b2c';
    c.fillRect(445+i*15,145,10,8);
