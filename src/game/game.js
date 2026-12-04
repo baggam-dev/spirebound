@@ -245,6 +245,7 @@ let renderTitleScene=null;
 const entrance=createEntranceState();
 const escapeScene=createEscapeState();
 let escapeAssets=null,renderEscape=null,escapeArmed=0;
+document.querySelector('.edition b').textContent='베타 준비 '+RELEASE.replace(/-prebeta$/,'');
 const journey=createJourneyState();const trialScene=createTrialSceneState();
 let descentFrame=null,journeyArmed=0;
 let renderEntrance=null,entranceAssets=null,entranceArmed=0;
